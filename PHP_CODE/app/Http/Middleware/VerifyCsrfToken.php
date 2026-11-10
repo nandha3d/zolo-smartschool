@@ -2,9 +2,15 @@
 
 namespace App\Http\Middleware;
 
-use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken as Middleware;
+if (!class_exists('App\Http\Middleware\BaseCsrfMiddleware')) {
+    if (class_exists(\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class)) {
+        class_alias(\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class, 'App\Http\Middleware\BaseCsrfMiddleware');
+    } else {
+        class_alias(\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class, 'App\Http\Middleware\BaseCsrfMiddleware');
+    }
+}
 
-class VerifyCsrfToken extends Middleware
+class VerifyCsrfToken extends BaseCsrfMiddleware
 {
     /**
      * The URIs that should be excluded from CSRF verification.

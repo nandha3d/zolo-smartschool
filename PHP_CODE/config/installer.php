@@ -20,8 +20,8 @@ return [
     'server' => [
         'php'       => [
             'name'    => 'PHP Version',
-            'version' => '>= 8.2.0',
-            'check'   => 'php:8.2'
+            'version' => '>= 8.4.0',
+            'check'   => 'php:8.4'
         ],
         'pdo'       => [
             'name'  => 'PDO',

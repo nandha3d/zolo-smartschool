@@ -82,3 +82,4 @@ All remaining Major findings (M01–M12) and Nits (N01–N07) have been directly
 * Baseline test isolation excluding mutating timetable tests (`N01`).
 * Baseline SQL record count queries supplied (`N06`).
 * Sample Nginx PHP 8.5 FastCGI configuration snippet supplied (`N07`).
+

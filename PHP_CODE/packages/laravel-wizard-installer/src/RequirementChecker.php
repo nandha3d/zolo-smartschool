@@ -23,7 +23,7 @@ class RequirementChecker
         [$type, $argument] = array_pad(explode(':', $spec, 2), 2, '');
 
         return match ($type) {
-            'php'       => version_compare(PHP_VERSION, $argument, '>'),
+            'php'       => version_compare(PHP_VERSION, $argument, '>='),
             'extension' => extension_loaded($argument),
             'writable'  => self::pathIsWritable($argument),
             default     => false,

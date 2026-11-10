@@ -19,6 +19,7 @@ class SystemUpdateController extends Controller
 
     public function __construct(CachingService $cachingService)
     {
+        abort_if(app()->isProduction(), 404, 'System update via web UI is decommissioned in production.');
         $this->destinationPath = base_path() . '/update/tmp/';
         $this->cache = $cachingService;
     }

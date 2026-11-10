@@ -10,6 +10,7 @@ use App\Services\SubscriptionService;
 use App\Services\CachingService;
 use App\Repositories\SystemSetting\SystemSettingInterface;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
@@ -20,22 +21,19 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
 
-final class SetupSchoolDatabase implements ShouldQueue
+final class SetupSchoolDatabase implements ShouldQueue, ShouldBeUnique
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
+    public int $uniqueFor = 7200;
     public int $tries = 3;
-
-    /**
-     * Provisioning a school runs the full tenant migration set against a brand new
-     * database. That took roughly 28 minutes on a modest development machine, so the
-     * previous 300 second limit killed the job mid-migration and left the school with
-     * a partially built schema and installed = 0. Benchmark on the target hardware and
-     * set SCHOOL_SETUP_TIMEOUT accordingly; the queue worker's own --timeout must be
-     * at least as large or it will kill the job first.
-     */
     public int $timeout = 3600;
     public int $backoff = 120; // 2 minute between retries
+
+    public function uniqueId(): string
+    {
+        return (string) $this->schoolId;
+    }
 
     /**
      * Create a new job instance.
@@ -44,7 +42,9 @@ final class SetupSchoolDatabase implements ShouldQueue
         private readonly int $schoolId,
         private readonly ?int $packageId = null,
         private readonly ?string $schoolCodePrefix = null
-    ) {}
+    ) {
+        $this->onQueue('provisioning');
+    }
 
     /**
      * Execute the job.
@@ -60,6 +60,10 @@ final class SetupSchoolDatabase implements ShouldQueue
 
             // Get school data
             $school = School::findOrFail($this->schoolId);
+            if ($school->installed == 1) {
+                Log::warning("School ID {$this->schoolId} ({$school->name}) is already provisioned. Skipping duplicate execution.");
+                return;
+            }
             
             // Create database
             DB::statement("CREATE DATABASE IF NOT EXISTS {$school->database_name}");

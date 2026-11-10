@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Models\School;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\Response;
@@ -43,7 +44,9 @@ class APISwitchDatabase
             ], 400);
         }
 
-        $school = School::on('mysql')->where('code', $schoolCode)->first();
+        $school = Cache::rememberForever("school:code:{$schoolCode}", function () use ($schoolCode) {
+            return School::on('mysql')->where('code', $schoolCode)->first();
+        });
 
         if (!$school) {
             return response()->json([
@@ -53,9 +56,11 @@ class APISwitchDatabase
             ], 400);
         }
 
-        Config::set('database.connections.school.database', $school->database_name);
-        DB::purge('school');
-        DB::connection('school')->reconnect();
+        if (Config::get('database.connections.school.database') !== $school->database_name) {
+            Config::set('database.connections.school.database', $school->database_name);
+            DB::purge('school');
+            DB::connection('school')->reconnect();
+        }
         DB::setDefaultConnection('school');
 
         if (config('app.demo_mode')
