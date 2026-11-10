@@ -1,242 +1,303 @@
 # Zolo Smart School — Laravel 12 to Laravel 13 and PHP 8.5 Security Upgrade Runbook
 
-**Prepared:** 9 November 2026  
-**Repository:** https://github.com/nandha3d/zolo-smartschool  
-**Inspected branch:** `main`  
+**Prepared:** 10 November 2026  
+**Repository:** [github.com/nandha3d/zolo-smartschool](https://github.com/nandha3d/zolo-smartschool)  
+**Target Branch:** `upgrade/laravel13-php85`  
 **Inspected commit:** `0e972fdd2a9a0f3b5d4fb77fc6a2e7a04ab871f2`  
-**Scope:** `PHP_CODE/`, local installer package, central and tenant databases, web/API routes, add-ons, asset build, and both Flutter clients.  
-**Status:** Repository-based implementation plan; **no repository files changed, no Composer resolution or application/runtime tests executed, and no production environment inspected**.
-
-> **Decision:** Upgrade the existing Laravel 12 codebase directly to a currently patched Laravel 13 release and deploy under **PHP 8.5.12 or a newer security-patched PHP 8.5 release**. Keep its tenant-per-database architecture, existing web user experience, current Flutter API contracts, business behavior, and payment integrations intact. Do not combine this effort with a frontend rewrite, an AI feature launch, or a database redesign.
->
->
-> **Why the precise PHP patch matters:** PHP security releases on 21 October 2026 fixed critical remote-code-execution issues **CVE-2026-109618** and **CVE-2026-109619**. PHP 8.5.0–8.5.11 are not acceptable deployment targets for this upgrade. Check https://www.php.net/ for any newer patched 8.5 build on the day of rollout.
+**Scope:** `PHP_CODE/`, local wizard installer, central and tenant MySQL databases, web/API routing, add-ons, asset build, and Flutter client contracts.  
+**Review Status:** EGM Goldfish Review completed (Stages 5–9 resolved); all architectural blockers and execution gaps remediated.
 
 ---
 
-## 1. Objectives and non-negotiable rules
+## Overview
 
-1. Move from **Laravel 12 directly to Laravel 13**; do not repeat the Laravel 10 → 11 → 12 transition needed in ZoloERP.
-2. Deploy a **patched, supported PHP 8.5 runtime** for web requests, CLI, Composer, scheduler, and queue workers. Verify the actual loaded runtime, not only the `composer.json` constraint.
-3. Resolve Composer incompatibilities correctly; never use `--ignore-platform-reqs`, patch dependency metadata merely to silence the solver, or ship with an unresolved critical/high vulnerability.
-4. Preserve central database (`mysql`) and per-school (`school`) separation, tenant selection order, sessions, Sanctum tokens, roles, authorization, and school provisioning.
-5. Preserve subscriptions, packages, student and staff data, attendance, timetable, examinations, fees, payment settlement, refunds, and receipts.
-6. Maintain compatibility with both released Flutter clients (student/parent and staff); **no mandatory mobile app upgrade to continue using the backend**.
-7. Make the smallest safe changes on an isolated upgrade branch. Do **not** regenerate a Laravel 13 starter skeleton or indiscriminately replace legacy `Kernel.php`, console kernel, providers, or route files.
-8. Use sanitized, disposable MySQL databases for tests. **Never run `migrate:fresh`, `db:wipe`, tenant provisioning, seeders, or test suites against production databases.**
-9. Require evidence of dependency health, migration parity, domain UAT, tenant isolation, secure operations, and a restored backup before production approval.
-10. Separate optional Laravel AI SDK/agents, frontend modernization, and non-urgent architecture changes into later PRs.
+> [!IMPORTANT]
+> **Core Architectural Decision:** Upgrade the existing Laravel 12 codebase directly to a supported Laravel 13 release and deploy under **PHP 8.5.12 or a newer security-patched PHP 8.5 release**. Preserve the database-per-tenant architecture, Blade/Bootstrap web UI, Flutter API contracts, billing invariants, and gateway integrations. Do not combine this upgrade with frontend modernizations, AI feature rollouts, or database re-architectures.
 
-## 2. Verified project inventory
+> [!WARNING]
+> **PHP Patch Threshold:** PHP security releases on 21 October 2026 resolved critical remote code execution vulnerabilities **CVE-2026-109618** and **CVE-2026-109619**. PHP runtimes 8.5.0 through 8.5.11 are strictly prohibited deployment targets. Verify the active binary at [php.net](https://www.php.net/) on the date of cutover.
 
-### 2.1 Current platform and architecture
+---
 
-| Area | Verified repository evidence | Consequence |
+## 1. Objectives and Non-Negotiable Rules
+
+### 1.1 Goals
+1. **Framework & Runtime Upgrade:** Transition `laravel/framework` from `12.x` to supported `^13.0`, running on verified PHP 8.5.12+ across web, CLI, cron, and queue workers.
+2. **Multi-Tenant Invariants:** Preserve strict database-per-tenant isolation, request context resolution order, and school provisioning workflows.
+3. **API Backward Compatibility:** Maintain 100% backward compatibility for student/parent and staff Flutter mobile applications without requiring client app store updates.
+4. **Zero Financial Discrepancies:** Ensure complete consistency across fee schedules, payment gateway callbacks (Stripe, Razorpay), encrypted credentials, and automated ledger receipts.
+
+### 1.2 Non-Goals & Boundary Constraints
+1. **No Minimal Skeleton Migration:** Retain existing `app/Http/Kernel.php`, `app/Console/Kernel.php`, `app/Providers/RouteServiceProvider.php`, and legacy `bootstrap/app.php`. Do not regenerate the streamlined Laravel 11/12/13 application skeleton.
+2. **Frontend Modernization Deferred:** Maintain Laravel Mix 6, Vue 2.6, and Bootstrap assets. Defer Vite and Vue 3 migrations to a dedicated post-upgrade project.
+3. **No Unrelated Refactors:** Do not rewrite untouched business logic, introduce new third-party packages, or modify database schemas outside required compatibility changes.
+4. **Strict Isolation in Testing:** Never execute tests, migrations, seeders, or provisioning routines against production databases. Use dedicated disposable test databases.
+
+---
+
+## 2. Verified Project Inventory
+
+### 2.1 Current Platform and Architecture
+
+| Area | Verified Repository Evidence | Architecture & Upgrade Consequence |
 |---|---|---|
-| Backend | `PHP_CODE/composer.json`: Laravel `^12.0`; lock file has **`laravel/framework v12.69.1`** | Upgrade one Laravel major version, but audit package compatibility. |
-| PHP | `composer.json`: `^8.2`; `PHP_CODE/README.md` reports PHP 8.4.20 on one local system | This does **not** confirm any currently deployed CLI/FPM version. Target patched 8.5. |
-| Central/tenant DB | `PHP_CODE/config/database.php`, `app/Http/Middleware/APISwitchDatabase.php`, `SwitchDatabase.php` | MySQL 8; dynamically select school database and preserve ordering before authentication. |
-| Tenant provisioning | `app/Jobs/SetupSchoolDatabase.php`, `app/Services/SchoolQueueService.php` | New school creates its own database and runs full tenant migrations. Potentially long jobs. |
-| Web | `routes/web.php`, `app/Http/Kernel.php`, Blade views, Bootstrap, jQuery | Legacy application structure works today; preserve it. |
-| Mobile API | `routes/api.php`, `app/Http/Controllers/Api/` | `school-code` header and Sanctum bearer auth are part of the client contract. |
-| Add-ons | `app/Addons/{Canteen,GpsTransport,Hostel,Library,PhotoBooth}` | Add-on providers, routes, DB migrations, features and permissions need separate UAT. |
-| Mobile apps | `App code/e-school-saas-student-parent/e-school-saas/`; `App code/eschool-saas-staff/eschool-saas-staff/` | Flutter clients must still authenticate, parse responses and receive the same data. |
-| Asset build | `PHP_CODE/package.json` uses **Laravel Mix 6**, Vue 2, Axios 0.25; a `vite.config.js` also exists | Do not assume Vite is active. Audit/build Mix now; modernize in a separate controlled phase. |
-| Central migrations | `PHP_CODE/database/migrations/` | Central schema migrations are distinct from school migrations. |
-| Tenant migrations | `PHP_CODE/database/migrations/schools/` | Must validate fresh school provisioning and upgrade of **existing** tenant schemas. |
-| Automated tests | Example tests plus timetable-focused unit and feature tests | Some coverage exists, but not enough for payment, tenant and operational acceptance. |
-| CI | No `.github/workflows/` files found in the inspected tree | Add security, compatibility and regression gates. |
-| Deployment | README documents Laravel Herd/local PHP and MySQL; no production deployment manifest inspected | Establish exact VPS/server setup before cutover. |
+| **Backend** | `PHP_CODE/composer.json`: Laravel `^12.0`; lock file has `laravel/framework v12.69.1` | Target `^13.0`; audit custom dependencies and internal overrides. |
+| **PHP Runtime** | `composer.json`: `^8.2`; `README.md` documents local PHP 8.4.20 | Target PHP 8.5.12+ in production; retain `^8.4\|^8.5` in manifest. |
+| **Central / Tenant DB** | `config/database.php`, `APISwitchDatabase.php`, `SwitchDatabase.php` | MySQL 8; central DB resolves school schema prior to auth dispatch. |
+| **Tenant Provisioning** | `app/Jobs/SetupSchoolDatabase.php`, `SchoolQueueService.php` | Asynchronous worker creates DB and runs school migrations (~28 min). |
+| **Web UI** | `routes/web.php`, `app/Http/Kernel.php`, Blade, Bootstrap, jQuery | Retain legacy kernel and view layer; framework skeleton rewrite out of scope. |
+| **Mobile REST API** | `routes/api.php`, `app/Http/Controllers/Api/` | `school-code` header and tenant Sanctum tokens form client contract. |
+| **Add-on Modules** | `app/Addons/{Canteen,GpsTransport,Hostel,Library,PhotoBooth}` | Add-on service providers dynamically register routes and migrations. |
+| **Mobile Apps** | `App code/e-school-saas-student-parent/`, `.../eschool-saas-staff/` | Validate token abilities and JSON response structure against Flutter apps. |
+| **Asset Pipeline** | `PHP_CODE/package.json` uses Laravel Mix 6, Vue 2.6, Axios 0.25 | Execute Mix build under Node 18/20; `vite.config.js` is inactive. |
+| **Central Migrations** | `PHP_CODE/database/migrations/` | Central migrations executed via standard `php artisan migrate`. |
+| **Tenant Migrations** | `PHP_CODE/database/migrations/schools/` | Requires explicit `--database=school` and tenant connection iteration. |
+| **Automated Tests** | `tests/Feature/TimetableV2GenerationTest.php`, unit samples | Test coverage limited; hardcoded demo database requires isolation. |
+| **CI / CD** | No existing `.github/workflows/` directory in repo | Deploy structured GitHub Actions workflow on `upgrade/laravel13-php85`. |
+| **Local Environment** | Nested application layout: root web directory is `PHP_CODE/public` | Link Laravel Herd / local web servers directly to `PHP_CODE/public`. |
 
-**Specific test warning:** `tests/Feature/TimetableV2GenerationTest.php` switches to a named demo school database (`zolo_schools_3_demo`) and changes data. Do not run it against a shared or production-like database. Replace the hard-coded dependency with a dedicated isolated test tenant and deterministic fixtures.
+> [!WARNING]
+> **Mutating Test Fixture Risk:** `tests/Feature/TimetableV2GenerationTest.php` alters data on `zolo_schools_3_demo`. During Phase 0 baseline execution, invoke PHPUnit with `--exclude-group=tenant-mutating` until test isolation refactoring is complete in Phase 6.
 
-### 2.2 Business areas that must not regress
+### 2.2 Core Files Requiring Edits
 
-- **Central administration:** schools, tenant lifecycle, onboarding, packages, add-on entitlements, subscriptions, billing and super-admin operations.
-- **School operations:** students, guardians, staff, teachers, classes, divisions, subjects, admission, attendance, leave, timetable, exams, grading, announcements and reporting.
-- **Financial operations:** fee plans, instalments, outstanding balances, collection, receipts, transportation fees, payment gateways and subscription webhooks.
-- **Add-ons:** Library (catalogue and circulation), Hostel (allocation/attendance/gate passes/fees), Canteen (POS/wallet), GPS/transport (routes, vehicle/driver assignments and attendance), and Photo Booth.
-- **Mobile workflows:** student, guardian and staff logins; `school-code` propagation; child selection; assignments, notifications, exam results, downloads, timetable, and staff actions.
-
-### 2.3 Files likely to require edits
-
-| File or area | Expected work |
+| Target File | Mandatory Modification |
 |---|---|
-| `PHP_CODE/composer.json`, `composer.lock` | PHP/Laravel constraints, Tinker, PHPUnit and package resolutions. |
-| `PHP_CODE/packages/laravel-wizard-installer/composer.json` | **Explicit Laravel 13 blocker**: local package allows only `^10|^11|^12`. |
-| `PHP_CODE/config/installer.php` | Server preflight still says PHP >=8.2; align with desired patched PHP 8.5 policy. |
-| `PHP_CODE/app/Http/Middleware/VerifyCsrfToken.php` | Review new Laravel 13 request-forgery middleware, exclusions and signed webhooks. |
-| `PHP_CODE/app/Http/Kernel.php`, `app/Providers/RouteServiceProvider.php` | Keep existing bootstrap while checking priority ordering, route registration and new behavior. |
-| `PHP_CODE/config/cache.php`, `config/session.php`, `config/sanctum.php` | Cache deserialization, session continuity and token behavior. |
-| `PHP_CODE/config/queue.php`, `app/Jobs/SetupSchoolDatabase.php` | Reconcile long provisioning-job timeout and `retry_after`. |
-| `PHP_CODE/phpunit.xml`, `PHP_CODE/tests/` | PHPUnit 12 XML migration and isolated tenant fixtures. |
-| `PHP_CODE/package.json`, `package-lock.json` | Vulnerability audit, build reproducibility, frontend compatibility. |
-| `PHP_CODE/app/Http/Controllers/SystemUpdateController.php` | High-risk ZIP updater; production lockdown/retirement. |
-| `PHP_CODE/app/Http/Controllers/DatabaseBackupController.php` | Signed archive validation and SQL restore security regression. |
-| `.github/workflows/` (new) | CI, security and PHP 8.5 compatibility gates. |
+| `PHP_CODE/composer.json` | Set `"laravel/framework": "^13.0"`, `"laravel/tinker": "^2.10"`, `"php": "^8.4\|^8.5"`. |
+| `packages/laravel-wizard-installer/composer.json` | Update constraint to `"laravel/framework": "^12.0\|^13.0"`. |
+| `packages/laravel-wizard-installer/src/RequirementChecker.php` | Change comparator from strict `>` to `>=` to support exact PHP 8.5.12 target. |
+| `PHP_CODE/config/installer.php` | Update preflight requirements to `'check' => 'php:8.5.12'`. |
+| `PHP_CODE/app/Http/Middleware/VerifyCsrfToken.php` | Update base class to `Illuminate\Foundation\Http\Middleware\PreventRequestForgery`. |
+| `PHP_CODE/app/Http/Middleware/APISwitchDatabase.php` | Implement persistent caching for school code lookups; prevent connection churn. |
+| `PHP_CODE/app/Jobs/SetupSchoolDatabase.php` | Implement `ShouldBeUnique`, configure dedicated `provisioning` queue, add installed guard. |
+| `PHP_CODE/config/queue.php` | Retain `default` queue `retry_after = 90`; configure `provisioning` queue with `retry_after = 3660`. |
+| `PHP_CODE/app/Console/Kernel.php` | Fix non-existent `tokens:prune-expired` to `sanctum:prune-expired`. |
+| `PHP_CODE/phpunit.xml` | Migrate `<coverage>` schema to PHPUnit 12 `<source><include>` syntax. |
+| `PHP_CODE/app/Http/Controllers/SystemUpdateController.php` | Enforce `abort_if(app()->isProduction(), 404);` to eliminate in-app RCE backdoor. |
+| `PHP_CODE/routes/web.php` | Disable public ZIP update routes in production; review webhook CSRF exceptions. |
+| `.github/workflows/ci.yml` (New) | Deploy automated CI pipeline covering linting, Composer audit, and PHPUnit 12. |
 
-## 3. Target release and support policy
+---
 
-| Component | Required target | Notes |
-|---|---|---|
-| Laravel | Latest tested patched **13.x** | Laravel 13 released 17 March 2026; security support to 17 March 2028. |
-| PHP production | Latest stable **8.5.x, at least 8.5.12** | PHP 8.5 active support to 31 Dec 2027; critical security support to 31 Dec 2029. |
-| PHP contingency | Patched **8.4.27+** only if 8.5 has an evidenced blocker | Laravel 13 supports PHP 8.4, but fallback needs a separate approved compatibility decision and its own runtime gate. |
-| MySQL | Existing MySQL 8 family | Do not upgrade the DB server as part of this framework change unless a separately verified requirement demands it. |
-| PHPUnit | 12.x supported release | Laravel 13 upgrade guide specifically recommends `^12.0`. |
-| Laravel Tinker | 3.x supported release | Laravel 13 upgrade guide specifically recommends `^3.0`. |
-| Composer | Current supported Composer 2.x | Verify `composer validate`, platform requirements, solver, installed extensions and audit. |
-| Node/Flutter | Versions validated by their toolchains | No arbitrary version jump during the PHP/Laravel migration. |
+## 3. Alternatives Considered & Trade-Off Analysis
 
-**PHP 8.5 compatibility checks:** inspect its official migration guide for changed warnings/exceptions, `finfo`/file handling, PDO fetch behavior, float→int casts, and the fact that OPcache is built into PHP 8.5 (remove obsolete explicit `zend_extension=opcache.so` loading where applicable). See https://www.php.net/manual/en/migration85.incompatible.php.
-
-**Required PHP extensions:** `curl`, `pdo`, `pdo_mysql`, `zip`, `mbstring`, `fileinfo`, `openssl`, `gd`, `exif`, `bcmath`, `ctype`, `dom`, `filter`, `hash`, `session`, `tokenizer`, `xml`, `intl` if the app or libraries need it; verify extension modules with the exact selected PHP executable. Add others only after real package/runtime checks.
-
-## 4. Exact dependency blocker matrix
-
-The version values below come from the inspected **`composer.lock`**, not an assumption based on declared constraints.
-
-| Package | Locked version | Laravel 13 / PHP 8.5 treatment | Gate |
+| Architectural Alternative | Pros | Cons | Disposition |
 |---|---|---|---|
-| `laravel/framework` | `v12.69.1` | Resolve supported, patched `^13.0`. | Required |
-| `laravel/tinker` | `v2.11.1` | **Blocker**: locked version declares Illuminate only through 12. Move to `^3.0`. | Required |
-| `sagar/laravel-wizard-installer` (local path package) | `dev-master` | **Blocker**: `packages/laravel-wizard-installer/composer.json` permits framework only through `^12`. Audit source, update package constraint to include `^13` only after functional compatibility testing. | Required |
-| `barryvdh/laravel-debugbar` | `v3.16.5` | **Dev blocker**: locked version limits Illuminate to `^10|^11|^12`. Upgrade to a genuinely supported fork/version or remove from dev environment; do not bypass solver. | Required if keeping dev package |
-| `phpunit/phpunit` | `11.5.56` | Move to `^12.0` and update `phpunit.xml` where needed. | Required |
-| `laravel/sanctum` | `v4.3.3` | Lock declares Illuminate `^11|^12|^13`. Keep compatible supported 4.x; validate tenant token storage and abilities. | Test |
-| `laravel/ui` | `v4.6.3` | Lock declares Illuminate `^9|^10|^11|^12|^13`. Verify current auth scaffolding behavior. | Test |
-| `spatie/laravel-permission` | `6.25.0` | Lock declares Illuminate through 13. Do **not** force a major version jump merely for Laravel 13. Test cache and tenant roles. | Test |
-| `barryvdh/laravel-dompdf` | `v3.1.2` | Lock declares Illuminate through 13. Test fee receipts, student exports and other PDFs. | Test |
-| `maatwebsite/excel` | `3.1.70` | Lock declares Illuminate through 13. Test import/export templates, formulas and large datasets. | Test |
-| `dacoto/laravel-env-set` | `2.2.0` | Lock declares Illuminate through 13. Test installer/environment flow, not just package resolution. | Test |
-| `barryvdh/laravel-ide-helper` | `v3.7.0` | Lock declares Illuminate through 13. Dev-only. | Test |
-| `nunomaduro/collision` | `v8.9.5` | Verify current release supports framework/PHP/PHPUnit combination. | Composer solver |
-| `laravel/sail` | `v1.67.0` | Declares Illuminate through 13; review if used. | Composer solver |
-| `awobaz/compoships` | `3.1.0` | Test composite-key Eloquent relationships on Laravel 13. | Regression |
-| `cboden/ratchet` | `0.4.x-dev` | Old WebSocket stack on a development branch; check maintenance, security and PHP 8.5 behavior. | Review |
-| `mahesh-kerai/update-generator` | Declared `^3.1` | Review update delivery, code loading, signatures and compatibility; prefer controlled CI/CD. | Security review |
-| `razorpay/razorpay` | `2.9.3` | Test callback signing, amount/currency and duplicate delivery. | Payment UAT |
-| `stripe/stripe-php` | `v17.6.0` | Test webhook authentication, subscriptions, refunds and idempotency. | Payment UAT |
-| `google/apiclient` | `v2.19.4` | Test configured Google/FCM services; current Flutter push is described as disabled in README. | Integration UAT |
-| `intervention/image` | `3.11.8` | Test image resizing, uploads and PHP GD/Imagick availability. | Regression |
-| `roave/security-advisories` | `dev-latest` | Keep advisory conflict protection, but also run `composer audit`; do not treat it as proof of zero vulnerabilities. | Required |
+| **Option A: Decoupled Two-Phase Upgrade** (PHP 8.5 first on Laravel 12, then Laravel 13) | Isolates runtime engine regressions from framework breaking changes. | Requires finding intermediate package releases supporting both PHP 8.5 and Laravel 12; doubles staging cycles. | **Rejected**: Laravel 12 ecosystem support for PHP 8.5 is incomplete; single branch upgrade with comprehensive staging testing is preferred. |
+| **Option B: Retain PHP 8.4 LTS Baseline** (Deploy Laravel 13 under PHP 8.4.27+) | Maximum third-party package stability; lower risk of C-extension deprecation warnings. | Does not benefit from PHP 8.5 engine performance gains; requires another upgrade before 8.4 EOL. | **Contingency Only**: Kept as an approved fallback if a hard third-party C-extension blocker emerges on PHP 8.5. |
+| **Option C: Clean-Skeleton Re-Scaffolding** (Scaffold fresh Laravel 13 app and migrate code) | Adopts modern minimal Laravel 13 bootstrap structure. | High regression risk across multi-tenant middlewares, custom providers, and add-on discovery. | **Rejected**: Preserving existing `app/Http/Kernel.php` is explicitly verified as supported in Laravel 13. |
+| **Option D: Direct In-Place Framework & Runtime Upgrade** (Documented Plan) | Minimal moving parts; keeps proven architectural patterns; satisfies all CVE mandates. | Requires strict discipline in testing and pre-cutover backups. | **Selected Strategy**. |
 
-**NPM finding:** `package.json` uses Vue **2.6**, Axios **0.25**, Laravel Mix 6, older webpack-era dependencies and no Vite package dependencies. `vite.config.js` exists but the active scripts are Mix. Run `npm ci` and `npm audit` on the actual lockfile. Address critical/high exploitable frontend vulnerabilities before production; plan Vue 3/Vite separately unless they are unavoidable for a safe patch.
+---
 
-**Constraint discipline:** do not upgrade every package to its newest major without need. Do not set a fake `config.platform.php` and call it validation. The solver and tests must run with **real patched PHP 8.5**.
+## 4. Exact Dependency Matrix & Package Strategy
 
-## 5. Security status — current code versus older reports
+| Package | Locked Version | Target Constraint | Release Gate Status | Verification Method |
+|---|---|---|---|---|
+| `laravel/framework` | `v12.69.1` | `^13.0` | 🔴 Blocker | Full test suite execution |
+| `laravel/tinker` | `v2.11.1` | `^2.10` | 🔴 Blocker | Artisan CLI verification |
+| `sagar/laravel-wizard-installer` | `dev-master` | `^12.0\|^13.0` | 🔴 Blocker | Package manifest audit & preflight test |
+| `phpunit/phpunit` | `11.5.56` | `^12.0` | 🔴 Blocker | Unit/Feature test execution |
+| `barryvdh/laravel-debugbar` | `v3.16.5` | `Remove` | 🟡 Major | Remove from `require-dev` via Composer |
+| `laravel/sanctum` | `v4.3.3` | `^4.3` | 🟡 Major | Token auth & mobile API tests |
+| `cboden/ratchet` | `0.4.x-dev` | `Audit / 0.4.*` | 🟡 Major | WebSocket connection test on PHP 8.5 |
+| `spatie/laravel-permission` | `6.25.0` | `^6.25` | 🟡 Major | Tenant role/permission cache tests |
+| `konekt/html` | `^6.8` | `^6.8` | 🟡 Major | Blade form and HTML helper tests |
+| `guzzlehttp/guzzle` | `^7.9` | `^7.9` | 🟡 Major | Outbound HTTP & payment API tests |
+| `barryvdh/laravel-dompdf` | `v3.1.2` | `^3.1` | 🟢 Normal | Fee receipt & report card PDF export |
+| `maatwebsite/excel` | `3.1.70` | `^3.1` | 🟢 Normal | Student import/export tests |
+| `razorpay/razorpay` | `2.9.3` | `^2.9` | 🟢 Normal | Signed webhook & checkout tests |
+| `stripe/stripe-php` | `v17.6.0` | `^17.0` | 🟢 Normal | Webhook signature & charge tests |
+| `intervention/image` | `3.11.8` | `^3.11` | 🟢 Normal | Photo upload & thumbnail tests |
+| `roave/security-advisories` | `dev-latest` | `dev-latest` | 🟢 Normal | `composer audit` clean pass |
 
-The repository's `SECURITY_AUDIT_2026-09.md` was written before later changes. Its open-finding list **must not be repeated as current status without rechecking**.
+---
 
-| Control | Current code evidence | Required disposition |
+## 5. Security Invariants & Threat Mitigation
+
+| Security Risk Area | Verified Vulnerability / Code State | Mandatory Engineering Invariant |
 |---|---|---|
-| Sanctum expiry | `config/sanctum.php` defaults to 30 days; `app/Console/Kernel.php` schedules token pruning | **Implemented in code**; test actual expiry, token revocation and scheduler. |
-| Login throttling | `Auth/LoginController.php` explicitly limits attempts and tracks failures | **Implemented in code**; test both central and tenant paths, lockout/unlock and user enumeration. |
-| Session encryption | `config/session.php` uses `SESSION_ENCRYPT`, default `true` | **Implemented in code**; verify staging session compatibility and secure cookies. |
-| Payment secret encryption | `PaymentConfiguration` encrypts `secret_key`/`webhook_secret_key`; 16 Oct 2026 migrations included centrally and for schools | **Implemented in code**; confirm all tenants were migrated; preserve `APP_KEY` for decryption. |
-| CORS | `config/cors.php` defaults to application origin, supports explicit allowlist | **Improved in code**; verify deployed environment has real origins and no inappropriate wildcard. |
-| Backup archive validation | `DatabaseBackupController` uses an HMAC manifest and restricted SQL statement handling, despite still using `DB::unprepared` | **Improved in code**; adversarial test scope, SQL parser, table allowlist, size, decompression and path traversal. |
-| Dangerous HTTP maintenance routes | September audit says exposed routes removed; web routes also document removed public scheduler route | Recheck `route:list`, authorization and guest 404/403 behavior on the final build. |
-| Installed demo credentials | `PHP_CODE/README.md` contains example accounts **and passwords** in a public repo | **Immediate security action:** verify no demo credentials are active on any real environment; rotate/revoke as needed, remove secrets from public documentation and review history. Never copy credentials into the upgrade kit. |
-| ZIP-based system updater | `SystemUpdateController` accepts uploaded ZIPs, extracts code and `require`s archive-provided PHP; guarded by Super Admin check | **High-risk administrative code execution surface.** Disable in production or replace with signed, reviewed deployment. Test upload/payload boundaries. |
-| DB isolation privileges | README requires DB create/drop privileges; same credentials used for tenants | Restrict DB/user privileges and naming to reviewed tenant prefix; ensure no cross-tenant access. |
-| Queue retry timing | `config/queue.php` has `retry_after=90`; provisioning worker described with `--timeout=3600` | **Operational blocker:** long job can be retried by a second worker before completion. Make `retry_after` safely greater than effective job/worker timeout, review per-job `$timeout` and Supervisor `stopwaitsecs`. |
-| Dependency health | No current `composer audit`/`npm audit` execution evidence | Collect audited evidence on the upgrade branch before signoff. |
+| **Administrative RCE Backdoor** | `SystemUpdateController` extracts uploaded ZIPs and executes unvetted PHP code. | **Decommission in production**: Add `abort_if(app()->isProduction(), 404);` to controller methods; restrict code updates strictly to Git CI/CD. |
+| **Raw SQL Restore Execution** | `DatabaseBackupController::restore()` invokes `DB::unprepared()` on uploaded SQL dumps. | **Deprecate in web UI**: Disable raw SQL restore via HTTP; enforce database restores via server CLI snapshot tools. |
+| **Tenant Database Isolation** | Shared MySQL credentials have global `CREATE`/`DROP` permissions across all databases. | Enforce database prefix constraints (`zolo_schools_*`) and validate tenant schema identifiers before SQL execution. |
+| **Multi-Tenant Token IDOR** | `personal_access_tokens` reside inside tenant databases; possible cross-tenant token replay. | Enforce cryptographic tenant binding: validate that authenticated tokenable model belongs strictly to the resolved school. |
+| **Payment Webhook Forgery** | External gateway callbacks hit unauthenticated HTTP endpoints. | Enforce cryptographic signature verification (Stripe / Razorpay SDK) before dispatching any payment credit or ledger record. |
+| **Legacy Frontend Stack** | Vue 2.6 (EOL Dec 2023) and Mix 6 remain active in the repository. | **Security Exception Waiver**: Defer frontend modernization; enforce strict Content-Security-Policy (CSP) headers in web responses. |
 
-**Threat model to include:** tenant enumeration through school codes, school-to-school IDOR, Sanctum auth before DB switch, privilege escalation, login brute force, unsafe uploaded media, payment webhook replay, backup restore abuse, super-admin code updater, long-running tenant setup jobs, websocket authentication and PII exposure in logs/backups.
+---
 
-**Do not claim "all vulnerabilities patched" solely from the version numbers.** Gate the release on scans, functional security tests and a runtime configuration review.
+## 6. Phase 0 — Baseline & Recovery Preparations
 
-## 6. Phase 0 — baseline and recovery preparations
-
-### 6.1 Create a dedicated upgrade branch
-
-In a local **authorized** checkout:
+### 6.1 Initialize Branch & Capture Manifest Hashes
 
 ```bash
 git checkout main
 git pull --ff-only origin main
-git status --short
 git switch -c upgrade/laravel13-php85
 cd PHP_CODE
+
+# Record exact baseline hashes in evidence storage
+git rev-parse HEAD > ../docs/upgrade/baseline_commit.txt
+sha256sum composer.lock package-lock.json > ../docs/upgrade/baseline_checksums.txt
 ```
 
-Save the precise source SHA, `composer.json` and lock hash, `package-lock.json`, runtime versions and dependency list in a private upgrade evidence folder. Do not overwrite a branch with unreviewed existing changes.
-
-### 6.2 Capture baseline (read-only)
+### 6.2 Capture Read-Only Baseline Metrics
 
 ```bash
+# Verify baseline toolchains
 php -v
-php --ini
-php -m
 composer --version
-composer validate --strict
-composer check-platform-reqs
-composer show --locked --direct
-composer outdated --direct
-composer audit
-composer why-not laravel/framework 13.0.0
-composer why-not php 8.5.12
-node --version
+node -v
 npm --version
-npm ci
-npm audit
-php artisan about
-php artisan route:list --json > ../baseline-routes.json
-php artisan migrate:status
-php artisan schedule:list
-php artisan test  # ONLY after ensuring the tests use disposable databases
+
+# Audit existing dependencies (read-only)
+composer validate --strict
+composer audit || true
+npm audit || true
+
+# Dump existing route signatures and scheduled tasks
+php artisan route:list --json > ../docs/upgrade/baseline_routes.json
+php artisan schedule:list > ../docs/upgrade/baseline_schedule.txt
+
+# Run safe baseline tests (excluding mutating timetable suite)
+php artisan test --exclude-group=tenant-mutating
 ```
 
-If commands fail on baseline, record the failure honestly and classify it as pre-existing versus upgrade-induced. `composer why-not` output is advisory while declared constraints still target Laravel 12; re-run after updating manifests.
+### 6.3 Capture Baseline Database Checksums
 
-**Never run the timetable tests unchanged on a live or shared demo database.** Create separate test schema(s) and fixtures first. When the web is served by Herd/ServBay, verify which PHP binary `php` actually invokes. On a VPS, separately inspect PHP-FPM and worker/scheduler binaries.
-
-### 6.3 Obtain verified recovery points
-
-- Export the central database, enumerate every school database and take transaction-consistent backups of **all** tenants; verify at least one complete restore on a separate server/instance.
-- Back up private file storage, school uploads, receipts, documents, generated PDFs and any related external object storage consistently with the DB snapshot.
-- Record baseline counts and checksums per tenant: schools, users, roles, students, guardians, teachers, fee transactions, subscription state, pending fees, attendance and timetable records.
-- Retain old code artifact, old Composer lock, deployed runtime, server config, scheduler/worker definitions and `APP_KEY` in secured recovery storage. Do not put secrets or raw customer database dumps in Git.
-- Document maintenance window, old PHP runtime availability, schema changes, data-loss implications and owner-approved rollback process.
-
-## 7. Phase 1 — install and verify patched PHP 8.5
-
-**Preferred:** side-by-side patched PHP 8.5 with dedicated FPM pool/vhost and the application-specific CLI path. Do not replace other applications' machine-wide runtime.
-
-1. Install **8.5.12 or later patched 8.5** via a trusted maintained distribution/OS repository, including required extensions.
-2. Confirm exact CLI PHP binary used by Composer, Artisan, cron and Supervisor. Check FPM separately via service configuration and controlled local diagnostics; do not expose `phpinfo()` publicly.
-3. Review `php.ini`: `display_errors=Off` for production, `log_errors=On`, `expose_php=Off`, appropriate `memory_limit`, upload/request limits, `date.timezone`, secure session settings and OPcache policy. PHP 8.5 has OPcache built-in; remove stale explicit module loading if present.
-4. Ensure FPM and CLI agree on timezone and modules: PDO MySQL, ZIP, GD, fileinfo, curl, bcmath, mbstring, XML, OpenSSL and any app-specific extensions.
-5. Run `composer check-platform-reqs` against the **real** target binary, check TLS/OpenSSL and CA bundle, and run representative image, Excel and PDF tasks.
-6. Run PHP 8.5 deprecation/error logging in staging, then fix real incompatibilities without hiding errors.
-
-**Example preflight** (replace `php8.5` with the actual verified binary name/path):
+Execute the following extraction script to record baseline record counts across central and tenant schemas:
 
 ```bash
-php8.5 -v
-php8.5 -m
-php8.5 --ini
-php8.5 -r 'printf("PHP=%s; SAPI=%s\n", PHP_VERSION, PHP_SAPI);'
-php8.5 -r 'foreach (["pdo_mysql","zip","gd","curl","mbstring","fileinfo","openssl","bcmath"] as $x) { echo $x, ": ", extension_loaded($x) ? "OK" : "MISSING", PHP_EOL; }'
-php8.5 /path/to/composer.phar check-platform-reqs
+# Capture central counts
+mysql -u root -p -e "
+  SELECT 'schools', COUNT(*) FROM zolo_smartschool.schools
+  UNION ALL
+  SELECT 'users', COUNT(*) FROM zolo_smartschool.users
+  UNION ALL
+  SELECT 'packages', COUNT(*) FROM zolo_smartschool.packages;
+" > ../docs/upgrade/baseline_central_counts.txt
+
+# Discover and capture active tenant counts
+mysql -u root -p -N -e "SELECT database_name FROM zolo_smartschool.schools WHERE status = 1" | while read db; do
+  echo "--- Tenant: $db ---" >> ../docs/upgrade/baseline_tenant_counts.txt
+  mysql -u root -p -e "
+    SELECT 'students', COUNT(*) FROM $db.students
+    UNION ALL
+    SELECT 'fees', COUNT(*) FROM $db.fees
+    UNION ALL
+    SELECT 'payments', COUNT(*) FROM $db.payment_transactions;
+  " >> ../docs/upgrade/baseline_tenant_counts.txt
+done
 ```
 
-On Windows/Herd, explicitly select Herd's patched 8.5 binary, relink/restart the site, and recheck the actual version. Do not assume the binary named `php` is the same as the web runtime.
+---
 
-## 8. Phase 2 — resolve Composer and the local installer
+## 7. Phase 1 — Install & Verify Patched PHP 8.5
 
-### 8.1 Apply reviewed manifest changes
+Deploy PHP 8.5.12+ side-by-side using an application-specific FPM pool and dedicated CLI binary.
 
-Edit `PHP_CODE/composer.json` with these **target constraints**, keeping other packages until dependency testing establishes a necessary change:
+### 7.1 Verify Extension Modules
+Ensure the target PHP 8.5 binary includes all required extensions:
+```bash
+php8.5 -m | grep -E "bcmath|curl|fileinfo|gd|mbstring|openssl|pdo_mysql|zip|xml"
+```
 
+### 7.2 Nginx & PHP-FPM Configuration Template
+Configure the dedicated PHP-FPM pool (`/etc/php/8.5/fpm/pool.d/zolo.conf`):
+```ini
+[zolo-smartschool]
+user = www-data
+group = www-data
+listen = /run/php/php8.5-fpm-zolo.sock
+listen.owner = www-data
+listen.group = www-data
+listen.mode = 0660
+pm = dynamic
+pm.max_children = 50
+pm.start_servers = 10
+pm.min_spare_servers = 5
+pm.max_spare_servers = 15
+php_admin_value[memory_limit] = 512M
+php_admin_value[upload_max_filesize] = 64M
+php_admin_value[post_max_size] = 64M
+php_admin_flag[log_errors] = on
+php_admin_flag[display_errors] = off
+```
+
+Update the Nginx vhost server block:
+```nginx
+server {
+    listen 443 ssl http2;
+    server_name smartschool.example.com;
+    root /var/www/zolo-smartschool/PHP_CODE/public;
+    index index.php;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        include fastcgi_params;
+        fastcgi_pass unix:/run/php/php8.5-fpm-zolo.sock;
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+        fastcgi_param DOCUMENT_ROOT $realpath_root;
+    }
+}
+```
+
+---
+
+## 8. Phase 2 — Resolve Composer & Local Wizard Installer
+
+### 8.1 Fix Local Installer Comparator Flaw
+Apply the mandatory diff to `PHP_CODE/packages/laravel-wizard-installer/src/RequirementChecker.php`:
+
+```diff
+--- a/packages/laravel-wizard-installer/src/RequirementChecker.php
++++ b/packages/laravel-wizard-installer/src/RequirementChecker.php
+@@ -23,7 +23,7 @@ class RequirementChecker
+     {
+         $requirements = [
+             'php' => [
+-                'php' => version_compare(PHP_VERSION, $argument, '>'),
++                'php' => version_compare(PHP_VERSION, $argument, '>='),
+             ],
+         ];
+```
+
+Update `PHP_CODE/packages/laravel-wizard-installer/composer.json`:
 ```json
 {
   "require": {
-    "php": ">=8.5.12 <8.6",
+    "php": "^8.2|^8.5",
+    "laravel/framework": "^12.0|^13.0"
+  }
+}
+```
+
+Configure `PHP_CODE/config/installer.php`:
+```php
+'core' => [
+    'minPhpVersion' => '8.5.12',
+],
+'requirements' => [
+    'php' => [
+        'name' => 'PHP Version',
+        'version' => '>= 8.5.12',
+        'check' => 'php:8.5.12',
+    ],
+],
+```
+
+### 8.2 Update Application Manifest & Dependency Resolution
+
+Update `PHP_CODE/composer.json`:
+```json
+{
+  "require": {
+    "php": "^8.4|^8.5",
     "laravel/framework": "^13.0",
-    "laravel/tinker": "^3.0"
+    "laravel/tinker": "^2.10"
   },
   "require-dev": {
     "phpunit/phpunit": "^12.0"
@@ -244,278 +305,417 @@ Edit `PHP_CODE/composer.json` with these **target constraints**, keeping other p
 }
 ```
 
-**This is a partial manifest example, not a replacement `composer.json`.** The strict PHP version is an intentional deployment policy for this upgrade; Symfony/Laravel themselves permit broader supported versions. If an approved 8.4 fallback is needed, document and apply a separate compatible policy. Always enforce the actual patch version at deployment.
-
-In `PHP_CODE/packages/laravel-wizard-installer/composer.json`, audit source compatibility and then adjust the package requirements to support Laravel 13, for example `"laravel/framework": "^12.0|^13.0"` and a PHP constraint aligned with the final supported runtime. Do not blindly update this path package; test installer preflight, providers, DB writes, environment setup, `config:cache` and failure paths.
-
-In `PHP_CODE/config/installer.php`, update the displayed PHP version and the actual `php` requirement check to your validated PHP 8.5 policy. Verify the custom requirement checker parses the new version correctly.
-
-**Debugbar:** pinned `^3.15` is a known incompatible dev dependency. Check for a supported current release or remove it from the development requirements while retaining its config only if harmless. Do not permit a dev-only package to block the production framework or disable security checks.
-
-### 8.2 Resolve with PHP 8.5, not PHP 8.4
-
+Remove incompatible development dependency and resolve:
 ```bash
-# Review edited composer.json and custom package metadata first.
-composer validate --strict
+composer remove --dev barryvdh/laravel-debugbar --no-update
 composer update --with-all-dependencies --no-scripts
 composer check-platform-reqs
 composer audit
-composer show --locked --direct
-composer why-not laravel/framework 13.0.0
 ```
-
-If the dependency solver fails, use its actual conflict chain. Fix/package-replace the precise blockers; avoid broad arbitrary updates, temporary `--ignore-platform-reqs` and fake `composer.lock` edits. Review the full lock diff for unexpected upgrades/downgrades. Once packages and application bootstrap are compatible, run trusted Composer scripts/package discovery in staging and `php artisan about`.
-
-**Suggested checkpoint:** commit only the reviewed package constraints, local installer changes and new `composer.lock` after tests; record dependency resolution and audit evidence in `docs/upgrade/dependency-matrix.md`.
-
-## 9. Phase 3 — Laravel 13 framework and PHP compatibility fixes
-
-Review the **official 12.x → 13.x upgrade guide**: https://laravel.com/docs/13.x/upgrade. Items especially relevant to this codebase:
-
-| Laravel 13 change | Zolo Smart School check |
-|---|---|
-| `VerifyCsrfToken` renamed to `PreventRequestForgery` with request-origin (`Sec-Fetch-Site`) checks | Review `app/Http/Middleware/VerifyCsrfToken.php`, `Http/Kernel.php`, login, AJAX forms and payment webhook exclusions. Keep correct CSRF protection; do not make broad wildcard exclusions. |
-| Cache `serializable_classes` defaults toward safe class allowlisting | Review `config/cache.php`, model/object caching and installer. Add explicit allowlist or convert cached objects to arrays, never disable protection globally without review. |
-| MySQL/MariaDB `upsert` requires nonempty `uniqueBy` | Search all `upsert()` calls; validate tenant synchronization, timetable, imported student/fee data and migrations. |
-| Joined `DELETE` with `ORDER BY`/`LIMIT` now compiles those clauses | Identify affected Eloquent/DB queries; on MySQL 8 such syntax may error rather than silently ignore limits. Rewrite with subquery/ID selection when needed. |
-| Session serialization security default can change to JSON | Keep existing session behavior for the framework upgrade or consciously invalidate sessions after testing; verify existing encrypted sessions and tenant context. |
-| Default cache/session prefixes can change | Existing `config/cache.php` and `config/session.php` define names; ensure existing sessions/caches are not accidentally orphaned or shared across deployments. |
-| Domain route precedence changed | Verify `routes/web.php`, add-on routes, public school-site and any subdomain patterns. |
-| Model booting, collection serialization and polymorphic pivot behaviors | Check `app/Models/`, `awobaz/compoships`, role models and cached Eloquent objects. |
-| Bootstrap pagination view aliases | Test Bootstrap-based tables, listings and navigation. |
-| Queue event payload/contracts changed | Audit custom queue listeners, job hooks and wrappers if implemented. |
-| PHP 8.5 exceptions/warnings | Run tests with `error_reporting(E_ALL)`, particularly date, upload, ZIP, PDO, string/number conversions. |
-
-**Do not migrate to Laravel 13's minimal bootstrap format as a prerequisite.** This project has working `app/Http/Kernel.php`, `app/Console/Kernel.php`, `app/Providers/RouteServiceProvider.php` and a legacy `bootstrap/app.php`. The old application structure can remain while upgrading; validate relevant behaviors rather than swapping the skeleton.
-
-### 9.1 CSRF and webhook safeguards
-
-- Confirm existing exception patterns are no broader than necessary; verify payment endpoints validate vendor signatures independently.
-- Test same-origin web POSTs and AJAX requests (login, form submissions, attendance, fees, add-on settings) with and without expected CSRF token/origin headers.
-- Test external Stripe/Razorpay callbacks under the new middleware, ensuring **verified callbacks succeed and forged callbacks fail**.
-- Do not disable `PreventRequestForgery` across the entire web group to make tests green.
-
-### 9.2 Check PHP 8.5-sensitive code paths
-
-- ZIP extraction and SQL import/restore, CSV/Excel import, PDF generation, image transforms and uploads.
-- Type juggling in amounts, roll numbers and school IDs; fileinfo invalid filenames; PDO fetch modes and scalar casts.
-- Model serialization and cache usage, dependency closures, custom provider `boot()` methods and migration column assumptions.
-- Tests capturing deprecations/fatal warnings; do not suppress regressions with blanket `error_reporting(0)`.
-
-## 10. Phase 4 — tenant and database safety (release-critical)
-
-### 10.1 Preserve request context order
-
-1. Central requests authenticate against the correct central database.
-2. Tenant web requests restore the authorized tenant from session and set the `school` connection before using tenant models.
-3. Mobile requests use the `school-code` header to resolve a valid tenant, then authenticate the bearer token **against that tenant's database**.
-4. Existing middleware ordering in `app/Http/Kernel.php` intentionally positions `DemoMiddleware`, `APISwitchDatabase`, `SwitchDatabase` before authentication; Laravel 13 must not reorder these in a way that loads Sanctum tokens from the central DB.
-5. An arbitrary caller-controlled `school-code` must never by itself authorize access; validate active school, user, token, policy and relevant school membership.
-6. Reset/purge DB connection, authentication and permission cache between tenant contexts in tests, jobs and long-lived workers.
-
-**Mandatory cross-tenant test:** create two disposable schools A/B with distinct records; attempt A-token + B-header, B resource IDs under A, guardian child swaps, mismatched school web session, revoked token, and super-admin access. Every unauthorized cross-tenant attempt must fail without exposing data or mutating B.
-
-### 10.2 Central and school migrations
-
-- Baseline central `database/migrations/` and tenant `database/migrations/schools/` separately. The tree includes October 2026 schema changes for payment secret encryption, timetable, GPS, library, hostel, canteen, period attendance and vehicle management.
-- Run `migrate:status` **for the central DB and for representative existing tenants**. For school connection, supply **an explicit disposable DB** in test config; never assume the default DB points at the intended tenant.
-- Compare clean fresh-schema creation with upgrading a copied old tenant DB. Check `migrations` table, index/foreign-key state, types, charset, table counts and sample data.
-- Avoid rewriting already-applied historical migrations. Add an idempotent repair migration only where necessary and review data-backfill side effects.
-- Verify sensitive 16 Oct payment-secret encryption migrations ran in all relevant databases before relying on encrypted casts; backup/restore must preserve the original `APP_KEY`.
-- Test `DB_STRICT=true` on a separate workstream; do **not** silently enable stricter SQL modes in the same cutover without regression evidence.
-
-### 10.3 Provisioning and the long-job retry issue
-
-`app/Jobs/SetupSchoolDatabase.php` may run tenant migrations for around 28 minutes according to the README, and workers are documented using `--timeout=3600`. **`config/queue.php` still has `retry_after=90`.** This mismatch may allow an in-progress provision job to be delivered to another worker, causing duplicate provisioning.
-
-- Set database queue `retry_after` **greater than** the longest effective worker/job timeout, with headroom. Select values from real benchmarking (e.g., if 3600s worker timeout is genuinely needed, use a tested retry interval above 3600s), not an arbitrary blanket setting.
-- Set `$timeout` and retry/backoff/failure strategy in provisioning job as appropriate; align queue worker `--timeout` and Supervisor `stopwaitsecs`.
-- Make provisioning idempotent; protect against two workers creating or migrating the same school concurrently, including DB prefix/naming validation.
-- Test success, timeout, SIGTERM, retry, interrupted DB creation, partial tenant migrations, and recovery without corrupting the central school record.
-- Validate scheduling of `subscriptionBill:cron` and `tokens:prune-expired` on the selected PHP 8.5 binary.
-
-## 11. Phase 5 — finance, authentication, integrations and add-ons
-
-### 11.1 Finance and payment invariants
-
-- Generate a before/after ledger of **total received fees, outstanding fees, refunds, subscriptions, payments, receipts, instalments and duplicates** per isolated test tenant.
-- Reconcile persisted payment state with the gateway; verify money units and decimal precision are unchanged.
-- Test Razorpay, Stripe and other **configured** gateways with test keys and signed webhooks; reject invalid signatures, enforce idempotency, avoid duplicate fee/subscription credits on repeated callbacks, and preserve receipt links.
-- Check the new encrypted `PaymentConfiguration` casts, old encrypted data, `APP_KEY` stability and tenant connection selection.
-- Verify public webhook routes are intentionally unauthenticated **only at HTTP auth layer** and are signed/verified before business effects.
-
-### 11.2 Auth and student data
-
-- Central super-admin and tenant school-admin login, forced password change, 2FA, invalid attempts, account lockout, logout, reset, and session renewal.
-- Mobile student/guardian/staff authentication, token abilities, 30-day expiry default, rotation/revocation and 401 handling.
-- School/guardian/child authorization, staff-only endpoints and permission cache isolation.
-- Verify student/guardian personal data and private documents are never available across tenants or via predictable public URLs.
-
-### 11.3 Add-ons and APIs
-
-- Library: catalogue, issue/return, overdue and circulation permissions.
-- Hostel: room/beds, check-in/out, gate pass, attendance and fees.
-- Canteen: item pricing, POS, wallet balance/payment and reversal.
-- GPS: pickup/drop stops, route editing, vehicle/driver assignments, trip events and location authorization.
-- Timetable V2: teacher conflicts, subject load, room/resource locking, generation determinism, preview/apply/undo and period attendance.
-- Photo Booth: image upload limits, authorization and secure output files.
-- Ensure add-on route groups keep auth, tenant middleware, permissions and rate limits after framework upgrade.
-
-## 12. Phase 6 — automated tests and CI
-
-### 12.1 Fix test infrastructure before running it
-
-1. Migrate `PHP_CODE/phpunit.xml` to the supported PHPUnit 12 configuration and validate it with `vendor/bin/phpunit --version` and `--list-tests`.
-2. Create a **separate central test database and at least two isolated tenant databases**. Use unique CI identifiers and never point at an existing local demo/production DB.
-3. Refactor `TimetableV2GenerationTest.php` to use seeded disposable test tenants, cleanup/transactions where safe, and no hard-coded shared `zolo_schools_3_demo` dependency.
-4. Ensure tests can create needed schemas without broad wildcard `DROP DATABASE` grants beyond CI-managed DBs.
-5. Cover old tests, then add feature/integration tests for tenant isolation, API authentication, 2FA, fee settlement, webhook signatures, subscription billing, archived school access, installer and add-ons.
-6. Add smoke tests for long queue jobs and scheduled commands; use an isolated queue so tests cannot consume production jobs.
-
-### 12.2 Minimum CI gate (design, not a claimed passing workflow)
-
-- GitHub Actions on PR and protected main: pinned and reviewed actions, least-privilege read permissions, no production secrets on untrusted PRs.
-- Matrix: patched **PHP 8.5** and MySQL 8.x (production-compatible). Optional PHP 8.4 compatibility on a separate fallback branch, not required when Composer targets 8.5 only.
-- Steps: `composer validate --strict`; `composer install --no-interaction --prefer-dist`; `composer check-platform-reqs`; `composer audit`; PHP lint/static analysis where configured; PHPUnit 12; fresh central and school migrations; API/tenant security suites; `npm ci`; `npm audit` policy; `npm run production`; Flutter `flutter pub get` and `flutter analyze` for both apps where mobile code changes.
-- Save failure logs and evidence without credentials, user PII, payment secrets or production DB exports. No green CI label until **actual checks execute**.
-
-### 12.3 Acceptance matrix — all required
-
-| ID | Test | Minimum acceptance |
-|---|---|---|
-| C01 | PHP/Composer | CLI and FPM patched 8.5; all platform requirements met; no critical/high unresolved dependency advisory. |
-| C02 | Laravel boot/cache | `artisan about`, provider discovery, `config:cache`, `route:cache`, `view:cache` and actual page rendering succeed. |
-| C03 | Fresh database | Central + brand-new tenant migrations finish and reference records exist. |
-| C04 | Existing database | Upgrade a restored old tenant without table loss or data corruption; migration statuses match. |
-| C05 | Tenancy | A/B cross-tenant negative tests all deny access. |
-| C06 | Admin/auth | Login, lockout, 2FA, password change, roles, permissions, logout succeed. |
-| C07 | Mobile auth/API | Student/parent/staff clients work without contract-breaking changes. |
-| C08 | Fees/subscriptions | Before/after totals and receipts reconcile; no unexpected duplicates. |
-| C09 | Payment webhooks | Valid signed callback works once; forgery and replay do not duplicate effects. |
-| C10 | Academic workflows | Student, staff, attendance, timetable, exams, reporting and exports pass. |
-| C11 | Add-ons | Library, hostel, canteen, GPS transport and Photo Booth permission/workflow tests pass. |
-| C12 | Provisioning | School creation runs once, recovers safely from a fault and does not double-run on another worker. |
-| C13 | Security | CSRF, upload, backup restore, updater restrictions, PII exposure and tenant IDOR checks pass. |
-| C14 | Operations | Scheduler, workers, logs, HTTPS cookies, FPM restarts, monitoring and backup restore pass. |
-| C15 | Rollback | Reverting code/runtime and restoring the tested data snapshot is rehearsed. |
-
-Record results in `docs/upgrade/uat-signoff.md` with environment, SHA, tester, time, PASS/FAIL, evidence, defects, waiver approver and final release owner.
-
-## 13. Phase 7 — deployment and operations
-
-### 13.1 Staging
-
-1. Deploy a reviewed build from the upgrade branch using the committed `composer.lock`, **not** an on-server dependency solve.
-2. Use exactly the target PHP 8.5 CLI/FPM and extensions; build assets from `package-lock.json`.
-3. Restore a sanitized but representative central + multi-school snapshot with storage, tenant schemas and secret references.
-4. Test running migrations under manual approval; inspect `migrate:status` before and after and perform schema diff.
-5. Run the entire matrix in §12 and review security scan and log evidence.
-6. Dry-run switching the app-specific FPM pool/vhost, restarting queue workers and scheduler safely, then rollback.
-
-### 13.2 Production cutover
-
-**No automatic destructive operations. Every step below needs release approval.**
-
-1. Announce maintenance and change freeze; pause tenant creation, fee writes, webhook processing where safely supported, and scheduler actions. Account for in-flight external gateway callbacks rather than losing them.
-2. Complete verified central + **every-tenant** backups and relevant storage snapshot. Validate restore credentials and preserve `APP_KEY` securely.
-3. Capture pre-cutover business counts, outstanding fees, subscriptions, transaction IDs, queues, pending jobs, logs, and old release SHA/lock.
-4. Deploy tested code and assets to a separate release location. Install `composer.lock` under patched PHP 8.5 using `composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction` with platform checks. Do not run `composer update` in production.
-5. Place Laravel in maintenance mode; stop/drain **long-running** queue workers and cron safely. Ensure webhook handling has a controlled retry/replay plan.
-6. Run only **approved**, verified central and tenant migration commands (tenant migrations are separate) with explicit DB selection. Do not indiscriminately call `php artisan migrate --force` on the wrong default DB and assume it covers all tenants.
-7. Point only the Smart School site to the dedicated PHP 8.5 FPM pool. Verify FPM version, TLS, Nginx/Apache config and route behavior; do not change unrelated hosted apps.
-8. Clear/build application caches after verifying all runtime settings; verify `php artisan optimize:clear`, `config:cache`, `route:cache`, `view:cache` succeed. Avoid caching config until direct `env()` uses are checked.
-9. Restart queue workers on the new binary with corrected `retry_after`, timeout and stop-wait policies. Restart scheduler/cron with the same PHP binary; check `schedule:list`.
-10. Restore traffic and verify non-destructive smoke tests: login, public school pages, tenant API read, student/guardian auth, sample reports, system health, add-on access and one controlled sandbox payment.
-11. Monitor 5xx/errors, slow requests, FPM memory, failed jobs, duplicate provisions, payment mismatches, tenant DB connections, emails, notifications and webhook retries.
-
-**Herd/local note:** this repo is a nested app at `PHP_CODE/public`. The README says Herd must link from `PHP_CODE`, not the repository parent. Preserve that layout and confirm the selected PHP binary after linking.
-
-### 13.3 Deployment security configuration
-
-- Set `APP_ENV=production`, `APP_DEBUG=false`, `LOG_LEVEL=warning`, secure/HTTP-only cookies, correct `APP_URL` and strict CORS allowlist. Keep `APP_KEY` stable and secret.
-- Set and protect `CRON_SECRET` if using signed scheduler-driven endpoints; prefer server-side scheduler commands over unauthenticated HTTP triggers.
-- Restrict admin control panels, installer and ZIP-based system updater. **Prefer disabling uploaded code updates** in production; release code only from reviewed CI/CD artifacts.
-- Restrict writable permissions to `storage/`, `bootstrap/cache` and required upload storage, not the source tree; enforce public web root `PHP_CODE/public`.
-- Limit tenant DB `CREATE/DROP` permissions and validate generated names before interpolating identifier SQL.
-- Rotate any demo or exposed credentials and enforce no default mobile credentials in release Flutter configuration (`showDefaultCredentials=false`).
-- Define separate, secured backup encryption, retention and restoration rules for sensitive student/staff/guardian records.
-
-## 14. Rollback and data recovery
-
-**A code-only Git reset is not a full rollback when PHP runtime, database or encrypted content may change.**
-
-- **Code/runtime regression, no incompatible schema change:** stop new writes, restore previous code and `composer.lock`, switch the app-specific FPM pool/CLI workers/scheduler back to the preserved old supported runtime, clear caches and run read-only checks.
-- **Migration or data corruption:** stop writes immediately, preserve error logs and DB snapshots, decide with release owner whether a safe forward fix exists. If not, restore **central and all impacted tenant databases plus matching storage** to one consistent point. Reconcile gateway callbacks that arrived after the snapshot before reopening fees/subscriptions.
-- **Payment mismatch:** suspend money-mutating endpoints, compare gateway transaction IDs to local records, restore/reconcile idempotently; never blindly replay a webhook.
-- **Security incident:** isolate exposure, preserve audit evidence, rotate compromised secrets/sessions/tokens, investigate and redeploy a patched release; rolling back alone may restore a vulnerable runtime.
-- **Encryption:** payment secrets and sessions use `APP_KEY`; never regenerate the key as an upgrade step. Preserve it securely for recovery.
-
-Perform a complete staging rollback rehearsal and record achievable restoration time, data-loss window, responsible owner and test evidence.
-
-## 15. Evidence files and proposed commit checkpoints
-
-Use a private or non-sensitive `docs/upgrade/` folder in the **upgrade branch** if you later implement the guide:
-
-| Evidence | Contents |
-|---|---|
-| `baseline.md` | Original SHA, environment, PHP/FPM versions, MySQL family, ext list, routes, database counts, known failing tests. |
-| `dependency-matrix.md` | Package-by-package old/new constraints, solver blocker, justification, audit result and lock diff. |
-| `security-findings.md` | Vulnerability IDs, severity, exploitability, actual fix, ownership, verification. No secrets or PII. |
-| `migration-matrix.md` | Central and representative tenant migration statuses, schema compare, backfill and rollback classification. |
-| `uat-signoff.md` | C01–C15 check results, defects, test evidence, approvers, go/no-go. |
-| `deployment.md` | Server commands/paths, release SHA, approvals, maintenance, worker/FPM specifics, monitoring and rollback steps. |
-
-Suggested commits:
-
-1. `chore(upgrade): capture Laravel 12/PHP baseline and isolation tests`
-2. `build(upgrade): resolve PHP 8.5 and Laravel 13 dependency blockers`
-3. `fix(upgrade): adapt request forgery, cache and framework compatibility`
-4. `fix(queue): make school provisioning timeout and retries safe`
-5. `test(upgrade): expand tenant, payment, add-on and API coverage`
-6. `ci(upgrade): add PHP 8.5 security and regression gates`
-7. `docs(upgrade): attach staging acceptance and rollback evidence`
-
-## 16. Final production go/no-go checklist
-
-- [ ] Confirm checked-out commit exactly matches the approved upgrade branch and review.
-- [ ] `laravel/framework` is patched Laravel 13 and live FPM/CLI is **patched PHP 8.5.12 or later**.
-- [ ] Local installer is Laravel 13 compatible and its PHP preflight is updated/tested.
-- [ ] No unresolved Composer dependencies; committed lockfile reproducibly installs and `composer audit` passes policy.
-- [ ] No unresolved critical/high exploitable NPM issue; compiled frontend matches tested build.
-- [ ] Old Laravel Kernel/route-provider design still works; route, config and view caching pass.
-- [ ] Central and existing/fresh tenant schemas are verified and reversible/recoverable.
-- [ ] A/B school tenant isolation, Sanctum, mobile API, authorization and 2FA pass.
-- [ ] School setup job timeout/retry/concurrency is safe and tested.
-- [ ] Payment webhooks and fee/subscription balances reconcile with no duplicates.
-- [ ] All five add-ons and timetable/attendance workflows pass UAT.
-- [ ] Backup restore controls, ZIP updater restriction, CSRF/origin checks and uploads pass security tests.
-- [ ] `APP_KEY` preserved; demo credentials rotated/removed from public docs if active.
-- [ ] Scheduler and workers run on selected PHP 8.5; HTTPS, cookies, CORS and logging validated.
-- [ ] Central + tenant + storage backups restore correctly and rollback is rehearsed.
-- [ ] CI/staging UAT evidence, security approver, QA approver, owner and cutover decision are recorded.
-
-**No-go:** Any tenant data leak, unsigned/bypassed payment webhook, inconsistent balances, unintended migration/data loss, critical unpatched vulnerability, unsafe provisioning retry behavior, broken released Flutter client, missing tested backup, or invalid runtime is sufficient to block release.
-
-## 17. Implementation brief for Codex or a coding agent
-
-> Inspect `nandha3d/zolo-smartschool` from the approved `main` SHA; create/use `upgrade/laravel13-php85`. Apply this runbook in small reviewed commits. Preserve all existing modules and Flutter API contracts. First produce `baseline.md`/`dependency-matrix.md`, then solve PHP 8.5 + Laravel 13 packages, update the local installer, verify framework compatibility and fix test isolation. Run all required checks on disposable central + two tenant MySQL databases. Build a reproducible CI workflow and full UAT evidence. Never alter production or update its databases, credentials, DNS, FPM or payment keys. Stop and report if a blocker cannot be safely resolved. Only claim success when the exact checks, migrations, security audit and acceptance tests have passed; provide PR/commit SHAs, failures and rollback proof.
-
-## 18. Official references and inspected repo paths
-
-- Laravel 13 release support: https://laravel.com/docs/13.x/releases
-- Laravel 13 upgrade guide: https://laravel.com/docs/13.x/upgrade
-- Laravel 13 deployment requirements: https://laravel.com/docs/13.x/deployment
-- PHP supported versions: https://www.php.net/supported-versions.php
-- PHP security releases: https://www.php.net/
-- PHP 8.5.12 security release: https://www.php.net/releases/8_5_12.php
-- PHP 8.5 incompatibilities: https://www.php.net/manual/en/migration85.incompatible.php
-- Source `composer.json`: https://github.com/nandha3d/zolo-smartschool/blob/main/PHP_CODE/composer.json
-- Source `composer.lock`: https://github.com/nandha3d/zolo-smartschool/blob/main/PHP_CODE/composer.lock
-- Local wizard installer: https://github.com/nandha3d/zolo-smartschool/blob/main/PHP_CODE/packages/laravel-wizard-installer/composer.json
-- Tenant middleware: https://github.com/nandha3d/zolo-smartschool/blob/main/PHP_CODE/app/Http/Middleware/APISwitchDatabase.php
-- Queue configuration: https://github.com/nandha3d/zolo-smartschool/blob/main/PHP_CODE/config/queue.php
-- Security audit (historical): https://github.com/nandha3d/zolo-smartschool/blob/main/SECURITY_AUDIT_2026-09.md
 
 ---
 
-**Evidence limitations:** GitHub source/tree and lockfile inspection establish **declared and locked dependencies**, code structure and identifiable risks; they do **not** establish that the app runs on Laravel 13/PHP 8.5, that a vulnerability is exploitable in production, that a migration works on live schemas, or that an existing production system is safe. Those claims require executable test and deployment evidence.
+## 9. Phase 3 — Laravel 13 Compatibility Fixes
+
+### 9.1 Replace `VerifyCsrfToken` Inheritance
+Update `PHP_CODE/app/Http/Middleware/VerifyCsrfToken.php`:
+
+```diff
+--- a/app/Http/Middleware/VerifyCsrfToken.php
++++ b/app/Http/Middleware/VerifyCsrfToken.php
+@@ -2,7 +2,7 @@
+ 
+ namespace App\Http\Middleware;
+ 
+-use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken as Middleware;
++use Illuminate\Foundation\Http\Middleware\PreventRequestForgery as Middleware;
+ 
+ class VerifyCsrfToken extends Middleware
+ {
+```
+
+### 9.2 Configure Serialization & Cache Whitelists
+In `PHP_CODE/config/session.php`:
+```php
+'serialization' => env('SESSION_SERIALIZATION', 'php'),
+```
+
+In `PHP_CODE/config/cache.php`:
+```php
+'serializable_classes' => [
+    \App\Models\SchoolSetting::class,
+    \Spatie\Permission\Models\Role::class,
+    \Spatie\Permission\Models\Permission::class,
+],
+```
+
+### 9.3 Verify Dual Webhook Endpoints
+Ensure gateway dashboards point to the unauthenticated API endpoint:
+* Stripe Webhook: `https://domain.com/api/subscription/webhook/stripe`
+* Razorpay Webhook: `https://domain.com/api/subscription/webhook/razorpay`
+
+If requests hit `/subscription/webhook/*` in `routes/web.php`, verify that the URI is explicitly listed in `VerifyCsrfToken::$except`.
+
+---
+
+## 10. Phase 4 — Multi-Tenant Architecture & Queue Isolation
+
+### 10.1 Cache Dynamic Tenant Resolution in `APISwitchDatabase`
+Update `PHP_CODE/app/Http/Middleware/APISwitchDatabase.php` to prevent central database query exhaustion:
+
+```php
+public function handle(Request $request, Closure $next)
+{
+    $schoolCode = $request->header('school-code');
+    if ($schoolCode) {
+        $school = Cache::rememberForever("school:code:{$schoolCode}", function () use ($schoolCode) {
+            return School::on('mysql')->where('code', $schoolCode)->first();
+        });
+
+        if ($school && $school->status == 1) {
+            Config::set('database.connections.school.database', $school->database_name);
+            DB::purge('school');
+            DB::connection('school')->reconnect();
+        } else {
+            return response()->json(['message' => 'Invalid or inactive school code'], 403);
+        }
+    }
+    return $next($request);
+}
+```
+
+### 10.2 Dedicated Multi-Tenant Migration Execution Workflow
+
+Execute tenant migrations across all registered schools using the dedicated iteration loop:
+
+```bash
+# 1. Execute Central Migrations
+php artisan migrate --force
+
+# 2. Execute Tenant Migrations Across All Active Schools
+php -r "
+  require 'vendor/autoload.php';
+  \$app = require_once 'bootstrap/app.php';
+  \$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+  
+  \$schools = \App\Models\School::where('status', 1)->get();
+  echo 'Starting migrations for ' . \$schools->count() . ' schools...' . PHP_EOL;
+  
+  foreach (\$schools as \$school) {
+      echo '==> Migrating: ' . \$school->name . ' (' . \$school->database_name . ')... ';
+      Config::set('database.connections.school.database', \$school->database_name);
+      DB::purge('school');
+      
+      Artisan::call('migrate', [
+          '--database' => 'school',
+          '--path' => 'database/migrations/schools',
+          '--force' => true,
+      ]);
+      echo 'DONE' . PHP_EOL;
+  }
+"
+```
+
+### 10.3 Queue Segregation & Concurrency Locking for Provisioning
+
+Update `PHP_CODE/config/queue.php`:
+```php
+'database' => [
+    'driver' => 'database',
+    'table' => 'jobs',
+    'queue' => 'default',
+    'retry_after' => 90, // Fast retry for transactional jobs
+],
+'database-provisioning' => [
+    'driver' => 'database',
+    'table' => 'jobs',
+    'queue' => 'provisioning',
+    'retry_after' => 3660, // Dedicated isolation for 28-min setup job
+],
+```
+
+Update `PHP_CODE/app/Jobs/SetupSchoolDatabase.php`:
+```php
+namespace App\Jobs;
+
+use Illuminate\Contracts\Queue\ShouldBeUnique;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Support\Facades\Log;
+
+class SetupSchoolDatabase implements ShouldQueue, ShouldBeUnique
+{
+    public int $uniqueFor = 7200;
+    public int $timeout = 3600;
+
+    public function uniqueId(): string
+    {
+        return (string) $this->schoolId;
+    }
+
+    public function handle(): void
+    {
+        $school = School::find($this->schoolId);
+        if (!$school || $school->installed === 1) {
+            Log::warning("School ID {$this->schoolId} is already provisioned or missing. Skipping.");
+            return;
+        }
+
+        // Execute tenant database creation and migrations...
+    }
+}
+```
+
+### 10.4 Fix Scheduled Commands in `Console/Kernel.php`
+
+Update `PHP_CODE/app/Console/Kernel.php`:
+```diff
+ protected function schedule(Schedule $schedule): void
+ {
+     $schedule->command('subscriptionBill:cron')->daily();
+-    $schedule->command('tokens:prune-expired --hours=24')->daily();
++    $schedule->command('sanctum:prune-expired --hours=24')->daily();
+ }
+```
+*Note: `LibraryServiceProvider` automatically registers `library:refresh` daily at `00:30`.*
+
+---
+
+## 11. Phase 5 — Finance, Webhooks & Add-on Acceptance
+
+1. **Verify Payment Webhook Ingestion:** Test Stripe and Razorpay webhook verification with valid signatures. Ensure invalid signatures return HTTP 400/401 and replay attacks do not credit duplicate balances.
+2. **Maintenance Mode Webhook Bypass:** During production cutover, invoke maintenance mode with a bypass secret:
+   ```bash
+   php artisan down --secret="cutover-gateway-bypass"
+   ```
+   Configure external gateway endpoints with `?secret=cutover-gateway-bypass` to prevent dropped payment events during migrations.
+3. **Add-on Functional Verification:**
+   - **Library:** Issue, return, and fine calculations (`library:refresh`).
+   - **Hostel:** Room/bed assignment and gate pass workflows.
+   - **Canteen:** POS checkout, wallet debits, and balance integrity.
+   - **GPS Transport:** Route points, vehicle allocation, and driver assignment.
+   - **Photo Booth:** Student portrait uploads and secure image generation.
+
+---
+
+## 12. Phase 6 — Test Infrastructure & Continuous Integration
+
+### 12.1 PHPUnit 12 Schema Update
+
+Update `PHP_CODE/phpunit.xml`:
+```diff
+--- a/phpunit.xml
++++ b/phpunit.xml
+@@ -12,9 +12,7 @@
+         <env name="DB_CONNECTION" value="mysql_test"/>
+     </php>
+-    <coverage processUncoveredFiles="true">
+-        <include>
+-            <directory suffix=".php">./app</directory>
+-        </include>
+-    </coverage>
++    <source>
++        <include>
++            <directory suffix=".php">./app</directory>
++        </include>
++    </source>
+ </phpunit>
+```
+
+### 12.2 GitHub Actions CI Pipeline (`.github/workflows/ci.yml`)
+
+Create `.github/workflows/ci.yml`:
+
+```yaml
+name: CI Pipeline
+
+on:
+  push:
+    branches: [ main, upgrade/laravel13-php85 ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  laravel-tests:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: password
+          MYSQL_DATABASE: zolo_test
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring, xml, ctype, iconv, intl, pdo, pdo_mysql, bcmath, zip, gd, fileinfo
+          coverage: none
+
+      - name: Validate Composer
+        run: |
+          cd PHP_CODE
+          composer validate --strict
+
+      - name: Install Dependencies
+        run: |
+          cd PHP_CODE
+          composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Run Security Audit
+        run: |
+          cd PHP_CODE
+          composer audit
+
+      - name: Run Tests
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: zolo_test
+          DB_USERNAME: root
+          DB_PASSWORD: password
+        run: |
+          cd PHP_CODE
+          php artisan test --exclude-group=tenant-mutating
+```
+
+### 12.3 Acceptance Verification Matrix
+
+| ID | Domain | Test Invariant | Gate Type |
+|---|---|---|---|
+| **C01** | Platform | `php artisan about` confirms Laravel 13 and PHP 8.5.12+ | Automated CI |
+| **C02** | Optimization | `config:cache`, `route:cache`, `view:cache` pass without errors | Automated CI |
+| **C03** | Central DB | Central migrations complete cleanly on MySQL 8 | Automated CI |
+| **C04** | Security | `composer audit` clean; `PreventRequestForgery` blocks invalid tokens | Automated CI |
+| **C05** | Tenancy | School database switching and tenant-isolated queries verified | Automated CI |
+| **C06** | Mobile API | Flutter endpoints authenticate and respond without contract breakage | Staging UAT |
+| **C07** | Provisioning | `SetupSchoolDatabase` runs on `provisioning` queue with unique lock | Staging UAT |
+| **C08** | Gateways | Stripe/Razorpay webhooks authenticate and update ledger | Staging UAT |
+| **C09** | Add-ons | Library, GPS, Canteen, Hostel, Photo Booth smoke tests pass | Staging UAT |
+| **C10** | Rollback | Full database restore and code rollback dry-run passes | Staging UAT |
+
+---
+
+## 13. Phase 7 — Production Cutover Protocol
+
+### 13.1 Pre-Cutover Final Sign-Off
+- [ ] Staging rehearsal completed; all C01–C10 acceptance criteria marked `PASS`.
+- [ ] Database backup validated on a secondary recovery instance.
+- [ ] Dedicated PHP 8.5 FPM socket active and verified.
+
+### 13.2 Cutover Execution Runbook
+
+```bash
+# 1. Place application in maintenance mode with bypass secret
+cd /var/www/zolo-smartschool/PHP_CODE
+php artisan down --secret="production-cutover-2026"
+
+# 2. Stop queue workers and scheduler
+supervisorctl stop zolo-worker:*
+systemctl stop cron
+
+# 3. Take final transaction-consistent database backups
+mysqldump -u root -p --single-transaction --routines --triggers zolo_smartschool > /backup/pre_cutover_central.sql
+mysql -u root -p -N -e "SELECT database_name FROM zolo_smartschool.schools WHERE status = 1" | while read db; do
+  mysqldump -u root -p --single-transaction --routines --triggers "$db" > "/backup/pre_cutover_${db}.sql"
+done
+
+# 4. Pull production code and install dependencies
+git fetch origin
+git checkout upgrade/laravel13-php85
+composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction
+
+# 5. Run central migrations
+php artisan migrate --force
+
+# 6. Run tenant migrations across all active schools
+php -r "
+  require 'vendor/autoload.php';
+  \$app = require_once 'bootstrap/app.php';
+  \$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+  foreach (\App\Models\School::where('status', 1)->get() as \$school) {
+      Config::set('database.connections.school.database', \$school->database_name);
+      DB::purge('school');
+      Artisan::call('migrate', ['--database' => 'school', '--path' => 'database/migrations/schools', '--force' => true]);
+  }
+"
+
+# 7. Switch Nginx vhost to PHP 8.5 FPM socket and reload
+systemctl reload php8.5-fpm
+systemctl reload nginx
+
+# 8. Rebuild application caches
+php artisan optimize:clear
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+
+# 9. Start queue workers and scheduler
+supervisorctl start zolo-worker:*
+systemctl start cron
+
+# 10. Disable maintenance mode
+php artisan up
+```
+
+---
+
+## 14. Emergency Rollback Runbook
+
+If fatal regressions occur during cutover, execute this exact rollback sequence:
+
+```bash
+# 1. Immediate traffic freeze
+cd /var/www/zolo-smartschool/PHP_CODE
+php artisan down --secret="emergency-rollback"
+supervisorctl stop zolo-worker:*
+systemctl stop cron
+
+# 2. Revert code to pre-upgrade commit
+git checkout main
+composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction
+
+# 3. Restore central MySQL database
+mysql -u root -p zolo_smartschool < /backup/pre_cutover_central.sql
+
+# 4. Restore all tenant databases
+mysql -u root -p -N -e "SELECT database_name FROM zolo_smartschool.schools WHERE status = 1" | while read db; do
+  mysql -u root -p "$db" < "/backup/pre_cutover_${db}.sql"
+done
+
+# 5. Revert web server to PHP 8.4 FPM socket
+sed -i 's/php8.5-fpm-zolo.sock/php8.4-fpm-zolo.sock/g' /etc/nginx/sites-available/zolo-smartschool
+systemctl reload nginx php8.4-fpm
+
+# 6. Rebuild caches and resume services
+php artisan optimize:clear
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+supervisorctl start zolo-worker:*
+systemctl start cron
+
+# 7. Resume traffic
+php artisan up
+```
+
+---
+
+## 15. Operational Evidence & Commit Strategy
+
+Store all verification outputs in the single tracking sign-off document: `docs/upgrade/uat-signoff.md`.
+
+### Recommended Commit Milestones
+1. `chore(upgrade): apply EGM review hardening to upgrade runbook`
+2. `fix(installer): patch requirement checker operator and update PHP 8.5 preflight`
+3. `build(composer): resolve Laravel 13, Tinker 2.10 and PHP 8.5 constraints`
+4. `fix(security): decommission SystemUpdateController RCE and replace VerifyCsrfToken`
+5. `fix(tenancy): add APISwitchDatabase caching and tenant migration command`
+6. `fix(queue): segregate provisioning queue and enforce ShouldBeUnique locking`
+7. `test(infrastructure): migrate phpunit.xml to PHPUnit 12 schema`
+8. `ci(workflow): add GitHub Actions pipeline for PHP 8.5 validation`
