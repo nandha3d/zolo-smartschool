@@ -112,7 +112,7 @@ class SchoolController extends Controller
     {
         ResponseService::noAnyPermissionThenSendJson(['schools-create']);
 
-        $fullDomain = $_SERVER['HTTP_HOST'];
+        $fullDomain = request()->getHost() ?: ($_SERVER['HTTP_HOST'] ?? 'localhost');
         $parts = explode('.', $fullDomain);
         $subdomain = $parts[0];
 

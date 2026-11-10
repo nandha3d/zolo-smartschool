@@ -1,7 +1,7 @@
 {
     "name": "zolo-smart-school",
     "version": "1.8.0",
-    "description": "Zolo Smart School \u2014 front-end build for the school management platform by Animazon.",
+    "description": "Zolo Smart School — front-end build for the school management platform by Animazon.",
     "author": "Animazon",
     "license": "UNLICENSED",
     "private": true,
@@ -25,6 +25,7 @@
         "sass": "^1.32.11",
         "sass-loader": "^11.0.1",
         "vue": "^2.6.12",
+        "vue-loader": "^15.9.8",
         "vue-template-compiler": "^2.6.12"
     }
 }

@@ -30,14 +30,14 @@
         "konekt/html": "^6.8",
         "laravel/framework": "^13.0",
         "laravel/sanctum": "^4.0",
-        "laravel/tinker": "^2.10",
+        "laravel/tinker": "^2.10|^3.0",
         "laravel/ui": "^4.6",
-        "maatwebsite/excel": "^3.1.70",
+        "maatwebsite/excel": "^3.1.70|^4.0",
         "mahesh-kerai/update-generator": "^3.1",
         "psr/simple-cache": "^3.0",
         "razorpay/razorpay": "2.*",
         "sagar/laravel-wizard-installer": "*",
-        "spatie/laravel-permission": "^6.0",
+        "spatie/laravel-permission": "^6.0|^8.0",
         "stripe/stripe-php": "^17.0"
     },
     "require-dev": {
@@ -90,6 +90,9 @@
         ]
     },
     "config": {
+        "platform": {
+            "php": "8.5.12"
+        },
         "optimize-autoloader": true,
         "preferred-install": "dist",
         "sort-packages": true,

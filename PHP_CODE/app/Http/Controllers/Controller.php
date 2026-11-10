@@ -110,7 +110,7 @@ class Controller extends BaseController
         }
         $currentDatabaseName = DB::connection()->getDatabaseName();
         // School website
-        $fullDomain = $_SERVER['HTTP_HOST'];
+        $fullDomain = request()->getHost() ?: ($_SERVER['HTTP_HOST'] ?? 'localhost');
         $fullDomain = str_replace("www.", "", $fullDomain);
         $parts = explode('.', $fullDomain);
         $subdomain = $parts[0];
@@ -391,7 +391,7 @@ class Controller extends BaseController
 
     public function checkPageStatus($page)
     {
-        $fullDomain = $_SERVER['HTTP_HOST'];
+        $fullDomain = request()->getHost() ?: ($_SERVER['HTTP_HOST'] ?? 'localhost');
         $parts = explode('.', $fullDomain);
         $subdomain = $parts[0];
 
@@ -420,7 +420,7 @@ class Controller extends BaseController
     {
 
 
-        $fullDomain = $_SERVER['HTTP_HOST'];
+        $fullDomain = request()->getHost() ?: ($_SERVER['HTTP_HOST'] ?? 'localhost');
         $parts = explode('.', $fullDomain);
         $subdomain = $parts[0];
 
@@ -670,7 +670,7 @@ class Controller extends BaseController
         try {
             DB::beginTransaction();
             $admission_date = Carbon::now()->format('Y-m-d');
-            $fullDomain = $_SERVER['HTTP_HOST'];
+            $fullDomain = request()->getHost() ?: ($_SERVER['HTTP_HOST'] ?? 'localhost');
             $parts = explode('.', $fullDomain);
             $subdomain = $parts[0];
 
