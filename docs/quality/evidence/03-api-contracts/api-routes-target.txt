@@ -1,0 +1,1102 @@
+
+  GET|HEAD   api/canteen/menu ...................... App\Addons\Canteen\Http\Controllers\Api\CanteenApiController@menu
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/canteen/pre-order ............. App\Addons\Canteen\Http\Controllers\Api\CanteenApiController@preOrder
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/canteen/wallet .................. App\Addons\Canteen\Http\Controllers\Api\CanteenApiController@wallet
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/canteen/wallet/controls ....... App\Addons\Canteen\Http\Controllers\Api\CanteenApiController@controls
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/change-password .................................................... Api\ApiController@changePassword
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  POST       api/class-section/teachers ....................................... Api\ApiController@classSectionTeachers
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  GET|HEAD   api/classes .................................................................. Api\ApiController@getClass
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  POST       api/create-transportation-expense .......... Api\TrasportationApiController@transportation_expense_create
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  POST       api/delete-my-leaves ..................................................... Api\ApiController@deleteLeaves
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  POST       api/delete/message ...................................................... Api\ApiController@deleteMessage
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  GET|HEAD   api/diaries ......................................................... Api\ApiController@getStudentDiaries
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  GET|HEAD   api/driver-helpr/dashboard ...................... Api\TrasportationApiController@getDriverHelperDashboard
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  GET|HEAD   api/driver-helpr/get-trips .......................... Api\TrasportationApiController@getDriverHelperTrips
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  GET|HEAD   api/driver-helpr/get-vehicle-details ................... Api\TrasportationApiController@getVehicleDetails
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  POST       api/driver-helpr/trip/start-end ............................. Api\TrasportationApiController@tripStartEnd
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  POST       api/driver/gps/breakdown App\Addons\GpsTransport\Http\Controllers\Api\DriverGpsApiController@reportBreakdown
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/driver/gps/end-trip ..... App\Addons\GpsTransport\Http\Controllers\Api\DriverGpsApiController@endTrip
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/driver/gps/location App\Addons\GpsTransport\Http\Controllers\Api\DriverGpsApiController@sendLocation
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/driver/gps/sos ....... App\Addons\GpsTransport\Http\Controllers\Api\DriverGpsApiController@triggerSos
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/driver/gps/start-trip . App\Addons\GpsTransport\Http\Controllers\Api\DriverGpsApiController@startTrip
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/driver/gps/student-attendance App\Addons\GpsTransport\Http\Controllers\Api\DriverGpsApiController@recordAttendance
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/driver/gps/today-trips App\Addons\GpsTransport\Http\Controllers\Api\DriverGpsApiController@todayTrips
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/fees-due-notification ......................................... Api\ApiController@sendFeeNotification
+             ⇂ api
+             ⇂ App\Http\Middleware\VerifyCronSecret
+  POST       api/forgot-password .................................................... Api\ApiController@forgotPassword
+             ⇂ api
+             ⇂ Illuminate\Routing\Middleware\ThrottleRequests:auth-login
+  GET|HEAD   api/gallery ................................................................ Api\ApiController@getGallery
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  GET|HEAD   api/get-transportation-expense ................ Api\TrasportationApiController@transportation_expense_get
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  POST       api/get-vehicle-assignment-status ............. Api\TrasportationApiController@getvehicleAssignmentstatus
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  GET|HEAD   api/holidays .............................................................. Api\ApiController@getHolidays
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  POST       api/hostel/gate-pass ............. App\Addons\Hostel\Http\Controllers\Api\HostelApiController@requestPass
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/hostel/gate-pass/{id}/decision App\Addons\Hostel\Http\Controllers\Api\HostelApiController@decidePass
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/hostel/overview ................. App\Addons\Hostel\Http\Controllers\Api\HostelApiController@overview
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/leave-settings ...................................................... Api\ApiController@leaveSettings
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  GET|HEAD   api/leaves .................................................................. Api\ApiController@getLeaves
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  POST       api/leaves ................................................................ Api\ApiController@applyLeaves
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  GET|HEAD   api/library/catalog ................ App\Addons\Library\Http\Controllers\Api\LibraryApiController@catalog
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/library/ebook/{id} ............... App\Addons\Library\Http\Controllers\Api\LibraryApiController@ebook
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/library/loans .................... App\Addons\Library\Http\Controllers\Api\LibraryApiController@loans
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/library/reserve ................ App\Addons\Library\Http\Controllers\Api\LibraryApiController@reserve
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/logout ..................................................................... Api\ApiController@logout
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  GET|HEAD   api/medium .................................................................. Api\ApiController@getMedium
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  POST       api/message ............................................................... Api\ApiController@sendMessage
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  GET|HEAD   api/message ................................................................ Api\ApiController@getMessage
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  POST       api/message/read .......................................................... Api\ApiController@readMessage
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  GET|HEAD   api/my-leaves ............................................................. Api\ApiController@getMyLeaves
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  GET|HEAD   api/parent/announcements ....................................... Api\ParentApiController@getAnnouncements
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckChild
+  GET|HEAD   api/parent/assignments ........................................... Api\ParentApiController@getAssignments
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckChild
+  GET|HEAD   api/parent/attendance ............................................. Api\ParentApiController@getAttendance
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckChild
+  GET|HEAD   api/parent/class-subjects ......................................... Api\ParentApiController@classSubjects
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckChild
+  GET|HEAD   api/parent/current-session-year .................................. Api\ParentApiController@getSessionYear
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckChild
+  GET|HEAD   api/parent/diary-details ................................. Api\ParentApiController@showStudentDiaryDetail
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckChild
+  GET|HEAD   api/parent/exam-marks .............................................. Api\ParentApiController@getExamMarks
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckChild
+  GET|HEAD   api/parent/fees ......................................................... Api\ParentApiController@getFees
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckChild
+  POST       api/parent/fees/compulsory/pay ................................ Api\ParentApiController@payCompulsoryFees
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckChild
+  POST       api/parent/fees/optional/pay .................................... Api\ParentApiController@payOptionalFees
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckChild
+  GET|HEAD   api/parent/fees/receipt ...................................... Api\ParentApiController@feesPaidReceiptPDF
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckChild
+  GET|HEAD   api/parent/get-assignments-report ........................... Api\ParentApiController@getAssignmentReport
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckChild
+  GET|HEAD   api/parent/get-child-profile-data ........................ Api\ParentApiController@getChildProfileDetails
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckChild
+  GET|HEAD   api/parent/get-exam-details ...................................... Api\ParentApiController@getExamDetails
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckChild
+  GET|HEAD   api/parent/get-exam-list ............................................ Api\ParentApiController@getExamList
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckChild
+  GET|HEAD   api/parent/get-online-exam-list ............................... Api\ParentApiController@getOnlineExamList
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckChild
+  GET|HEAD   api/parent/get-online-exam-report ........................... Api\ParentApiController@getOnlineExamReport
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckChild
+  GET|HEAD   api/parent/get-online-exam-result ........................... Api\ParentApiController@getOnlineExamResult
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckChild
+  GET|HEAD   api/parent/get-online-exam-result-list .................. Api\ParentApiController@getOnlineExamResultList
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckChild
+  POST       api/parent/gps/children-transport App\Addons\GpsTransport\Http\Controllers\Api\ParentGpsApiController@childrenTransport
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/parent/gps/history ...... App\Addons\GpsTransport\Http\Controllers\Api\ParentGpsApiController@history
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/parent/gps/track-bus ... App\Addons\GpsTransport\Http\Controllers\Api\ParentGpsApiController@trackBus
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/parent/lesson-topics ........................................ Api\ParentApiController@getLessonTopics
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckChild
+  GET|HEAD   api/parent/lessons ................................................... Api\ParentApiController@getLessons
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckChild
+  POST       api/parent/login .......................................................... Api\ParentApiController@login
+             ⇂ api
+             ⇂ Illuminate\Routing\Middleware\ThrottleRequests:auth-login
+  GET|HEAD   api/parent/school-settings .................................... Api\ParentApiController@getSchoolSettings
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckChild
+  GET|HEAD   api/parent/sliders ................................................... Api\ParentApiController@getSliders
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckChild
+  GET|HEAD   api/parent/subjects .................................................... Api\ParentApiController@subjects
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckChild
+  GET|HEAD   api/parent/teachers ................................................. Api\ParentApiController@getTeachers
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckChild
+  GET|HEAD   api/parent/test ............................................................ Api\ParentApiController@test
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  GET|HEAD   api/parent/timetable ............................................... Api\ParentApiController@getTimetable
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckChild
+  GET|HEAD   api/payment-confirmation ................ payment-confirmation › Api\ApiController@getPaymentConfirmation
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  GET|HEAD   api/payment-transactions ................ payment-transactions › Api\ApiController@getPaymentTransactions
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  GET|HEAD   api/pickup-points ........................................... Api\TrasportationApiController@pickupPoints
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  GET|HEAD   api/school-details ...................................................... Api\ApiController@schoolDetails
+             ⇂ api
+  GET|HEAD   api/school-settings ................................................. Api\ApiController@getSchoolSettings
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  GET|HEAD   api/school/gps/fleet-live . App\Addons\GpsTransport\Http\Controllers\Api\SchoolGpsApiController@fleetLive
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/school/gps/trip/{id}/telemetry App\Addons\GpsTransport\Http\Controllers\Api\SchoolGpsApiController@tripTelemetry
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/session-years ...................................................... Api\ApiController@getSessionYear
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  GET|HEAD   api/settings .............................................................. Api\ApiController@getSettings
+             ⇂ api
+  GET|HEAD   api/staff-leaves-details .......................................... Api\ApiController@getStaffLeaveDetail
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  GET|HEAD   api/staff/allowances-deductions ............................. Api\StaffApiController@allowancesDeductions
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/staff/attendance ............................................... Api\StaffApiController@getAttendance
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/staff/attendance/config ................................ Api\StaffGeofenceAttendanceController@config
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/staff/attendance/punch .................................. Api\StaffGeofenceAttendanceController@punch
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/staff/attendance/regularizations ......... Api\StaffGeofenceAttendanceController@submitRegularization
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/staff/attendance/sync .................................... Api\StaffGeofenceAttendanceController@sync
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/staff/class-timetable ...................................... Api\StaffApiController@getClassTimetable
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/staff/counter ........................................................ Api\StaffApiController@counter
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/staff/delete-announcement ................................. Api\StaffApiController@deleteAnnouncement
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/staff/features-permission ............................. Api\StaffApiController@getFeaturesPermissions
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/staff/fees-paid-list ......................................... Api\StaffApiController@getFeesPaidList
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/staff/get-announcement ....................................... Api\StaffApiController@getAnnouncement
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/staff/get-fees ....................................................... Api\StaffApiController@getFees
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/staff/leave-approve ............................................. Api\StaffApiController@leaveApprove
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/staff/leave-delete ............................................... Api\StaffApiController@leaveDelete
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/staff/leave-request ............................................. Api\StaffApiController@leaveRequest
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/staff/login .......................................................... Api\TeacherApiController@login
+             ⇂ api
+             ⇂ Illuminate\Routing\Middleware\ThrottleRequests:auth-login
+  GET|HEAD   api/staff/my-payroll ................................................... Api\StaffApiController@myPayroll
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/staff/notification ......................................... Api\StaffApiController@storeNotification
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/staff/notification ........................................... Api\StaffApiController@getNotification
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/staff/notification-delete ................................. Api\StaffApiController@deleteNotification
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/staff/payroll-create ............................................ Api\StaffApiController@storePayroll
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/staff/payroll-slip ............................................. Api\StaffApiController@myPayrollSlip
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/staff/payroll-staff-list .................................... Api\StaffApiController@staffPayrollList
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/staff/payroll-year ............................................... Api\StaffApiController@payrollYear
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/staff/profile ........................................................ Api\StaffApiController@profile
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/staff/roles ......................................................... Api\StaffApiController@getRoles
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/staff/send-announcement ..................................... Api\StaffApiController@sendAnnouncement
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/staff/staffs ........................................................... Api\StaffApiController@staff
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/staff/student-fees-receipt ....................................... Api\StaffApiController@feesReceipt
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/staff/student-offline-exam-result ....................... Api\StaffApiController@getOfflineExamResult
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/staff/student/attendance ................................... Api\StaffApiController@studentAttendance
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/staff/teacher-timetable ..................................... Api\StaffApiController@teacherTimetable
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/staff/teachers ....................................................... Api\StaffApiController@teacher
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/staff/update-announcement ................................. Api\StaffApiController@updateAnnouncement
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/staff/users ......................................................... Api\StaffApiController@getUsers
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/student-details ................................................. Api\ApiController@getStudentDetails
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  GET|HEAD   api/student-exan-result-pdf .......................................... Api\ApiController@getExamResultPdf
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  GET|HEAD   api/student/announcements ..................................... Api\StudentApiController@getAnnouncements
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/student/assignments ......................................... Api\StudentApiController@getAssignments
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/student/attendance ........................................... Api\StudentApiController@getAttendance
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/student/class-subjects ....................................... Api\StudentApiController@classSubjects
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/student/current-session-year ................................ Api\StudentApiController@getSessionYear
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/student/delete-assignment-submission ............ Api\StudentApiController@deleteAssignmentSubmission
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/student/diary-details ............................... Api\StudentApiController@showStudentDiaryDetail
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/student/exam-marks ............................................ Api\StudentApiController@getExamMarks
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/student/forgot-password ..................................... Api\StudentApiController@forgotPassword
+             ⇂ api
+             ⇂ Illuminate\Routing\Middleware\ThrottleRequests:auth-login
+  GET|HEAD   api/student/get-assignments-report ......................... Api\StudentApiController@getAssignmentReport
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/student/get-exam-details .................................... Api\StudentApiController@getExamDetails
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/student/get-exam-list .......................................... Api\StudentApiController@getExamList
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/student/get-online-exam-list ............................. Api\StudentApiController@getOnlineExamList
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/student/get-online-exam-questions ................... Api\StudentApiController@getOnlineExamQuestions
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/student/get-online-exam-report ......................... Api\StudentApiController@getOnlineExamReport
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/student/get-online-exam-result ......................... Api\StudentApiController@getOnlineExamResult
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/student/get-online-exam-result-list ................ Api\StudentApiController@getOnlineExamResultList
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/student/get-profile-data ................................. Api\StudentApiController@getProfileDetails
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/student/guradian-details ................................ Api\StudentApiController@getGuardianDetails
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/student/lesson-topics ...................................... Api\StudentApiController@getLessonTopics
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/student/lessons ................................................. Api\StudentApiController@getLessons
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/student/login ........................................................ Api\StudentApiController@login
+             ⇂ api
+             ⇂ Illuminate\Routing\Middleware\ThrottleRequests:auth-login
+  GET|HEAD   api/student/school-settings .................................. Api\StudentApiController@getSchoolSettings
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/student/select-subjects ..................................... Api\StudentApiController@selectSubjects
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/student/sliders ................................................. Api\StudentApiController@getSliders
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/student/subjects .................................................. Api\StudentApiController@subjects
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/student/submit-assignment ................................. Api\StudentApiController@submitAssignment
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/student/submit-online-exam-answers ................. Api\StudentApiController@submitOnlineExamAnswers
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/student/timetable ............................................. Api\StudentApiController@getTimetable
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/subscription/webhook/razorpay ................................ SubscriptionWebhookController@razorpay
+             ⇂ api
+  POST       api/subscription/webhook/stripe .................................... SubscriptionWebhookController@stripe
+             ⇂ api
+  POST       api/teacher/class-detail ........................................ Api\TeacherApiController@getClassDetail
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/teacher/create-assignment ................................. Api\TeacherApiController@createAssignment
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/teacher/create-diary .................................... Api\TeacherApiController@createStudentDiary
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/teacher/create-diary-category ................... Api\TeacherApiController@createStudentDiaryCategory
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/teacher/create-lesson ......................................... Api\TeacherApiController@createLesson
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/teacher/create-topic ........................................... Api\TeacherApiController@createTopic
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/teacher/delete-announcement ............................. Api\TeacherApiController@deleteAnnouncement
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/teacher/delete-assignment ................................. Api\TeacherApiController@deleteAssignment
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/teacher/delete-diary .................................... Api\TeacherApiController@deleteStudentDiary
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/teacher/delete-diary-category ................... Api\TeacherApiController@deleteStudentDiaryCategory
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/teacher/delete-file ............................................. Api\TeacherApiController@deleteFile
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/teacher/delete-lesson ......................................... Api\TeacherApiController@deleteLesson
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/teacher/delete-topic ........................................... Api\TeacherApiController@deleteTopic
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/teacher/diary-categories ......................... Api\TeacherApiController@getStudentDiaryCategories
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/teacher/get-announcement ................................... Api\TeacherApiController@getAnnouncement
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/teacher/get-assignment ....................................... Api\TeacherApiController@getAssignment
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/teacher/get-assignment-submission .................. Api\TeacherApiController@getAssignmentSubmission
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/teacher/get-attendance ....................................... Api\TeacherApiController@getAttendance
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/teacher/get-exam-details .................................... Api\TeacherApiController@getExamDetails
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/teacher/get-exam-list .......................................... Api\TeacherApiController@getExamList
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/teacher/get-lesson ............................................... Api\TeacherApiController@getLesson
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/teacher/get-student-marks .............................. Api\TeacherApiController@GetStudentExamMarks
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+             ⇂ App\Http\Middleware\CheckStudent
+  GET|HEAD   api/teacher/get-student-result ............................ Api\TeacherApiController@GetStudentExamResult
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+             ⇂ App\Http\Middleware\CheckStudent
+  GET|HEAD   api/teacher/get-topic ................................................. Api\TeacherApiController@getTopic
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/teacher/login ........................................................ Api\TeacherApiController@login
+             ⇂ api
+             ⇂ Illuminate\Routing\Middleware\ThrottleRequests:auth-login
+  GET|HEAD   api/teacher/period-attendance/slots ...................... Api\TeacherPeriodAttendanceApiController@slots
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/teacher/period-attendance/students ................ Api\TeacherPeriodAttendanceApiController@students
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/teacher/period-attendance/submit .................... Api\TeacherPeriodAttendanceApiController@submit
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/teacher/proxies .................................... Api\TeacherPeriodAttendanceApiController@proxies
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/teacher/remove-student ....................................... Api\TeacherApiController@removeStudent
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/teacher/restore-diary-category ................. Api\TeacherApiController@restoreStudentDiaryCategory
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/teacher/send-announcement ................................. Api\TeacherApiController@sendAnnouncement
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/teacher/student-details .................................. Api\TeacherApiController@getStudentDetails
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/teacher/student-list ........................................ Api\TeacherApiController@getStudentList
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/teacher/subjects .................................................. Api\TeacherApiController@subjects
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/teacher/submit-attendance ................................. Api\TeacherApiController@submitAttendance
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/teacher/submit-exam-marks/student ................. Api\TeacherApiController@submitExamMarksByStudent
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/teacher/submit-exam-marks/subject ................ Api\TeacherApiController@submitExamMarksBySubjects
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  GET|HEAD   api/teacher/teacher_timetable .............................. Api\TeacherApiController@getTeacherTimetable
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/teacher/trash-diary-category ..................... Api\TeacherApiController@trashStudentDiaryCategory
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/teacher/update-announcement ............................. Api\TeacherApiController@updateAnnouncement
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/teacher/update-assignment ................................. Api\TeacherApiController@updateAssignment
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/teacher/update-assignment-submission ............ Api\TeacherApiController@updateAssignmentSubmission
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/teacher/update-diary-category ................... Api\TeacherApiController@updateStudentDiaryCategory
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/teacher/update-file ............................................. Api\TeacherApiController@updateFile
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/teacher/update-lesson ......................................... Api\TeacherApiController@updateLesson
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/teacher/update-topic ........................................... Api\TeacherApiController@updateTopic
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+  POST       api/transport/attendance/create ......... Api\TrasportationApiController@getTransoprtationAttendanceStore
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  POST       api/transport/attendance/user-list ...... Api\TrasportationApiController@getTransoprtationAttendanceUsers
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  POST       api/transport/dashboard ............................ Api\TrasportationApiController@getTransportationData
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  GET|HEAD   api/transport/expense/categories/list ... Api\TrasportationApiController@getTransportationExpenseCategory
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  POST       api/transport/plans/current ................. Api\TrasportationApiController@getTransoprtationCurrentPlan
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  POST       api/transport/requests ......................... Api\TrasportationApiController@getTransportationRequests
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  POST       api/transport/routes/stops ................. Api\TrasportationApiController@getTransoprtationRouteForUser
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  POST       api/transport/user/attendance-list Api\TrasportationApiController@getTransportationAteendaceRecordForUser
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  GET|HEAD   api/transportation-fees .............................. Api\TrasportationApiController@transportation_fees
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  POST       api/transportation-payments ...................... Api\TrasportationApiController@transportation_payments
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  POST       api/transportation-requests ...................... Api\TrasportationApiController@transportation_requests
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  GET|HEAD   api/transportation-shifts .......................... Api\TrasportationApiController@transportation_shifts
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  POST       api/transportation/live-route .......................... Api\TrasportationApiController@pickupPointsTrack
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  POST       api/update-profile ...................................................... Api\ApiController@updateProfile
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  GET|HEAD   api/users .................................................................... Api\ApiController@getUsers
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  GET|HEAD   api/users/chat/history ............................................... Api\ApiController@usersChatHistory
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  POST       api/v1/admin/admissions/applications/{application}/enroll Admission\AdmissionPortalController@adminEnrollApplication
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ App\Http\Middleware\Authenticate:sanctum
+  POST       api/v1/public/admissions/applications ............. Admission\AdmissionPortalController@submitApplication
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ Illuminate\Routing\Middleware\ThrottleRequests:30,1
+  POST       api/v1/public/admissions/applications/{application}/documents Admission\AdmissionPortalController@uploadDocument
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ Illuminate\Routing\Middleware\ThrottleRequests:30,1
+  GET|HEAD   api/v1/public/admissions/cycles ........................ Admission\AdmissionPortalController@publicCycles
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ Illuminate\Routing\Middleware\ThrottleRequests:30,1
+  POST       api/v1/public/admissions/inquiries .................... Admission\AdmissionPortalController@submitInquiry
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ Illuminate\Routing\Middleware\ThrottleRequests:30,1
+  GET|HEAD   api/v1/public/admissions/track ..................... Admission\AdmissionPortalController@trackApplication
+             ⇂ api
+             ⇂ App\Http\Middleware\APISwitchDatabase
+             ⇂ Illuminate\Routing\Middleware\ThrottleRequests:30,1
+  POST       developer/api-keys ....... developer.api-keys.store › ControlPlane\DeveloperPortalController@createApiKey
+             ⇂ web
+             ⇂ App\Http\Middleware\CheckRole
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+             ⇂ App\Http\Middleware\Status
+             ⇂ App\Http\Middleware\SwitchDatabase
+             ⇂ App\Http\Middleware\MustVerifyEmail
+             ⇂ App\Http\Middleware\CheckForMaintenanceMode
+             ⇂ App\Http\Middleware\CheckTwoFactorAuthenticated
+             ⇂ App\Http\Middleware\Authenticate
+             ⇂ App\Http\Middleware\ForcePasswordChange
+             ⇂ App\Http\Middleware\WizardSettings
+             ⇂ App\Http\Middleware\LanguageManager
+  DELETE     developer/api-keys/{apiKey} developer.api-keys.revoke › ControlPlane\DeveloperPortalController@revokeApiKey
+             ⇂ web
+             ⇂ App\Http\Middleware\CheckRole
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+             ⇂ App\Http\Middleware\Status
+             ⇂ App\Http\Middleware\SwitchDatabase
+             ⇂ App\Http\Middleware\MustVerifyEmail
+             ⇂ App\Http\Middleware\CheckForMaintenanceMode
+             ⇂ App\Http\Middleware\CheckTwoFactorAuthenticated
+             ⇂ App\Http\Middleware\Authenticate
+             ⇂ App\Http\Middleware\ForcePasswordChange
+             ⇂ App\Http\Middleware\WizardSettings
+             ⇂ App\Http\Middleware\LanguageManager
+  GET|HEAD   school-settings/third-party-apis school-settings.third-party › SchoolSettingsController@thirdPartyApiIndex
+             ⇂ web
+             ⇂ App\Http\Middleware\CheckRole
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+             ⇂ App\Http\Middleware\Status
+             ⇂ App\Http\Middleware\SwitchDatabase
+             ⇂ App\Http\Middleware\MustVerifyEmail
+             ⇂ App\Http\Middleware\CheckForMaintenanceMode
+             ⇂ App\Http\Middleware\CheckTwoFactorAuthenticated
+             ⇂ App\Http\Middleware\ForcePasswordChange
+             ⇂ App\Http\Middleware\WizardSettings
+             ⇂ App\Http\Middleware\LanguageManager
+  POST       school-settings/third-party-apis school-settings.third-party.update › SchoolSettingsController@thirdPartyApiUpdate
+             ⇂ web
+             ⇂ App\Http\Middleware\CheckRole
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+             ⇂ App\Http\Middleware\Status
+             ⇂ App\Http\Middleware\SwitchDatabase
+             ⇂ App\Http\Middleware\MustVerifyEmail
+             ⇂ App\Http\Middleware\CheckForMaintenanceMode
+             ⇂ App\Http\Middleware\CheckTwoFactorAuthenticated
+             ⇂ App\Http\Middleware\ForcePasswordChange
+             ⇂ App\Http\Middleware\WizardSettings
+             ⇂ App\Http\Middleware\LanguageManager
+  GET|HEAD   system-settings/third-party-apis system-settings.third-party › SystemSettingsController@thirdPartyApiIndex
+             ⇂ web
+             ⇂ App\Http\Middleware\CheckRole
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+             ⇂ App\Http\Middleware\Status
+             ⇂ App\Http\Middleware\SwitchDatabase
+             ⇂ App\Http\Middleware\MustVerifyEmail
+             ⇂ App\Http\Middleware\CheckForMaintenanceMode
+             ⇂ App\Http\Middleware\CheckTwoFactorAuthenticated
+             ⇂ App\Http\Middleware\ForcePasswordChange
+             ⇂ App\Http\Middleware\WizardSettings
+             ⇂ App\Http\Middleware\LanguageManager
+  POST       system-settings/third-party-apis system-settings.third-party.update › SystemSettingsController@thirdPartyApiUpdate
+             ⇂ web
+             ⇂ App\Http\Middleware\CheckRole
+             ⇂ App\Http\Middleware\CheckSchoolStatus
+             ⇂ App\Http\Middleware\Status
+             ⇂ App\Http\Middleware\SwitchDatabase
+             ⇂ App\Http\Middleware\MustVerifyEmail
+             ⇂ App\Http\Middleware\CheckForMaintenanceMode
+             ⇂ App\Http\Middleware\CheckTwoFactorAuthenticated
+             ⇂ App\Http\Middleware\ForcePasswordChange
+             ⇂ App\Http\Middleware\WizardSettings
+             ⇂ App\Http\Middleware\LanguageManager
+
+                                                                                                  Showing [229] routes
+

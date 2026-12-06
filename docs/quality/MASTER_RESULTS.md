@@ -18,7 +18,7 @@ This file aggregates actual phase results. It is not a completed audit.
 |---|---|---|---|
 | 01 — Framework, runtime and dependency verification | PASS | 7 / 0 / 0 / 0 / 0 | [Results](results/01_framework-runtime_results.md) |
 | 02 — Web frontend, UI and route parity | NOT RUN | 0 / 0 / 0 / 8 / 0 | [Results](results/02_frontend_results.md) |
-| 03 — API and backward compatibility | NOT RUN | 0 / 0 / 0 / 7 / 0 | [Results](results/03_api-contracts_results.md) |
+| 03 — API and backward compatibility | FAIL | 5 / 1 / 1 / 0 / 0 | [Results](results/03_api-contracts_results.md) |
 | 04 — Laravel backend, business logic and code quality | NOT RUN | 0 / 0 / 0 / 8 / 0 | [Results](results/04_backend_results.md) |
 | 05 — Module-by-module functional regression | NOT RUN | 0 / 0 / 0 / 9 / 0 | [Results](results/05_functional-modules_results.md) |
 | 06 — Flutter student/parent, staff and driver verification | NOT RUN | 0 / 0 / 0 / 8 / 0 | [Results](results/06_mobile_results.md) |
@@ -42,6 +42,8 @@ Total initial parent checks: 98. Detailed case totals will increase after invent
 | DEF-DB-01 | 01 / ZQ-01-05 | P0 | Named `CreatePermissionTables` migration crashed central+tenant migration in one process | Agent | `f0678a9e` | `provision-fixtures.log` exit 0 | FIXED |
 | DEF-TEST-01 | 01 / ZQ-01-04 | P1 | Existing tests hardcoded `zolo_schools_3_demo` / `schoolId=3` and missed `class_subject_id` FK | Agent | `f0678a9e` | 49/49 PHPUnit pass in `phase01-tests.log` | FIXED |
 | DEF-SEC-01 | 01 / ZQ-01-04 | P1 | `Phase6LicensePortalTest` hardcoded `PASS.txt` password and live Razorpay key ID | Agent | `f0678a9e` | Replaced with synthetic env creds; 49/49 pass | FIXED |
+| DEF-API-01 | 03 / ZQ-03-02 | P2 | 7 legacy Flutter `api.dart` endpoints lack routes in `routes/api.php` (pre-existing on `main`) | — | — | Open; needs mobile/product cleanup decision | OPEN |
+| DEF-API-02 | 03 / ZQ-03-07 | P1 | `ResponseService::errorResponse()` leaked exception file/line in `details` when `APP_DEBUG=false` | Agent | `3be7729a` | `Phase03ApiContractTest` pass | FIXED |
 
 ## Release gates
 

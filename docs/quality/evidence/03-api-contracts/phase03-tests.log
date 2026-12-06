@@ -1,0 +1,12 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Quality\Phase03ApiContractTest[39m
+  [32;1m✓[39;22m[90m [39m[90mzq 03 01 critical api routes registered[39m[90m                                                                     [39m [90m0.60s[39m  
+  [32;1m✓[39;22m[90m [39m[90mzq 03 02 public settings and school details contracts[39m[90m                                                       [39m [90m3.52s[39m  
+  [32;1m✓[39;22m[90m [39m[90mzq 03 04 missing and invalid school code rejected cleanly[39m[90m                                                   [39m [90m0.30s[39m  
+  [32;1m✓[39;22m[90m [39m[90mzq 03 05 unauthenticated protected endpoints return 401[39m[90m                                                     [39m [90m0.50s[39m  
+  [32;1m✓[39;22m[90m [39m[90mzq 03 02 03 student teacher parent login and authenticated contracts[39m[90m                                       [39m [90m10.52s[39m  
+  [32;1m✓[39;22m[90m [39m[90mzq 03 06 07 unknown api endpoint returns safe 404 and details hidden when debug off[39m[90m                         [39m [90m0.20s[39m  
+
+  [90mTests:[39m    [32;1m6 passed[39;22m[90m (61 assertions)[39m
+  [90mDuration:[39m [39m16.36s[39m
+
