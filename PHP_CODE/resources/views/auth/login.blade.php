@@ -751,6 +751,7 @@
             }
         });
 
+        @if (config('app.demo_mode'))
         function switchDemoRole(role) {
             $('.smart-role-btn').removeClass('active');
             $('#tab_' + role).addClass('active');
@@ -778,7 +779,6 @@
             }
         }
 
-        @if (config('app.demo_mode'))
             $(document).ready(function() {
                 switchDemoRole('schooladmin');
             });
