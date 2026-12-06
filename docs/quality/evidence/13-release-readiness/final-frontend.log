@@ -1,0 +1,45 @@
+
+> zolo-smart-school@1.8.0 build
+> vite build
+
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vite.config.js:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+[36mvite v8.4.1 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 114 modules transformed.
+rendering chunks...
+computing gzip size...
+public/build/manifest.json                          0.94 kB │ gzip:  0.28 kB
+public/build/assets/app-B_SY1GJM.css                0.00 kB │ gzip:  0.02 kB
+public/build/assets/react-CtL0cFaF.css             37.95 kB │ gzip:  8.08 kB
+public/build/assets/rolldown-runtime-CGguqr29.js    0.87 kB │ gzip:  0.49 kB
+public/build/assets/app-DmGrgcj7.js               169.34 kB │ gzip: 55.87 kB
+public/build/assets/react-app-CNB9Dhhw.js         256.39 kB │ gzip: 80.12 kB
+
+[32m✓ built in 1.58s[39m
+
+> zolo-smart-school@1.8.0 ui:verify
+> npm run lint:ui && npm run check:theme && npm run check:components && npm run check:parity
+
+
+> zolo-smart-school@1.8.0 lint:ui
+> node scripts/lint-ui.mjs
+
+UI Lint passed: UI001, UI002, UI003, UI006, UI009 checks clean.
+
+> zolo-smart-school@1.8.0 check:theme
+> node scripts/check-theme.mjs
+
+Generated: public\assets\css\theme.generated.css and resources\js\design-system\tokens.generated.ts
+Theme check passed (UI004): 20 presets and generated CSS/TS match tokens.json.
+
+> zolo-smart-school@1.8.0 check:components
+> node scripts/check-components.mjs
+
+Component registry check passed (UI005/UI007): 12 registered component(s).
+
+> zolo-smart-school@1.8.0 check:parity
+> node scripts/check-parity.mjs
+
+Platform parity check passed (UI007): 26 unique feature row(s) validated.

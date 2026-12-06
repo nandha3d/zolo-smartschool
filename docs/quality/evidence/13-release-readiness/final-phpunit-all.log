@@ -1,0 +1,126 @@
+
+   PASS  Tests\Unit\ExampleTest
+  ✓ that true is true
+
+   PASS  Tests\Unit\TimetableModelsRelationshipTest
+  ✓ timetable template relationships                                                                             0.64s  
+  ✓ timetable period relationships                                                                               0.12s  
+  ✓ timetable resource relationships                                                                             0.11s  
+  ✓ subject schedule requirement relationships                                                                   0.11s  
+  ✓ teacher availability relationships                                                                           0.11s  
+  ✓ class section availability relationships                                                                     0.12s  
+  ✓ timetable resource availability relationships                                                                0.12s  
+  ✓ subject teacher alternate relationships                                                                      0.12s  
+  ✓ timetable generation run relationships                                                                       0.13s  
+  ✓ timetable generation entry relationships                                                                     0.12s  
+  ✓ timetable new relationships                                                                                  0.11s  
+  ✓ subject teacher new relationships                                                                            0.05s  
+  ✓ class section new relationships                                                                              0.08s  
+  ✓ user new relationships                                                                                       0.09s  
+  ✓ subject new relationships                                                                                    0.11s  
+
+   PASS  Tests\Feature\ExampleTest
+  ✓ the application returns a successful response                                                                2.11s  
+
+   PASS  Tests\Feature\Phase0SecurityTest
+  ✓ public register route is disabled                                                                            0.11s  
+  ✓ email verify route requires auth middleware                                                                  0.12s  
+  ✓ login and 2fa routes have auth login throttle                                                                0.13s  
+  ✓ 2fa code route rejects unauthenticated session without 2fa user                                              0.16s  
+  ✓ razorpay webhook rejects missing signature                                                                   0.14s  
+
+   PASS  Tests\Feature\Phase2ControlPlaneTest
+  ✓ gst split calculates intra state and inter state in paise                                                    0.07s  
+  ✓ webhook event deduplicates duplicate external id                                                             0.09s  
+  ✓ entitlement resolver applies plan and overrides                                                              0.13s  
+  ✓ developer portal requires authenticated operator                                                             0.15s  
+
+   PASS  Tests\Feature\Phase3BAdmissionTest
+  ✓ atomic admission enrollment creates active student and updates quota                                         0.31s  
+
+   PASS  Tests\Feature\Phase4AStaffGeofenceTest
+  ✓ circle geofence evaluation accepts inside and flags soft buffer and outside                                  0.11s  
+  ✓ polygon geofence and rotating signed qr verification                                                         0.09s  
+
+   PASS  Tests\Feature\Phase6LicensePortalTest
+  ✓ guest is redirected to license portal login                                                                  0.13s  
+  ✓ super admin can login to license portal with configured credentials                                          5.57s  
+  ✓ license manager toggling module controls features service                                                    0.31s  
+  ✓ razorpay gateway is configured with synthetic or env key                                                     0.11s  
+
+   PASS  Tests\Feature\Phase7TimetableSmartRepairTest
+  ✓ suggest replacement teachers prioritizes free same subject teacher                                           0.16s  
+  ✓ repair resolves full grid conflict via tier2 pairwise swap                                                   0.30s  
+
+   PASS  Tests\Feature\Quality\Phase01FrameworkRuntimeTest
+  ✓ zq 01 03 application boot and isolated test database                                                         0.12s  
+  ✓ zq 01 04 php85 compatibility and no deprecated pdo constant in config                                        0.09s  
+  ✓ zq 01 05 installer routes registered and guarded when installed                                              0.13s  
+  ✓ zq 01 06 expected artisan commands and scheduler registered                                                  1.16s  
+
+   PASS  Tests\Feature\Quality\Phase03ApiContractTest
+  ✓ zq 03 01 critical api routes registered                                                                      0.14s  
+  ✓ zq 03 02 public settings and school details contracts                                                        3.11s  
+  ✓ zq 03 04 missing and invalid school code rejected cleanly                                                    0.21s  
+  ✓ zq 03 05 unauthenticated protected endpoints return 401                                                      0.26s  
+  ✓ zq 03 02 03 student teacher parent login and authenticated contracts                                         8.46s  
+  ✓ zq 03 06 07 unknown api endpoint returns safe 404 and details hidden when debug off                          0.13s  
+
+   PASS  Tests\Feature\Quality\Phase04BackendTest
+  ✓ zq 04 02 08 gst split odd paise rounding and invoice sequencing                                              0.12s  
+  ✓ zq 04 02 entitlement revoke and expired override rules                                                       0.13s  
+  ✓ zq 04 03 transaction rollback prevents partial writes                                                        0.07s  
+  ✓ zq 04 04 setup school database job uses isolated provisioning queue and unique lock                          0.14s  
+  ✓ zq 04 05 middleware priority switches tenant before sanctum auth                                             0.06s  
+  ✓ zq 04 08 payment configuration secrets are encrypted at rest                                                 0.07s  
+
+   PASS  Tests\Feature\Quality\Phase05FunctionalModulesTest
+  ✓ zq 05 01 saas admin packages and license features active                                                     0.21s  
+  ✓ zq 05 03 academics rbac roles and staff management                                                           0.14s  
+  ✓ zq 05 04 05 06 core module web routes registered                                                             0.09s  
+  ✓ zq 05 07 addons library refresh executes cleanly                                                             0.11s  
+  ✓ zq 05 08 cms and public pages render without 500                                                             1.89s  
+
+   PASS  Tests\Feature\Quality\Phase07DatabaseTenancyTest
+  ✓ zq 07 01 02 central and both tenant schemas isolated                                                         0.16s  
+  ✓ zq 07 03 migrate school idempotent across tenants                                                            0.16s  
+  ✓ zq 07 05 cross tenant record and bearer token isolation                                                      1.45s  
+  ✓ zq 07 06 disposable tenant migrate rollback and remigrate                                                   27.44s  
+
+   PASS  Tests\Feature\Quality\Phase08SecurityPrivacyTest
+  ✓ zq 08 01 login page hides demo credentials when demo mode disabled                                           0.14s  
+  ✓ zq 08 01 school model hides internal database name                                                           0.07s  
+  ✓ zq 08 02 auth throttling and 2fa fail closed                                                                 0.34s  
+  ✓ zq 08 03 portals and admin routes deny guests and non super admins                                           0.36s  
+  ✓ zq 08 04 web middleware enforces csrf verification                                                           0.19s  
+  ✓ zq 08 05 raw geofence retention purge command runs cleanly                                                   0.16s  
+  ✓ zq 08 06 payment webhooks reject missing and invalid signatures                                              0.18s  
+
+   PASS  Tests\Feature\Quality\Phase09IntegrationsTest
+  ✓ zq 09 02 razorpay valid hmac signature accepted and invalid rejected                                         0.16s  
+  ✓ zq 09 02 stripe webhook fails closed with 400 without 500 crash                                              0.18s  
+  ✓ zq 09 02 06 webhook event deduplication prevents replay                                                      0.13s  
+  ✓ zq 09 03 07 mail notification and http fakes isolated                                                        0.20s  
+
+   PASS  Tests\Feature\Quality\Phase10PerformanceBudgetTest
+  ✓ zq 10 02 03 web and api response latency and query budgets                                                   0.21s  
+
+   PASS  Tests\Feature\Quality\Phase11E2eWorkflowsTest
+  ✓ zq 11 02 public admission submission and enrollment workflow                                                 0.28s  
+  ✓ zq 11 06 staff geofence qr and boundary workflow                                                             0.14s  
+
+   PASS  Tests\Feature\TimetableV2GenerationTest
+  ✓ tenant db connection and template bootstrapping                                                              0.12s  
+  ✓ slot locking and unlocking                                                                                   0.15s  
+  ✓ validation service detects teacher conflict                                                                  0.14s  
+  ✓ validation service detects resource conflict                                                                 0.15s  
+  ✓ determinism two runs produce identical results                                                               0.19s  
+  ✓ feasibility check detects overloaded capacity                                                                0.17s  
+  ✓ locked slot is never overwritten by apply                                                                    0.21s  
+  ✓ quick update rejects locked slot modification                                                                0.31s  
+  ✓ zero randomness in timetable services                                                                        0.12s  
+  ✓ period column clean titles and teacher conflict options                                                      0.36s  
+
+  Tests:    84 passed (526 assertions)
+  Duration: 64.14s
+

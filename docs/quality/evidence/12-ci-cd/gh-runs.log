@@ -1,0 +1,2 @@
+completed	failure	feat(ui,timetable): enforce 4-side UI009 rule, scaffold shadcn/ui + x…	CI Pipeline	upgrade/laravel13-php85	push	47618180117	34s	2026-12-06T06:29:46Z
+completed	failure	feat(platform): implement security fixes, UI lint gates, developer & …	CI Pipeline	upgrade/laravel13-php85	push	47608709495	35s	2026-12-06T04:32:21Z
