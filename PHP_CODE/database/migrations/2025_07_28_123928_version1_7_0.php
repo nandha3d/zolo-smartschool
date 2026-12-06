@@ -13,7 +13,10 @@ return new class extends Migration
     public function up(): void
     {
 
-        changeEnv(['QUEUE_CONNECTION' => 'database']);
+        // Test fixtures use a synchronous queue. Environment-only deployments manage this setting externally.
+        if (!app()->environment('testing') && is_file(base_path('.env'))) {
+            changeEnv(['QUEUE_CONNECTION' => 'database']);
+        }
         
         Schema::table('schools', function (Blueprint $table) {
             if (!Schema::hasColumn('schools', 'installed')) {
