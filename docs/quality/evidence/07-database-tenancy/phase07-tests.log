@@ -1,0 +1,10 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Quality\Phase07DatabaseTenancyTest[39m
+  [32;1m✓[39;22m[90m [39m[90mzq 07 01 02 central and both tenant schemas isolated[39m[90m                                                        [39m [90m2.27s[39m  
+  [32;1m✓[39;22m[90m [39m[90mzq 07 03 migrate school idempotent across tenants[39m[90m                                                           [39m [90m0.95s[39m  
+  [32;1m✓[39;22m[90m [39m[90mzq 07 05 cross tenant record and bearer token isolation[39m[90m                                                     [39m [90m2.34s[39m  
+  [32;1m✓[39;22m[90m [39m[90mzq 07 06 disposable tenant migrate rollback and remigrate[39m[90m                                                  [39m [90m25.95s[39m  
+
+  [90mTests:[39m    [32;1m4 passed[39;22m[90m (31 assertions)[39m
+  [90mDuration:[39m [39m34.57s[39m
+

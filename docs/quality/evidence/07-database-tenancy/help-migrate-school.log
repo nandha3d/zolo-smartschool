@@ -1,0 +1,20 @@
+Description:
+  Run migrations across all tenant school databases
+
+Usage:
+  migrate:school [options]
+
+Options:
+      --school[=SCHOOL]  Optional school ID to migrate
+      --force            Force execution in production
+  -h, --help             Display help for the given command. When no command is given display help for the list command
+      --silent           Do not output any message
+  -q, --quiet            Only errors are displayed. All other output is suppressed
+  -V, --version          Display this application version
+      --ansi|--no-ansi   Force (or disable --no-ansi) ANSI output
+  -n, --no-interaction   Do not ask any interactive question
+      --env[=ENV]        The environment the command should run under
+  -v|vv|vvv, --verbose   Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug
+
+Available sub-commands:
+  rollback  Command description

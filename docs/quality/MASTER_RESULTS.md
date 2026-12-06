@@ -22,7 +22,7 @@ This file aggregates actual phase results. It is not a completed audit.
 | 04 — Laravel backend, business logic and code quality | BLOCKED | 7 / 0 / 1 / 0 / 0 | [Results](results/04_backend_results.md) |
 | 05 — Module-by-module functional regression | NOT RUN | 0 / 0 / 0 / 9 / 0 | [Results](results/05_functional-modules_results.md) |
 | 06 — Flutter student/parent, staff and driver verification | NOT RUN | 0 / 0 / 0 / 8 / 0 | [Results](results/06_mobile_results.md) |
-| 07 — Database migration, tenancy and reconciliation | NOT RUN | 0 / 0 / 0 / 7 / 0 | [Results](results/07_database-tenancy_results.md) |
+| 07 — Database migration, tenancy and reconciliation | BLOCKED | 4 / 0 / 3 / 0 / 0 | [Results](results/07_database-tenancy_results.md) |
 | 08 — Security, authorization and student privacy | NOT RUN | 0 / 0 / 0 / 8 / 0 | [Results](results/08_security-privacy_results.md) |
 | 09 — External services, notifications and payment integrations | NOT RUN | 0 / 0 / 0 / 7 / 0 | [Results](results/09_integrations_results.md) |
 | 10 — Performance, scalability and accessibility budgets | NOT RUN | 0 / 0 / 0 / 7 / 0 | [Results](results/10_performance_results.md) |

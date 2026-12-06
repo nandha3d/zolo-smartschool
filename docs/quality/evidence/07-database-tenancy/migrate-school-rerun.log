@@ -1,0 +1,12 @@
+Found 2 tenant database(s) to migrate.
+==> Migrating School ID 1 [Zolo Test School A] DB: zolo_test_school_a...
+
+   INFO  Nothing to migrate.  
+
+  [PASS] Migrated zolo_test_school_a
+==> Migrating School ID 2 [Zolo Test School B] DB: zolo_test_school_b...
+
+   INFO  Nothing to migrate.  
+
+  [PASS] Migrated zolo_test_school_b
+Tenant migration execution completed.
