@@ -1,38 +1,38 @@
 # Master quality results and release gate
 
-**Status: COMPLETE (All 13 phases executed) — Decision: NO-GO**
+**Decision: NO-GO. Audit reviewed all 98 parent checks. Acceptance evidence remains incomplete.**
 
-This file consolidates actual verified execution results across all 13 phases of the Zolo SmartSchool Software Quality Verification Pack.
+The acceptance criteria for every check were compared with the available execution evidence. A passing subcase is recorded in its phase report. A parent check passes when its stated acceptance criteria are evidenced. NOT RUN includes incomplete local coverage. BLOCKED identifies an outstanding dependency for completing the check.
 
 | Field | Value |
 |---|---|
 | Baseline SHA (`main`) | `0e972fdd2a9a0f3b5d4fb77fc6a2e7a04ab871f2` |
 | Initial Target SHA | `c24bb9a52768921cceee2c2605af76f9d99fcd81` |
-| Final Tested Code SHA | `e4ca7b6d259612c99de19e147ce66dcb9cbb682f` |
+| Remediation code SHA | `34fac89a3939ab47989de9bf34a008cfb2923779` |
 | Environment | Windows 11 (PHP 8.5.13, Composer 2.10.3, Node v24.22.1, Vite v8.4.1, TypeScript 7.0.2, MariaDB 10.4.32) |
-| Final CI run | Historical failure [47618180117](https://github.com/nandha3d/zolo-smartschool/actions/runs/47618180117) (`c24bb9a`); live CI run on `e4ca7b6` `BLOCKED` locally by Git Schannel/proxy CA (`SEC_E_UNTRUSTED_ROOT`) — push from unconstrained terminal required |
+| GitHub Actions | [Follow-up execution evidence](evidence/follow-up.md) |
 | Owner/reviewer | Quality verification agent / awaiting owner sign-off |
 
 ## Phase summary
 
 | Phase | Status | PASS / FAIL / BLOCKED / NOT RUN / N/A | Evidence / result report |
 |---|---|---|---|
-| 01 — Framework, runtime and dependency verification | PASS | 7 / 0 / 0 / 0 / 0 | [Results](results/01_framework-runtime_results.md) |
-| 02 — Web frontend, UI and route parity | FAIL | 3 / 1 / 4 / 0 / 0 | [Results](results/02_frontend_results.md) |
-| 03 — API and backward compatibility | FAIL | 5 / 1 / 1 / 0 / 0 | [Results](results/03_api-contracts_results.md) |
-| 04 — Laravel backend, business logic and code quality | BLOCKED | 7 / 0 / 1 / 0 / 0 | [Results](results/04_backend_results.md) |
-| 05 — Module-by-module functional regression | PASS | 9 / 0 / 0 / 0 / 0 | [Results](results/05_functional-modules_results.md) |
-| 06 — Flutter student/parent, staff and driver verification | FAIL | 1 / 1 / 6 / 0 / 0 | [Results](results/06_mobile_results.md) |
-| 07 — Database migration, tenancy and reconciliation | BLOCKED | 4 / 0 / 3 / 0 / 0 | [Results](results/07_database-tenancy_results.md) |
-| 08 — Security, authorization and student privacy | BLOCKED | 7 / 0 / 1 / 0 / 0 | [Results](results/08_security-privacy_results.md) |
-| 09 — External services, notifications and payment integrations | BLOCKED | 3 / 0 / 4 / 0 / 0 | [Results](results/09_integrations_results.md) |
-| 10 — Performance, scalability and accessibility budgets | BLOCKED | 2 / 0 / 5 / 0 / 0 | [Results](results/10_performance_results.md) |
-| 11 — End-to-end business workflows and UAT | BLOCKED | 7 / 0 / 1 / 0 / 0 | [Results](results/11_e2e-workflows_results.md) |
-| 12 — Permanent CI/CD quality gates | BLOCKED | 4 / 0 / 4 / 0 / 0 | [Results](results/12_ci-cd_results.md) |
-| 13 — Staging, deployment, rollback and final release decision | FAIL | 1 / 1 / 4 / 0 / 0 | [Results](results/13_release-readiness_results.md) |
+| 01 — Framework, runtime and dependency verification | NOT RUN | 6 / 0 / 0 / 1 / 0 | [Results](results/01_framework-runtime_results.md) |
+| 02 — Web frontend, UI and route parity | BLOCKED | 3 / 0 / 1 / 4 / 0 | [Results](results/02_frontend_results.md) |
+| 03 — API and backward compatibility | NOT RUN | 2 / 0 / 0 / 5 / 0 | [Results](results/03_api-contracts_results.md) |
+| 04 — Laravel backend, business logic and code quality | BLOCKED | 1 / 0 / 1 / 6 / 0 | [Results](results/04_backend_results.md) |
+| 05 — Module-by-module functional regression | BLOCKED | 0 / 0 / 3 / 6 / 0 | [Results](results/05_functional-modules_results.md) |
+| 06 — Flutter student/parent, staff and driver verification | BLOCKED | 1 / 0 / 7 / 0 / 0 | [Results](results/06_mobile_results.md) |
+| 07 — Database migration, tenancy and reconciliation | BLOCKED | 2 / 0 / 3 / 2 / 0 | [Results](results/07_database-tenancy_results.md) |
+| 08 — Security, authorization and student privacy | BLOCKED | 0 / 0 / 3 / 5 / 0 | [Results](results/08_security-privacy_results.md) |
+| 09 — External services, notifications and payment integrations | BLOCKED | 0 / 0 / 4 / 3 / 0 | [Results](results/09_integrations_results.md) |
+| 10 — Performance, scalability and accessibility budgets | BLOCKED | 0 / 0 / 6 / 1 / 0 | [Results](results/10_performance_results.md) |
+| 11 — End-to-end business workflows and UAT | BLOCKED | 0 / 0 / 3 / 5 / 0 | [Results](results/11_e2e-workflows_results.md) |
+| 12 — Permanent CI/CD quality gates | BLOCKED | 4 / 0 / 3 / 1 / 0 | [Results](results/12_ci-cd_results.md) |
+| 13 — Staging, deployment, rollback and final release decision | BLOCKED | 0 / 0 / 6 / 0 / 0 | [Results](results/13_release-readiness_results.md) |
 
-**Parent check totals across all 13 phases:** **98 total** — **60 PASS**, **4 FAIL**, **34 BLOCKED**, **0 NOT RUN**, **0 N/A**.
-**Final local PHPUnit verification on `e4ca7b6`:** **84 passed, 0 failed, 0 skipped, 0 deprecations (526 assertions)** across Unit, existing Feature, and `tests/Feature/Quality/*` suites.
+**Parent check totals:** **98 total**. **19 PASS**, **0 FAIL**, **40 BLOCKED**, **39 NOT RUN**, **0 N/A**.
+**Follow-up local PHPUnit:** 85 passed, 0 failed, 0 skipped, 740 assertions. Playwright passed six tests and both Flutter apps passed their smoke tests. See [execution evidence](evidence/follow-up.md).
 
 ## Consolidated defects
 
@@ -48,50 +48,22 @@ This file consolidates actual verified execution results across all 13 phases of
 | DEF-SEC-02 | 08 / ZQ-08-01 | P1 | `login.blade.php` exposed `switchDemoRole` demo/superadmin passwords when `DEMO_MODE=false` | Agent | `b3f30fc1` | `Phase08SecurityPrivacyTest` pass | FIXED |
 | DEF-FE-02 | 02 / ZQ-02-08 | P1 | `platform-parity.csv` had 1 stub row and `check-parity.mjs` only checked headers | Agent | `5baf8815` | `npm run ui:verify` pass (26 rows) | FIXED |
 | DEF-INT-01 | 09 / ZQ-09-02 | P1 | `SubscriptionWebhookController::stripe()` dereferenced null secret & `$_SERVER` causing 500 | Agent | `ae605d03` | `Phase09IntegrationsTest` pass (400) | FIXED |
-| DEF-API-01 | 03 / ZQ-03-02, 06 / ZQ-06-02 | P2 | 7 legacy Flutter `api.dart` constants (`get-image`, `parent/store-fees`, `parent/add-fees-transaction`, `parent/fail-payment-transaction`, `parent/fees-paid-list`, `parent/fees-paid-receipt-pdf`, `parent/fees-transactions-list`) lack routes in `routes/api.php` (pre-existing on `main`) | Mobile / Backend | — | Open; needs product decision to drop legacy Flutter calls or alias routes | OPEN |
-| DEF-FE-01 | 02 / ZQ-02-02 | P1 | `npm audit` reports 66 advisories (8 critical, 24 high) from retained legacy `laravel-mix`/`vue@^2`/`axios@^0.25` devDependencies | Frontend | — | Open; needs approval to remove legacy Mix/Vue2 devDependencies | OPEN |
+| DEF-API-01 | 03 / ZQ-03-02, 06 / ZQ-06-02 | P2 | Seven unused Flutter API declarations referenced missing endpoints. Removed the declarations and unreachable callers. | Mobile / Backend | `8c58d16` | PHPUnit maps 204 app-specific path declarations to registered routes | FIXED |
+| DEF-FE-01 | 02 / ZQ-02-02 | P1 | Legacy Mix/Vue 2 packages and unused npm Axios/Lodash produced 66 audit findings. Migrated the auth layout to Vite and removed the legacy bundles. | Frontend | `8c58d16` | Clean build, TypeScript, UI verification, and npm audit with zero advisories | FIXED |
+| DEF-FE-03 | 02 / ZQ-02-03, ZQ-02-06 | P1 | Invalid school code cleared the email field, and the login form had accessibility defects. | Frontend | `8c58d16` | Playwright sign-in and axe smoke tests pass in Chromium, Firefox and mobile-emulated WebKit | FIXED |
+| DEF-FE-04 | 02 / ZQ-02-03 | P1 | A fresh installation failed to deliver dashboard JavaScript translations. | Backend | `8c58d16` | Browser dashboard loads with default labels and no uncaught JavaScript error | FIXED |
+| DEF-CI-01 | 12 / ZQ-12-02, ZQ-12-04 | P1 | Laravel package discovery failed in fresh Linux checkouts because the bootstrap cache directory was absent. | CI | `f89fa03` | [Clean Linux CI run](evidence/follow-up.md#github-actions) | FIXED |
+| DEF-MOB-01 | 06 / ZQ-06-01, 12 / ZQ-12-05 | P1 | Four staff imports used filenames with incorrect casing on Linux. | Mobile | `f89fa03` | [Clean Linux CI run](evidence/follow-up.md#github-actions) | FIXED |
+| DEF-CI-02 | 07 / ZQ-07-02, 12 / ZQ-12-04 | P1 | A legacy migration tried to edit the production `.env` during synthetic provisioning. | Backend | `48e0ba6` | Both MySQL fixture jobs passed in the green CI run | FIXED |
+| DEF-FE-05 | 02 / ZQ-02-03 | P1 | The shared confirmation page referenced a missing route, and dashboard observers assumed table headers existed. | Frontend | `34fac89` | Confirmed dashboard widget loading and password confirmation across all three browser projects | FIXED |
+| DEF-TEST-02 | 04 / ZQ-04-07 | P1 | Timetable state leaked between runs and one teacher conflict test skipped. | Backend | `f89fa03` | Full PHPUnit rerun with `--fail-on-skipped` passed 85 tests | FIXED |
 
-## Requirement and feature traceability
+## Remaining release gates
 
-| Phase / Area | Verification Test / Command | Evidence Path |
-|---|---|---|
-| 01 Framework, Composer, PHP 8.5, Installer | `Phase01FrameworkRuntimeTest`, `composer validate --strict`, `composer audit`, `quality:provision-test-fixtures` | [01-framework-runtime](evidence/01-framework-runtime/) |
-| 02 Frontend, Vite 8, Design System `#22577A`, Parity | `npm run build`, `npm run ui:verify`, `npx tsc --noEmit`, `PHP_CODE/docs/ui/platform-parity.csv` (26 modules) | [02-frontend](evidence/02-frontend/) |
-| 03 API Contracts & Flutter Endpoint Mapping | `Phase03ApiContractTest`, `api-routes-target.json` (229 routes), Flutter `api.dart` audit | [03-api-contracts](evidence/03-api-contracts/) |
-| 04 Backend, GST, Entitlements, Queues, Middleware | `Phase04BackendTest`, `Phase2ControlPlaneTest`, `php -l` (776 files) | [04-backend](evidence/04-backend/) |
-| 05 Functional Modules (Academics, Timetable, Geofence, Addons) | `Phase05FunctionalModulesTest`, `TimetableV2GenerationTest`, `Phase7TimetableSmartRepairTest`, `Phase4AStaffGeofenceTest`, `Phase6LicensePortalTest` | [05-functional-modules](evidence/05-functional-modules/) |
-| 06 Flutter Student/Parent & Staff/Driver Apps | Static `pubspec.yaml` & `api.dart` cross-check; CI Flutter jobs in `.github/workflows/ci.yml` | [06_mobile_results.md](results/06_mobile_results.md) |
-| 07 Multi-Tenancy, Migrations, Rollback & Isolation | `Phase07DatabaseTenancyTest` (`#[Group('tenant-mutating')]`), `migrate:status`, `migrate:school` | [07-database-tenancy](evidence/07-database-tenancy/) |
-| 08 Security, RBAC, CSRF, Secrets & Privacy | `Phase08SecurityPrivacyTest`, `Phase0SecurityTest`, `secret-scan.log` | [08-security-privacy](evidence/08-security-privacy/) |
-| 09 Webhooks, Notifications & External Integrations | `Phase09IntegrationsTest` (`Http::fake`, `Mail::fake`, `Notification::fake`, HMAC verification) | [09-integrations](evidence/09-integrations/) |
-| 10 Performance & Query Budgets | `Phase10PerformanceBudgetTest` (latency & `DB::enableQueryLog()` budgets) | [10-performance](evidence/10-performance/) |
-| 11 End-to-End Business Workflows | `Phase11E2eWorkflowsTest`, `Phase3BAdmissionTest` | [11-e2e-workflows](evidence/11-e2e-workflows/) |
-| 12 Permanent CI/CD Gates | `.github/workflows/ci.yml` (6 jobs), `yaml-lint`, `gh run list` | [12-ci-cd](evidence/12-ci-cd/) |
-| 13 Release Readiness & Final Regression | `final-phpunit-all.log` (84/84 passed), `final-composer.log`, `final-frontend.log` | [13-release-readiness](evidence/13-release-readiness/) |
+- Complete the workflow acceptance checks in [phases 02–05](results/05_functional-modules_results.md) and [phase 11](results/11_e2e-workflows_results.md). Current browser evidence covers sign-in and dashboard entry. Route and fixture checks provide narrower evidence for several business workflows.
+- Use authorized staging and an anonymized baseline to rehearse migration and rollback, reconcile balances, verify encrypted backups and restore targets, validate operations, and run security and load gates. The local restore checked 419 synthetic table counts.
+- Verify signed builds and supported device flows for both Flutter apps. Complete GPS, FCM, background, offline, upgrade, and accessibility checks. Exercise payment and messaging sandboxes end to end.
+- Have the repository owner configure required branch checks and review any historical credential rotation. The current GitHub account can push. Repository admin access and production approval are unavailable in this session.
+- Record stakeholder UAT and release authorization against the tested release artifact. No production deployment or merge was performed.
 
-## Unverified scenarios and unavailable dependencies
-
-- **GitHub Actions live run on `e4ca7b6`**: `git push` blocked in harness by Schannel-only Git (`SEC_E_UNTRUSTED_ROOT` against local proxy CA); owner must push from a standard shell.
-- **Flutter SDK / Android / iOS / Real Devices**: Flutter SDK, Android SDK, macOS Xcode, and physical devices absent locally.
-- **Browser E2E / Visual / Accessibility / Load Tools**: Playwright, Vitest, axe-core, Lighthouse CI (`lhci`), `k6`, PHPStan/Pint, Semgrep, Trivy, and OWASP ZAP are not installed in the repository/local environment.
-- **Staging & Live Sandboxes**: No staging server, anonymized production DB clone, encrypted backup/restore target, live Razorpay/Stripe/FCM/SMTP sandboxes, or business stakeholder UAT sign-off available.
-- **Local DB Engine**: Local verification ran on MariaDB 10.4.32 (CI targets MySQL 8.0).
-
-## Release gates
-
-- [ ] All applicable phase checks and required regression suites pass at the final release SHA. (Local 84/84 PHPUnit + Vite/Composer pass; 4 FAIL, 34 BLOCKED across phases)
-- [ ] No unresolved P0/P1 defects, critical/high security issues, tenant leakage or unapproved parity differences. (`DEF-FE-01` P1 and `DEF-API-01` P2 open; zero tenant leakage observed)
-- [x] Data and financial reconciliation have zero unexplained differences. (Verified synthetically for GST paise split and admission quota enrollment; staging anonymized reconciliation remains BLOCKED)
-- [ ] Both supported Flutter applications and existing API contracts verified. (Flutter build/device tests BLOCKED; 7 legacy `api.dart` constants unmatched)
-- [ ] Staging deployment, migration, backup/restore and rollback rehearsed. (BLOCKED — no staging environment)
-- [ ] Required CI checks pass and evidence is linked. (CI YAML updated & validated, remote push blocked by host proxy TLS)
-- [ ] Any N/A or residual risk has explicit recorded approval. (Pending owner review)
-- [ ] Actual release authorization obtained. (Pending owner sign-off)
-
-## Final decision
-
-Decision: **NO-GO**
-
-Reason: While all 84 local PHPUnit tests (526 assertions), strict Composer validation/audit, TypeScript, Vite 8 build, and 26-module UI parity gates pass on `e4ca7b6`, release cannot be approved until: (1) `upgrade/laravel13-php85` is pushed from an unconstrained terminal and all 6 GitHub Actions jobs pass on MySQL 8.0 and Flutter, (2) `DEF-FE-01` (`npm audit` legacy Mix/Vue2 advisories) and `DEF-API-01` (7 legacy Flutter endpoints) are resolved or formally waived, and (3) staging deployment, anonymized DB migration/backup restoration, live payment/FCM sandboxes, browser/device UAT, and owner release sign-off are completed.
-
-Approver: Pending owner authorization (no merge to `main` and no deployment performed).
+[Release readiness](results/13_release-readiness_results.md) · [Execution evidence](evidence/follow-up.md)

@@ -1,6 +1,6 @@
 # Phase 07 — Database migration, tenancy and reconciliation: execution results
 
-**Status: BLOCKED (4 PASS / 0 FAIL / 3 BLOCKED)**
+**Status: BLOCKED (2 PASS / 3 BLOCKED / 2 NOT RUN)**
 
 **Specification:** [checks/07_database-tenancy_checks.md](../checks/07_database-tenancy_checks.md)
 
@@ -15,7 +15,7 @@
 | Fixture and database identifiers (non-sensitive) | `zolo_test` (central), `zolo_test_school_a`, `zolo_test_school_b`, disposable `zolo_test_mig_verify` |
 | Executor / reviewer | Quality verification agent |
 | Start and end time (with timezone) | 2026-12-06 23:32 +05:30 to 2026-12-06 23:42 +05:30 |
-| CI run URL / evidence location | `docs/quality/evidence/07-database-tenancy/` |
+| CI run URL / evidence location | [Follow-up execution evidence](../evidence/follow-up.md) |
 
 ## 2. Check outcomes
 
@@ -25,20 +25,20 @@
 | ZQ-07-02 | Fresh installation | Clean schema and tenants boot successfully; fixture setup reproducible. | `quality:provision-test-fixtures` creates clean `zolo_test`, `zolo_test_school_a`, `zolo_test_school_b` deterministically after `DEF-DB-01` fix. | PASS | [provision-fixtures.log](../evidence/01-framework-runtime/provision-fixtures.log) | DEF-DB-01 |
 | ZQ-07-03 | Existing installation upgrade | No missing or failed migration; rerun does not corrupt data. | Subcase `ZQ-07-03.a`: `migrate:school --force` idempotent rerun across 2 tenants exited 0 (`PASS`). Subcase `ZQ-07-03.b`: anonymized baseline production/staging DB upgrade rehearsal cannot execute locally (`BLOCKED` — no staging DB). | BLOCKED | [migrate-school-rerun.log](../evidence/07-database-tenancy/migrate-school-rerun.log), `Phase07DatabaseTenancyTest::test_zq_07_03_migrate_school_idempotent_across_tenants` | — |
 | ZQ-07-04 | Data reconciliation | Zero unexplained differences; exact financial reconciliation. | Production/staging baseline snapshot not available locally for pre/post-upgrade row and balance reconciliation. | BLOCKED | — | — |
-| ZQ-07-05 | Tenant isolation | Zero cross-tenant data leakage or unauthorized modifications. | Verified School A (`TESTA001`) subject writes do not appear in School B (`TESTB001`) and School A Sanctum bearer token is rejected (`401`) when sent with `school-code: TESTB001`. | PASS | [phase07-tests.log](../evidence/07-database-tenancy/phase07-tests.log), `Phase07DatabaseTenancyTest::test_zq_07_05_cross_tenant_record_and_bearer_token_isolation` | — |
-| ZQ-07-06 | Failure and concurrency | Failed tenant identified and recoverable; no other tenant affected. | Verified disposable tenant DB `zolo_test_mig_verify` full up-migration, `migrate:rollback --step=2`, and re-migration (`exit=0`), plus `SetupSchoolDatabase` `ShouldBeUnique` lock. | PASS | [phase07-tests.log](../evidence/07-database-tenancy/phase07-tests.log), `Phase07DatabaseTenancyTest::test_zq_07_06_disposable_tenant_migrate_rollback_and_remigrate` | — |
-| ZQ-07-07 | Backup and recovery | Restored state and critical workflows verified; recovery time and data-loss window measured. | Staging/production backup storage and restore target environment unavailable locally. | BLOCKED | — | — |
+| ZQ-07-05 | Tenant isolation | Zero cross-tenant data leakage or unauthorized modifications. | Verified School A (`TESTA001`) subject writes do not appear in School B (`TESTB001`) and School A Sanctum bearer token is rejected (`401`) when sent with `school-code: TESTB001`. **Follow-up:** Two synthetic tenant databases and cross-tenant token rejection were exercised. Background jobs, storage, and broader role/resource isolation still need coverage. | NOT RUN | [phase07-tests.log](../evidence/07-database-tenancy/phase07-tests.log), `Phase07DatabaseTenancyTest::test_zq_07_05_cross_tenant_record_and_bearer_token_isolation` | — |
+| ZQ-07-06 | Failure and concurrency | Failed tenant identified and recoverable; no other tenant affected. | Verified disposable tenant DB `zolo_test_mig_verify` full up-migration, `migrate:rollback --step=2`, and re-migration (`exit=0`), plus `SetupSchoolDatabase` `ShouldBeUnique` lock. **Follow-up:** Disposable rollback/remigration and queue uniqueness pass. Failed-tenant recovery and concurrent tenant provisioning were not demonstrated. | NOT RUN | [phase07-tests.log](../evidence/07-database-tenancy/phase07-tests.log), `Phase07DatabaseTenancyTest::test_zq_07_06_disposable_tenant_migrate_rollback_and_remigrate` | — |
+| ZQ-07-07 | Backup and recovery | Restored state and critical workflows verified; recovery time and data-loss window measured. | Staging/production backup storage and restore target environment unavailable locally. **Follow-up:** Restored one synthetic central and two tenant databases into separate local schemas. All 419 table counts matched in 25.09 seconds. Encrypted staging backups, workflow checks and recovery objectives remain unverified. | BLOCKED | — | — |
 
 ## 3. Execution summary
 
 | Metric | Count |
 |---|---:|
 | Planned parent checks | 7 |
-| PASS | 4 |
+| PASS | 2 |
 | FAIL | 0 |
 | BLOCKED | 3 |
 | N/A (approved) | 0 |
-| NOT RUN | 0 |
+| NOT RUN | 2 |
 
 ## 4. Command execution and evidence
 
@@ -56,8 +56,5 @@
 
 ## 6. Outcome, risks and handover
 
-- Phase decision: **BLOCKED** (synthetic tenant isolation, fresh install, rollback/remigrate, and `migrate:school` idempotency pass; staging anonymized upgrade, reconciliation, and backup/restore rehearsal remain blocked without staging DB access).
-- Verified capabilities: Cross-tenant DB & Sanctum token isolation (`TESTA001` vs `TESTB001`), disposable tenant migration + rollback + re-migration, multi-tenant migration idempotency.
-- Unverified capabilities / blockers: `ZQ-07-03.b`, `ZQ-07-04`, `ZQ-07-07` require authorized staging clone and backup artifacts.
-- Dependencies and next-phase action: Proceed to Phase 08 (Security & Privacy).
+- Phase decision: **BLOCKED**. See the check outcomes above.
 - Reviewer and approval: Automated verification recorded.

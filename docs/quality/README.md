@@ -5,7 +5,7 @@ Target: `upgrade/laravel13-php85`; baseline: `main`
 
 ## How to use
 
-Copy this package into `docs/quality/` in your working branch. Start with `AGENT_EXECUTION_PROMPT.md`. Every phase has a checks specification and a matching Markdown results template. The development agent must execute the checks, fix defects, and fill in the results with real evidence. Templates are deliberately NOT RUN. The prior read-only inspection is not a fresh audit of the branch.
+Start with [the master results](MASTER_RESULTS.md) and [follow-up execution evidence](evidence/follow-up.md) for the current audit. Each phase links to a check specification and a result report. [The initial review](INITIAL_REVIEW.md) records the historical starting point.
 
 Execute phase 01 first, then coordinate phases with their prerequisites. Phase 12 can be developed in parallel to automate earlier checks; phase 13 is the final release gate. All applicable phases must be complete before production approval.
 
