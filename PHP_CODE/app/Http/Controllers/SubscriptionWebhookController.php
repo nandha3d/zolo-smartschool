@@ -52,11 +52,16 @@ class SubscriptionWebhookController extends Controller
     public function stripe(Request $request)
     {
         DB::setDefaultConnection('mysql');
-        $systemSettings = PaymentConfiguration::where('school_id',NULL)->where('payment_method','Stripe')->first();
-        $endpoint_secret = $systemSettings->webhook_secret_key;
-        
-        $payload = @file_get_contents('php://input');
-        $sig_header = $_SERVER['HTTP_STRIPE_SIGNATURE'];
+        $systemSettings = PaymentConfiguration::where('school_id', NULL)->where('payment_method', 'Stripe')->first();
+        $endpoint_secret = $systemSettings?->webhook_secret_key;
+        $sig_header = (string) $request->header('Stripe-Signature', '');
+
+        if (empty($endpoint_secret) || $sig_header === '') {
+            Log::warning('Stripe Webhook : rejected, missing secret or signature header');
+            return response()->json(['error' => 'Invalid Stripe webhook configuration or signature'], 400);
+        }
+
+        $payload = $request->getContent();
 
         try {
             $event = \Stripe\Webhook::constructEvent(
@@ -68,13 +73,11 @@ class SubscriptionWebhookController extends Controller
         } catch (UnexpectedValueException $e) {
             // Invalid payload
             Log::error("Payload Mismatch");
-            http_response_code(400);
-            exit();
+            return response()->json(['error' => 'Invalid payload'], 400);
         } catch (\Stripe\Exception\SignatureVerificationException $e) {
             // Invalid signature
             Log::error("Signature Verification Failed");
-            http_response_code(400);
-            exit();
+            return response()->json(['error' => 'Signature verification failed'], 400);
         }
         
         $transaction_id = $event->data->object->id;
