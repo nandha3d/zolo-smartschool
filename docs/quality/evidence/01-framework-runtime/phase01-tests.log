@@ -1,0 +1,75 @@
+
+   PASS  Tests\Unit\ExampleTest
+  ✓ that true is true
+
+   PASS  Tests\Unit\TimetableModelsRelationshipTest
+  ✓ timetable template relationships                                                                             0.64s  
+  ✓ timetable period relationships                                                                               0.13s  
+  ✓ timetable resource relationships                                                                             0.13s  
+  ✓ subject schedule requirement relationships                                                                   0.14s  
+  ✓ teacher availability relationships                                                                           0.16s  
+  ✓ class section availability relationships                                                                     0.11s  
+  ✓ timetable resource availability relationships                                                                0.14s  
+  ✓ subject teacher alternate relationships                                                                      0.13s  
+  ✓ timetable generation run relationships                                                                       0.14s  
+  ✓ timetable generation entry relationships                                                                     0.17s  
+  ✓ timetable new relationships                                                                                  0.18s  
+  ✓ subject teacher new relationships                                                                            0.16s  
+  ✓ class section new relationships                                                                              0.14s  
+  ✓ user new relationships                                                                                       0.11s  
+  ✓ subject new relationships                                                                                    0.13s  
+
+   PASS  Tests\Feature\ExampleTest
+  ✓ the application returns a successful response                                                                1.80s  
+
+   PASS  Tests\Feature\Phase0SecurityTest
+  ✓ public register route is disabled                                                                            0.33s  
+  ✓ email verify route requires auth middleware                                                                  0.36s  
+  ✓ login and 2fa routes have auth login throttle                                                                0.24s  
+  ✓ 2fa code route rejects unauthenticated session without 2fa user                                              0.18s  
+  ✓ razorpay webhook rejects missing signature                                                                   0.30s  
+
+   PASS  Tests\Feature\Phase2ControlPlaneTest
+  ✓ gst split calculates intra state and inter state in paise                                                    0.17s  
+  ✓ webhook event deduplicates duplicate external id                                                             0.14s  
+  ✓ entitlement resolver applies plan and overrides                                                              0.16s  
+  ✓ developer portal requires authenticated operator                                                             0.20s  
+
+   PASS  Tests\Feature\Phase3BAdmissionTest
+  ✓ atomic admission enrollment creates active student and updates quota                                         0.43s  
+
+   PASS  Tests\Feature\Phase4AStaffGeofenceTest
+  ✓ circle geofence evaluation accepts inside and flags soft buffer and outside                                  0.13s  
+  ✓ polygon geofence and rotating signed qr verification                                                         0.12s  
+
+   PASS  Tests\Feature\Phase6LicensePortalTest
+  ✓ guest is redirected to license portal login                                                                  0.16s  
+  ✓ super admin can login to license portal with configured credentials                                          5.76s  
+  ✓ license manager toggling module controls features service                                                    0.28s  
+  ✓ razorpay gateway is configured with synthetic or env key                                                     0.13s  
+
+   PASS  Tests\Feature\Phase7TimetableSmartRepairTest
+  ✓ suggest replacement teachers prioritizes free same subject teacher                                           0.19s  
+  ✓ repair resolves full grid conflict via tier2 pairwise swap                                                   0.32s  
+
+   PASS  Tests\Feature\Quality\Phase01FrameworkRuntimeTest
+  ✓ zq 01 03 application boot and isolated test database                                                         0.15s  
+  ✓ zq 01 04 php85 compatibility and no deprecated pdo constant in config                                        0.13s  
+  ✓ zq 01 05 installer routes registered and guarded when installed                                              0.15s  
+  ✓ zq 01 06 expected artisan commands and scheduler registered                                                  0.29s  
+
+   PASS  Tests\Feature\TimetableV2GenerationTest
+  ✓ tenant db connection and template bootstrapping                                                              0.18s  
+  ✓ slot locking and unlocking                                                                                   0.15s  
+  ✓ validation service detects teacher conflict                                                                  0.16s  
+  ✓ validation service detects resource conflict                                                                 0.16s  
+  ✓ determinism two runs produce identical results                                                               0.27s  
+  ✓ feasibility check detects overloaded capacity                                                                0.22s  
+  ✓ locked slot is never overwritten by apply                                                                    0.27s  
+  ✓ quick update rejects locked slot modification                                                                0.42s  
+  ✓ zero randomness in timetable services                                                                        0.20s  
+  ✓ period column clean titles and teacher conflict options                                                      0.51s  
+
+  Tests:    49 passed (294 assertions)
+  Duration: 18.09s
+

@@ -6,17 +6,17 @@ This file aggregates actual phase results. It is not a completed audit.
 
 | Field | Value |
 |---|---|
-| Baseline SHA | TBD |
-| Final release SHA | TBD |
-| Environment | TBD |
-| Final CI run | TBD |
-| Owner/reviewer | TBD |
+| Baseline SHA | `0e972fdd2a9a0f3b5d4fb77fc6a2e7a04ab871f2` |
+| Final release SHA | `f0678a9e930fa72b421964bc5f0e9e93d663ba70` (in progress) |
+| Environment | Windows 11 (PHP 8.5.13, Composer 2.10.3, Node v24.22.1, MariaDB 10.4.32) + GitHub Actions (MySQL 8.0) |
+| Final CI run | Pending Phase 12 push |
+| Owner/reviewer | Quality verification agent / awaiting owner sign-off |
 
 ## Phase summary
 
 | Phase | Status | PASS / FAIL / BLOCKED / NOT RUN / N/A | Evidence / result report |
 |---|---|---|---|
-| 01 — Framework, runtime and dependency verification | NOT RUN | 0 / 0 / 0 / 7 / 0 | [Results](results/01_framework-runtime_results.md) |
+| 01 — Framework, runtime and dependency verification | PASS | 7 / 0 / 0 / 0 / 0 | [Results](results/01_framework-runtime_results.md) |
 | 02 — Web frontend, UI and route parity | NOT RUN | 0 / 0 / 0 / 8 / 0 | [Results](results/02_frontend_results.md) |
 | 03 — API and backward compatibility | NOT RUN | 0 / 0 / 0 / 7 / 0 | [Results](results/03_api-contracts_results.md) |
 | 04 — Laravel backend, business logic and code quality | NOT RUN | 0 / 0 / 0 / 8 / 0 | [Results](results/04_backend_results.md) |
@@ -36,7 +36,12 @@ Total initial parent checks: 98. Detailed case totals will increase after invent
 
 | Defect ID | Phase / check | Severity | Impact | Owner | Fix SHA | Retest / evidence | Status |
 |---|---|---|---|---|---|---|---|
-| Pending | — | — | — | — | — | — | NOT RUN |
+| DEF-FW-01 | 01 / ZQ-01-01 | P0 | `composer validate --strict` failed on `*` constraint for `sagar/laravel-wizard-installer` | Agent | `f0678a9e` | `composer validate --strict` exit 0 | FIXED |
+| DEF-DEP-02 | 01 / ZQ-01-07 | P0 | 21 Composer security advisories across `laravel/framework` and `symfony/*` | Agent | `f0678a9e` | `composer audit` exit 0 (0 advisories) | FIXED |
+| DEF-FW-02 | 01 / ZQ-01-04 | P1 | PHP 8.5 deprecated `PDO::MYSQL_ATTR_SSL_CA` in `config/database.php` | Agent | `f0678a9e` | 0 deprecations in `phase01-tests.log` | FIXED |
+| DEF-DB-01 | 01 / ZQ-01-05 | P0 | Named `CreatePermissionTables` migration crashed central+tenant migration in one process | Agent | `f0678a9e` | `provision-fixtures.log` exit 0 | FIXED |
+| DEF-TEST-01 | 01 / ZQ-01-04 | P1 | Existing tests hardcoded `zolo_schools_3_demo` / `schoolId=3` and missed `class_subject_id` FK | Agent | `f0678a9e` | 49/49 PHPUnit pass in `phase01-tests.log` | FIXED |
+| DEF-SEC-01 | 01 / ZQ-01-04 | P1 | `Phase6LicensePortalTest` hardcoded `PASS.txt` password and live Razorpay key ID | Agent | `f0678a9e` | Replaced with synthetic env creds; 49/49 pass | FIXED |
 
 ## Release gates
 

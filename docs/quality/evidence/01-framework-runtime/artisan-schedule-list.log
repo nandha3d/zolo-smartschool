@@ -1,0 +1,6 @@
+
+  0  0 * * *  php artisan subscriptionBill:cron ............................................ Next Due: 1 hour from now
+  0  0 * * *  php artisan tokens:prune-expired --hours=24 .................................. Next Due: 1 hour from now
+  0  0 * * *  php artisan attendance:purge-raw-geo --days=90 ............................... Next Due: 1 hour from now
+  30 0 * * *  php artisan library:refresh .................................................. Next Due: 1 hour from now
+

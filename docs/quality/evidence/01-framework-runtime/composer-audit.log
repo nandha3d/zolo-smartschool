@@ -1,0 +1,233 @@
+Found 21 security vulnerability advisories affecting 4 packages:
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | high                                                                             |
+| Advisory ID       | PKSA-7567-ypy7-f3yn                                                              |
+| CVE               | CVE-2026-142610                                                                  |
+| Title             | Laravel: Numeric validation can exhaust resources via extreme exponent input     |
+| URL               | https://github.com/advisories/GHSA-c25c-x5r7-2v5m                                |
+| Affected versions | >=13.0.0,<13.44.1|<12.74.0                                                       |
+| Reported at       | 2026-12-04T00:07:19+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-sr9t-nhyt-2gqs                                                              |
+| CVE               | CVE-2026-142637                                                                  |
+| Title             | Laravel: Fluent Rule::exists() and Rule::unique() where() values can be          |
+|                   | interpreted as reserved predicates instead of literal values                     |
+| URL               | https://github.com/advisories/GHSA-ch34-gjmh-c4hp                                |
+| Affected versions | <12.73.0|>=13.0.0,<13.43.0                                                       |
+| Reported at       | 2026-12-03T23:00:40+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-16fm-tg19-kz9f                                                              |
+| CVE               | CVE-2026-142644                                                                  |
+| Title             | Laravel: Quadratic regex backtracking in the decimal validation rule can cause   |
+|                   | denial of service                                                                |
+| URL               | https://github.com/advisories/GHSA-h84h-g58v-xg2h                                |
+| Affected versions | <12.73.0|>=13.0.0,<13.43.0                                                       |
+| Reported at       | 2026-12-03T21:08:03+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-nrwf-drgv-dtyn                                                              |
+| CVE               | CVE-2026-142643                                                                  |
+| Title             | Laravel: Validation exists rule can be bypassed with integer or boolean input on |
+|                   | MySQL/MariaDB                                                                    |
+| URL               | https://github.com/advisories/GHSA-wwq3-m3j5-wv66                                |
+| Affected versions | <12.73.0|>=13.0.0,<13.43.0                                                       |
+| Reported at       | 2026-12-03T18:54:21+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-6gnv-zb3x-x4nv                                                              |
+| CVE               | CVE-2026-142624                                                                  |
+| Title             |  Laravel: Nested sometimes validation rules skipped when value is __missing__    |
+| URL               | https://github.com/advisories/GHSA-f3ph-5p6j-34xr                                |
+| Affected versions | <12.72.0|>=13.0.0,<13.43.0                                                       |
+| Reported at       | 2026-12-03T18:53:55+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-zqv1-wb2k-m778                                                              |
+| CVE               | CVE-2026-142623                                                                  |
+| Title             | Laravel: Unbounded $ref chain resolution in Illuminate\JsonSchema\Deserializer   |
+|                   | allows denial of service                                                         |
+| URL               | https://github.com/advisories/GHSA-cgwv-q695-mj8g                                |
+| Affected versions | >=13.0.0,<13.43.0|<12.73.0                                                       |
+| Reported at       | 2026-12-03T18:53:09+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-c3qv-pyjx-rn63                                                              |
+| CVE               | CVE-2026-142642                                                                  |
+| Title             | Laravel: XSS via unescaped Stringable values in Blade component attribute bag    |
+| URL               | https://github.com/advisories/GHSA-hv67-wfqj-w9xv                                |
+| Affected versions | <12.73.0|>=13.0.0,<13.43.0                                                       |
+| Reported at       | 2026-12-03T18:52:18+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-4zx3-v5y3-4kd2                                                              |
+| CVE               | CVE-2026-142641                                                                  |
+| Title             | Laravel: File validation bypass via empty input field colliding with an upload   |
+|                   | in Request::all()                                                                |
+| URL               | https://github.com/advisories/GHSA-hxc4-wvjf-r59p                                |
+| Affected versions | <12.73.0|>=13.0.0,<13.43.0                                                       |
+| Reported at       | 2026-12-03T18:50:55+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-3x2y-3rbt-8qtd                                                              |
+| CVE               | CVE-2026-142638                                                                  |
+| Title             | Laravel: Unescaped bound attributes on Blade dynamic components that resolve to  |
+|                   | class-based components                                                           |
+| URL               | https://github.com/advisories/GHSA-9966-43cq-4mpr                                |
+| Affected versions | <12.73.0|>=13.0.0,<13.43.0                                                       |
+| Reported at       | 2026-12-03T18:45:06+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-xggw-63vc-6cjz                                                              |
+| CVE               | CVE-2026-142625                                                                  |
+| Title             | Laravel: Denial of service in email validation via oversized Unicode domains     |
+| URL               | https://github.com/advisories/GHSA-cvfq-f547-rv2g                                |
+| Affected versions | >=13.0.0,<13.43.0|<12.72.0                                                       |
+| Reported at       | 2026-12-03T18:20:42+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-2jm5-zg8t-gmsk                                                              |
+| CVE               | CVE-2026-142635                                                                  |
+| Title             | Laravel: IP Spoofing via Host Header in TrustProxies Middleware Forge/Vapor      |
+|                   | Auto-Detection                                                                   |
+| URL               | https://github.com/advisories/GHSA-559m-v249-7qw2                                |
+| Affected versions | <12.73.0|>=13.0.0,<13.43.0                                                       |
+| Reported at       | 2026-12-03T18:17:54+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | low                                                                              |
+| Advisory ID       | PKSA-zz6c-99qn-3hnd                                                              |
+| CVE               | CVE-2026-142626                                                                  |
+| Title             | Laravel: Markdown secured encoding bypassed when Blade views are cached          |
+| URL               | https://github.com/advisories/GHSA-5xc4-gpwg-p8wq                                |
+| Affected versions | <12.73.0|>=13.0.0,<13.43.0                                                       |
+| Reported at       | 2026-12-03T18:16:35+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-qvhs-ry2j-51w5                                                              |
+| CVE               | CVE-2026-142634                                                                  |
+| Title             | Laravel: Eloquent mass-assignment guard bypass via attribute-name normalization  |
+|                   | mismatch                                                                         |
+| URL               | https://github.com/advisories/GHSA-6pxv-c29g-cc5h                                |
+| Affected versions | <12.73.0|>=13.0.0,<13.43.0                                                       |
+| Reported at       | 2026-12-03T18:09:33+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-ttj4-387d-f4dg                                                              |
+| CVE               | CVE-2026-142645                                                                  |
+| Title             | Laravel: Temporary signed URL expiration bypass                                  |
+| URL               | https://github.com/advisories/GHSA-v5ch-g375-82r6                                |
+| Affected versions | >=13.0.0,<13.41.0|<12.72.0                                                       |
+| Reported at       | 2026-12-03T18:06:34+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-z7tc-rpn4-1cc2                                                              |
+| CVE               | CVE-2026-142647                                                                  |
+| Title             | Laravel: Temporary signed URL expiration bypass via unencoded numeric-keyed      |
+|                   | route parameters                                                                 |
+| URL               | https://github.com/advisories/GHSA-6rv8-qj5v-p8ch                                |
+| Affected versions | >=13.0.0,<13.41.0|<12.72.0                                                       |
+| Reported at       | 2026-12-03T18:00:58+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-nbbk-znnv-3y2b                                                              |
+| CVE               | CVE-2026-142611                                                                  |
+| Title             | Laravel: Empty array key validation bypass                                       |
+| URL               | https://github.com/advisories/GHSA-cq3g-fj94-c8p3                                |
+| Affected versions | <12.73.0|>=13.0.0,<13.43.0                                                       |
+| Reported at       | 2026-12-03T00:16:13+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | symfony/http-kernel                                                              |
+| Severity          |                                                                                  |
+| Advisory ID       | PKSA-k1tg-4k6j-w4xf                                                              |
+| CVE               | CVE-2026-133743                                                                  |
+| Title             | CVE-2026-133743: Inline Fragments Let Untrusted Forwarded Headers Change the     |
+|                   | URLs of asset() and absolute_url(): Incomplete Fix for CVE-2026-123339           |
+| URL               | https://symfony.com/cve-2026-133743                                              |
+| Affected versions | >=2.0.0,<3.0.0|>=3.0.0,<4.0.0|>=4.0.0,<5.0.0|>=5.0.0,<5.1.0|>=5.1.0,<5.2.0|>=5.2 |
+|                   | .0,<5.3.0|>=5.3.0,<5.4.0|>=5.4.0,<5.4.57|>=6.0.0,<6.1.0|>=6.1.0,<6.2.0|>=6.2.0,< |
+|                   | 6.3.0|>=6.3.0,<6.4.0|>=6.4.0,<6.4.51|>=7.0.0,<7.1.0|>=7.1.0,<7.2.0|>=7.2.0,<7.3. |
+|                   | 0|>=7.3.0,<7.4.0|>=7.4.0,<7.4.24|>=8.0.0,<8.1.0|>=8.1.0,<8.1.12                  |
+| Reported at       | 2026-11-25T09:12:09+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | symfony/mailer                                                                   |
+| Severity          |                                                                                  |
+| Advisory ID       | PKSA-vqxj-j8fm-1q3k                                                              |
+| CVE               | CVE-2026-133751                                                                  |
+| Title             | CVE-2026-133751: Mailer's require_tls Can Be Bypassed by a Man in the Middle     |
+| URL               | https://symfony.com/cve-2026-133751                                              |
+| Affected versions | >=7.3.0,<7.4.0|>=7.4.0,<7.4.24|>=8.0.0,<8.1.0|>=8.1.0,<8.1.12                    |
+| Reported at       | 2026-11-25T09:22:46+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | symfony/mailer                                                                   |
+| Severity          |                                                                                  |
+| Advisory ID       | PKSA-9r8k-3vgs-8f3v                                                              |
+| CVE               | CVE-2026-133755                                                                  |
+| Title             | CVE-2026-133755: Mailer Trusts Replies That a Man in the Middle Injects Right    |
+|                   | After STARTTLS                                                                   |
+| URL               | https://symfony.com/cve-2026-133755                                              |
+| Affected versions | >=7.3.0,<7.4.0|>=7.4.0,<7.4.24|>=8.0.0,<8.1.0|>=8.1.0,<8.1.12                    |
+| Reported at       | 2026-11-25T09:22:46+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | symfony/routing                                                                  |
+| Severity          |                                                                                  |
+| Advisory ID       | PKSA-pbtx-4qgh-mmkh                                                              |
+| CVE               | CVE-2026-133746                                                                  |
+| Title             | CVE-2026-133746: UrlGenerator Can Still Generate URLs to Another Host:           |
+|                   | Incomplete Fix for CVE-2026-45065                                                |
+| URL               | https://symfony.com/cve-2026-133746                                              |
+| Affected versions | >=2.0.0,<3.0.0|>=3.0.0,<4.0.0|>=4.0.0,<5.0.0|>=5.0.0,<5.1.0|>=5.1.0,<5.2.0|>=5.2 |
+|                   | .0,<5.3.0|>=5.3.0,<5.4.0|>=5.4.0,<5.4.57|>=6.0.0,<6.1.0|>=6.1.0,<6.2.0|>=6.2.0,< |
+|                   | 6.3.0|>=6.3.0,<6.4.0|>=6.4.0,<6.4.51|>=7.0.0,<7.1.0|>=7.1.0,<7.2.0|>=7.2.0,<7.3. |
+|                   | 0|>=7.3.0,<7.4.0|>=7.4.0,<7.4.24|>=8.0.0,<8.1.0|>=8.1.0,<8.1.12                  |
+| Reported at       | 2026-11-25T09:12:09+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | symfony/routing                                                                  |
+| Severity          |                                                                                  |
+| Advisory ID       | PKSA-2vy6-qchn-f13r                                                              |
+| CVE               | CVE-2026-133754                                                                  |
+| Title             | CVE-2026-133754: UrlGenerator Lets Host Placeholder Values Send Generated URLs   |
+|                   | to Another Host                                                                  |
+| URL               | https://symfony.com/cve-2026-133754                                              |
+| Affected versions | >=2.0.0,<3.0.0|>=3.0.0,<4.0.0|>=4.0.0,<5.0.0|>=5.0.0,<5.1.0|>=5.1.0,<5.2.0|>=5.2 |
+|                   | .0,<5.3.0|>=5.3.0,<5.4.0|>=5.4.0,<5.4.57|>=6.0.0,<6.1.0|>=6.1.0,<6.2.0|>=6.2.0,< |
+|                   | 6.3.0|>=6.3.0,<6.4.0|>=6.4.0,<6.4.51|>=7.0.0,<7.1.0|>=7.1.0,<7.2.0|>=7.2.0,<7.3. |
+|                   | 0|>=7.3.0,<7.4.0|>=7.4.0,<7.4.24|>=8.0.0,<8.1.0|>=8.1.0,<8.1.12                  |
+| Reported at       | 2026-11-25T09:12:09+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+

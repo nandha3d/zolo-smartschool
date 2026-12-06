@@ -1,0 +1,16 @@
+Loading composer repositories with package information
+Updating dependencies
+Your requirements could not be resolved to an installable set of packages.
+
+  Problem 1
+    - konekt/html is locked to version 6.8.0 and an update of this package was not requested.
+    - roave/security-advisories is locked to version dev-latest and an update of this package was not requested.
+    - illuminate/http[v10.0.0, ..., 10.x-dev, v11.0.0, ..., 11.x-dev, v12.0.0, ..., 12.x-dev, v13.0.0, ..., v13.25.0] require guzzlehttp/uri-template ^1.0 -> found guzzlehttp/uri-template[v1.0.0, ..., 1.0.x-dev] but the package is fixed to v2.0.1 (lock file version) by a partial update and that version does not match. Make sure you list it as an argument for the update command.
+    - illuminate/http[v13.26.0, ..., 13.x-dev] require symfony/http-kernel ^7.4.0 || ^8.0.0 -> satisfiable by symfony/http-kernel[v7.4.24, v7.4.25, 7.4.x-dev, 8.0.x-dev, ..., 8.3.x-dev].
+    - laravel/framework[v13.44.1, ..., 13.x-dev] require symfony/http-kernel ^7.4.0 || ^8.0.0 -> satisfiable by symfony/http-kernel[v7.4.24, v7.4.25, 7.4.x-dev, 8.0.x-dev, ..., 8.3.x-dev].
+    - konekt/html 6.8.0 requires illuminate/http ^10.0|^11.0|^12.0|^13.2 -> satisfiable by illuminate/http[v10.0.0, ..., 10.x-dev, v11.0.0, ..., 11.x-dev, v12.0.0, ..., 12.x-dev, v13.2.0, ..., 13.x-dev], laravel/framework[v13.44.1, v13.45.0, 13.x-dev].
+    - roave/security-advisories dev-latest conflicts with symfony/http-kernel 8.0.x-dev.
+    - symfony/http-kernel[v7.4.24, ..., 7.4.x-dev, v8.1.12, ..., 8.1.x-dev] require symfony/http-foundation ^7.4.24|^8.1.12 -> found symfony/http-foundation[v7.4.24, v7.4.25, 7.4.x-dev, v8.1.12, ..., 8.3.x-dev] but the package is fixed to v8.1.11 (lock file version) by a partial update and that version does not match. Make sure you list it as an argument for the update command.
+    - symfony/http-kernel[v8.2.0-BETA1, ..., 8.3.x-dev] require symfony/event-dispatcher ^8.2 -> found symfony/event-dispatcher[v8.2.0-BETA1, ..., 8.3.x-dev] but the package is fixed to v8.1.5 (lock file version) by a partial update and that version does not match. Make sure you list it as an argument for the update command.
+
+Use the option --with-all-dependencies (-W) to allow upgrades, downgrades and removals for packages currently locked to specific versions.
