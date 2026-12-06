@@ -19,7 +19,7 @@ This file aggregates actual phase results. It is not a completed audit.
 | 01 — Framework, runtime and dependency verification | PASS | 7 / 0 / 0 / 0 / 0 | [Results](results/01_framework-runtime_results.md) |
 | 02 — Web frontend, UI and route parity | NOT RUN | 0 / 0 / 0 / 8 / 0 | [Results](results/02_frontend_results.md) |
 | 03 — API and backward compatibility | FAIL | 5 / 1 / 1 / 0 / 0 | [Results](results/03_api-contracts_results.md) |
-| 04 — Laravel backend, business logic and code quality | NOT RUN | 0 / 0 / 0 / 8 / 0 | [Results](results/04_backend_results.md) |
+| 04 — Laravel backend, business logic and code quality | BLOCKED | 7 / 0 / 1 / 0 / 0 | [Results](results/04_backend_results.md) |
 | 05 — Module-by-module functional regression | NOT RUN | 0 / 0 / 0 / 9 / 0 | [Results](results/05_functional-modules_results.md) |
 | 06 — Flutter student/parent, staff and driver verification | NOT RUN | 0 / 0 / 0 / 8 / 0 | [Results](results/06_mobile_results.md) |
 | 07 — Database migration, tenancy and reconciliation | NOT RUN | 0 / 0 / 0 / 7 / 0 | [Results](results/07_database-tenancy_results.md) |
