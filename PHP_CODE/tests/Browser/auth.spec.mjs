@@ -16,10 +16,29 @@ test('ZQ-02-03 login rejects an invalid school and admits a fixture school admin
 
     await page.locator('#school_code').fill('TESTA001');
     await page.locator('#password').fill('TestPass!2026');
+    const tiles = ['/expense/filter/', '/users/birthday/today', '/leave/filter',
+        '/class/attendance/', '/fees/fees-over-due/'];
+    const dashboardResponses = Promise.all(tiles.map(path =>
+        page.waitForResponse(response => new URL(response.url()).pathname.startsWith(path))));
     await page.locator('#login_btn').click();
     await expect(page).toHaveURL(/\/dashboard(?:\?.*)?$/);
     await expect(page.locator('body')).not.toContainText('Server Error');
     await expect.poll(() => page.evaluate(() => window.trans?.total)).toBe('Total');
+    for (const response of await dashboardResponses) {
+        expect(response.ok(), response.url()).toBe(true);
+        expect(await response.finished()).toBeNull();
+    }
+
+    const confirmation = await page.goto('/password/confirm');
+    expect(confirmation.ok()).toBe(true);
+    await expect(page.getByRole('button', { name: 'Confirm Password' })).toBeVisible();
+    const navigation = page.getByRole('button', { name: 'Toggle navigation' });
+    if (await navigation.isVisible()) {
+        await navigation.click();
+        await expect(navigation).toHaveAttribute('aria-expanded', 'true');
+    }
+    await page.locator('#navbarDropdown').click();
+    await expect(page.getByRole('link', { name: 'Logout' })).toBeVisible();
     expect(errors).toEqual([]);
 });
 

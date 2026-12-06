@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
@@ -31,8 +32,12 @@
                                 <li><a class="nav-link" href="{{ route('register') }}">{{ __('Register') }}</a></li>
                             @endif
                         @else
-                            <li><a class="nav-link" href="{{ route('users.index') }}">Manage Users</a></li>
-                            <li><a class="nav-link" href="{{ route('roles.index') }}">Manage Role</a></li>
+                            @can('staff-list')
+                                <li><a class="nav-link" href="{{ route('staff.index') }}">{{ __('Manage Users') }}</a></li>
+                            @endcan
+                            @can('role-list')
+                                <li><a class="nav-link" href="{{ route('roles.index') }}">{{ __('Manage Roles') }}</a></li>
+                            @endcan
                             <li class="nav-item dropdown">
                                 <a id="navbarDropdown" class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     {{ Auth::user()->first_name.' '.Auth::user()->last_name }} <span class="caret"></span>
@@ -40,16 +45,9 @@
 
 
                                 <div class="dropdown-menu" aria-labelledby="navbarDropdown">
-                                    <a class="dropdown-item" href="{{ route('auth.logout') }}"
-                                       onclick="event.preventDefault();
-                                                     document.getElementById('logout-form').submit();">
+                                    <a class="dropdown-item" href="{{ route('auth.logout') }}">
                                         {{ __('Logout') }}
                                     </a>
-
-
-                                    <form id="logout-form" action="{{ route('auth.logout') }}" method="POST" style="display: none;">
-                                        @csrf
-                                    </form>
                                 </div>
                             </li>
                         @endguest

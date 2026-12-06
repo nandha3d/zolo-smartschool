@@ -100,7 +100,7 @@
     // Scroll to active item in sidebar
     $(document).ready(function() {
         const sidebar = document.querySelector('.sidebar .nav');
-        let activeItem = sidebar.querySelector('.nav-item.active');
+        const activeItem = sidebar?.querySelector('.nav-item.active');
 
         if (activeItem) {
             const sidebarRect = sidebar.getBoundingClientRect();
@@ -116,7 +116,8 @@
     setTimeout(() => {
         
         $(document).ready(function() {
-            var targetNode = document.querySelector('thead');
+            const targetNode = document.querySelector('thead');
+            if (!targetNode) return;
 
             // Apply initial styles
             $('th[data-field="operate"]').addClass('action-column');
