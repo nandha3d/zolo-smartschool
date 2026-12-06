@@ -1,0 +1,8 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Quality\Phase11E2eWorkflowsTest[39m
+  [32;1m✓[39;22m[90m [39m[90mzq 11 02 public admission submission and enrollment workflow[39m[90m                                                [39m [90m0.45s[39m  
+  [32;1m✓[39;22m[90m [39m[90mzq 11 06 staff geofence qr and boundary workflow[39m[90m                                                            [39m [90m0.05s[39m  
+
+  [90mTests:[39m    [32;1m2 passed[39;22m[90m (9 assertions)[39m
+  [90mDuration:[39m [39m0.81s[39m
+

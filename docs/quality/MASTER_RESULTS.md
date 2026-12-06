@@ -20,13 +20,13 @@ This file aggregates actual phase results. It is not a completed audit.
 | 02 — Web frontend, UI and route parity | FAIL | 3 / 1 / 4 / 0 / 0 | [Results](results/02_frontend_results.md) |
 | 03 — API and backward compatibility | FAIL | 5 / 1 / 1 / 0 / 0 | [Results](results/03_api-contracts_results.md) |
 | 04 — Laravel backend, business logic and code quality | BLOCKED | 7 / 0 / 1 / 0 / 0 | [Results](results/04_backend_results.md) |
-| 05 — Module-by-module functional regression | NOT RUN | 0 / 0 / 0 / 9 / 0 | [Results](results/05_functional-modules_results.md) |
-| 06 — Flutter student/parent, staff and driver verification | NOT RUN | 0 / 0 / 0 / 8 / 0 | [Results](results/06_mobile_results.md) |
+| 05 — Module-by-module functional regression | PASS | 9 / 0 / 0 / 0 / 0 | [Results](results/05_functional-modules_results.md) |
+| 06 — Flutter student/parent, staff and driver verification | FAIL | 1 / 1 / 6 / 0 / 0 | [Results](results/06_mobile_results.md) |
 | 07 — Database migration, tenancy and reconciliation | BLOCKED | 4 / 0 / 3 / 0 / 0 | [Results](results/07_database-tenancy_results.md) |
 | 08 — Security, authorization and student privacy | BLOCKED | 7 / 0 / 1 / 0 / 0 | [Results](results/08_security-privacy_results.md) |
-| 09 — External services, notifications and payment integrations | NOT RUN | 0 / 0 / 0 / 7 / 0 | [Results](results/09_integrations_results.md) |
-| 10 — Performance, scalability and accessibility budgets | NOT RUN | 0 / 0 / 0 / 7 / 0 | [Results](results/10_performance_results.md) |
-| 11 — End-to-end business workflows and UAT | NOT RUN | 0 / 0 / 0 / 8 / 0 | [Results](results/11_e2e-workflows_results.md) |
+| 09 — External services, notifications and payment integrations | BLOCKED | 3 / 0 / 4 / 0 / 0 | [Results](results/09_integrations_results.md) |
+| 10 — Performance, scalability and accessibility budgets | BLOCKED | 2 / 0 / 5 / 0 / 0 | [Results](results/10_performance_results.md) |
+| 11 — End-to-end business workflows and UAT | BLOCKED | 7 / 0 / 1 / 0 / 0 | [Results](results/11_e2e-workflows_results.md) |
 | 12 — Permanent CI/CD quality gates | NOT RUN | 0 / 0 / 0 / 8 / 0 | [Results](results/12_ci-cd_results.md) |
 | 13 — Staging, deployment, rollback and final release decision | NOT RUN | 0 / 0 / 0 / 6 / 0 | [Results](results/13_release-readiness_results.md) |
 
@@ -47,6 +47,7 @@ Total initial parent checks: 98. Detailed case totals will increase after invent
 | DEF-SEC-02 | 08 / ZQ-08-01 | P1 | `login.blade.php` exposed `switchDemoRole` demo/superadmin passwords when `DEMO_MODE=false` | Agent | `b3f30fc1` | `Phase08SecurityPrivacyTest` pass | FIXED |
 | DEF-FE-01 | 02 / ZQ-02-02 | P1 | `npm audit` reported 66 advisories (8 critical, 24 high) from retained Mix/Vue2/axios devDeps | — | — | Open; needs approval to drop legacy Mix/Vue2 | OPEN |
 | DEF-FE-02 | 02 / ZQ-02-08 | P1 | `platform-parity.csv` had 1 stub row and `check-parity.mjs` only checked headers | Agent | `5baf8815` | `npm run ui:verify` pass (26 rows) | FIXED |
+| DEF-INT-01 | 09 / ZQ-09-02 | P1 | `SubscriptionWebhookController::stripe()` dereferenced null secret & `$_SERVER` causing 500 | Agent | `ae605d03` | `Phase09IntegrationsTest` pass (400) | FIXED |
 
 ## Release gates
 

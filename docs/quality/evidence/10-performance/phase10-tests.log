@@ -1,0 +1,7 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Quality\Phase10PerformanceBudgetTest[39m
+  [32;1m✓[39;22m[90m [39m[90mzq 10 02 03 web and api response latency and query budgets[39m[90m                                                  [39m [90m0.91s[39m  
+
+  [90mTests:[39m    [32;1m1 passed[39;22m[90m (15 assertions)[39m
+  [90mDuration:[39m [39m1.19s[39m
+

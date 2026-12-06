@@ -1,0 +1,11 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Quality\Phase05FunctionalModulesTest[39m
+  [32;1m✓[39;22m[90m [39m[90mzq 05 01 saas admin packages and license features active[39m[90m                                                    [39m [90m0.29s[39m  
+  [32;1m✓[39;22m[90m [39m[90mzq 05 03 academics rbac roles and staff management[39m[90m                                                          [39m [90m0.09s[39m  
+  [32;1m✓[39;22m[90m [39m[90mzq 05 04 05 06 core module web routes registered[39m[90m                                                            [39m [90m0.06s[39m  
+  [32;1m✓[39;22m[90m [39m[90mzq 05 07 addons library refresh executes cleanly[39m[90m                                                            [39m [90m0.18s[39m  
+  [32;1m✓[39;22m[90m [39m[90mzq 05 08 cms and public pages render without 500[39m[90m                                                            [39m [90m1.73s[39m  
+
+  [90mTests:[39m    [32;1m5 passed[39;22m[90m (52 assertions)[39m
+  [90mDuration:[39m [39m2.60s[39m
+
