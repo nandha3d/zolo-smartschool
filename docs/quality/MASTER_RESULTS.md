@@ -23,7 +23,7 @@ This file aggregates actual phase results. It is not a completed audit.
 | 05 — Module-by-module functional regression | NOT RUN | 0 / 0 / 0 / 9 / 0 | [Results](results/05_functional-modules_results.md) |
 | 06 — Flutter student/parent, staff and driver verification | NOT RUN | 0 / 0 / 0 / 8 / 0 | [Results](results/06_mobile_results.md) |
 | 07 — Database migration, tenancy and reconciliation | BLOCKED | 4 / 0 / 3 / 0 / 0 | [Results](results/07_database-tenancy_results.md) |
-| 08 — Security, authorization and student privacy | NOT RUN | 0 / 0 / 0 / 8 / 0 | [Results](results/08_security-privacy_results.md) |
+| 08 — Security, authorization and student privacy | BLOCKED | 7 / 0 / 1 / 0 / 0 | [Results](results/08_security-privacy_results.md) |
 | 09 — External services, notifications and payment integrations | NOT RUN | 0 / 0 / 0 / 7 / 0 | [Results](results/09_integrations_results.md) |
 | 10 — Performance, scalability and accessibility budgets | NOT RUN | 0 / 0 / 0 / 7 / 0 | [Results](results/10_performance_results.md) |
 | 11 — End-to-end business workflows and UAT | NOT RUN | 0 / 0 / 0 / 8 / 0 | [Results](results/11_e2e-workflows_results.md) |
@@ -44,6 +44,7 @@ Total initial parent checks: 98. Detailed case totals will increase after invent
 | DEF-SEC-01 | 01 / ZQ-01-04 | P1 | `Phase6LicensePortalTest` hardcoded `PASS.txt` password and live Razorpay key ID | Agent | `f0678a9e` | Replaced with synthetic env creds; 49/49 pass | FIXED |
 | DEF-API-01 | 03 / ZQ-03-02 | P2 | 7 legacy Flutter `api.dart` endpoints lack routes in `routes/api.php` (pre-existing on `main`) | — | — | Open; needs mobile/product cleanup decision | OPEN |
 | DEF-API-02 | 03 / ZQ-03-07 | P1 | `ResponseService::errorResponse()` leaked exception file/line in `details` when `APP_DEBUG=false` | Agent | `3be7729a` | `Phase03ApiContractTest` pass | FIXED |
+| DEF-SEC-02 | 08 / ZQ-08-01 | P1 | `login.blade.php` exposed `switchDemoRole` demo/superadmin passwords when `DEMO_MODE=false` | Agent | `b3f30fc1` | `Phase08SecurityPrivacyTest` pass | FIXED |
 
 ## Release gates
 
