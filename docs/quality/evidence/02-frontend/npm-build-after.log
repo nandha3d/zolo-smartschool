@@ -1,0 +1,20 @@
+
+> zolo-smart-school@1.8.0 build
+> vite build
+
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vite.config.js:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+[36mvite v8.4.1 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 114 modules transformed.
+rendering chunks...
+computing gzip size...
+public/build/manifest.json                          0.94 kB │ gzip:  0.28 kB
+public/build/assets/app-B_SY1GJM.css                0.00 kB │ gzip:  0.02 kB
+public/build/assets/react-CtL0cFaF.css             37.95 kB │ gzip:  8.08 kB
+public/build/assets/rolldown-runtime-CGguqr29.js    0.87 kB │ gzip:  0.49 kB
+public/build/assets/app-DmGrgcj7.js               169.34 kB │ gzip: 55.87 kB
+public/build/assets/react-app-CNB9Dhhw.js         256.39 kB │ gzip: 80.12 kB
+
+[32m✓ built in 977ms[39m

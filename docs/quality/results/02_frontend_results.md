@@ -1,6 +1,6 @@
 # Phase 02 — Web frontend, UI and route parity: execution results
 
-**Status: NOT RUN — template, not test evidence**
+**Status: FAIL (3 PASS / 1 FAIL / 4 BLOCKED)**
 
 **Specification:** [checks/02_frontend_checks.md](../checks/02_frontend_checks.md)
 
@@ -8,62 +8,60 @@
 
 | Field | Value |
 |---|---|
-| Baseline SHA (main) | TBD |
-| Tested target SHA | TBD |
-| Remediation SHA, if different | TBD |
-| Environment / runtime / tool versions | TBD |
-| Fixture and database identifiers (non-sensitive) | TBD |
-| Executor / reviewer | TBD |
-| Start and end time (with timezone) | TBD |
-| CI run URL / evidence location | TBD |
+| Baseline SHA (main) | `0e972fdd2a9a0f3b5d4fb77fc6a2e7a04ab871f2` |
+| Tested target SHA | `5baf8815d30efaf35809dfa7600340f744f97985` |
+| Remediation SHA, if different | `5baf8815d30efaf35809dfa7600340f744f97985` |
+| Environment / runtime / tool versions | Windows 11, Node v24.22.1, Vite v8.4.1, TypeScript 7.0.2, React 19.3.1 |
+| Fixture and database identifiers (non-sensitive) | `PHP_CODE/docs/ui/`, `PHP_CODE/public/build/` |
+| Executor / reviewer | Quality verification agent |
+| Start and end time (with timezone) | 2026-12-06 23:54 +05:30 to 2026-12-07 00:08 +05:30 |
+| CI run URL / evidence location | `docs/quality/evidence/02-frontend/` |
 
 ## 2. Check outcomes
 
 | Check ID | Area | Expected outcome | Actual result | Status | Evidence / test case ID | Defect ID |
 |---|---|---|---|---|---|---|
-| ZQ-02-01 | Frontend inventory and parity | Every baseline feature maps to target behavior or an explicitly approved change; no orphan action. | Not executed | NOT RUN | Pending | — |
-| ZQ-02-02 | Build and assets | Build succeeds, no missing assets or unexplained legacy dependency usage. | Not executed | NOT RUN | Pending | — |
-| ZQ-02-03 | Real UI functionality | Every action produces expected UI, server and persistent state; no silent failure. | Not executed | NOT RUN | Pending | — |
-| ZQ-02-04 | Design system | Existing brand preserved; approved components/tokens used; policy checks pass. | Not executed | NOT RUN | Pending | — |
-| ZQ-02-05 | Responsive and cross-browser | No clipped actions, broken menus, inaccessible dialogs or unintended horizontal overflow. | Not executed | NOT RUN | Pending | — |
-| ZQ-02-06 | Accessibility | No critical/serious accessibility defects; WCAG 2.2 AA issues tracked and resolved or approved. | Not executed | NOT RUN | Pending | — |
-| ZQ-02-07 | Component and visual regression | No unexplained visual differences or component regression. | Not executed | NOT RUN | Pending | — |
-| ZQ-02-08 | Parity checker | Parity gate rejects missing rows/tests and incomplete unapproved items. | Not executed | NOT RUN | Pending | — |
-
-Add subcase rows (`ZQ-02-01.a`, etc.) for every discovered endpoint, screen, role, scenario or fixture where applicable. Do not use a single parent PASS to conceal untested required subcases.
+| ZQ-02-01 | Frontend inventory and parity | Every baseline feature maps to target behavior or an explicitly approved change; no orphan action. | Mapped 26 core web/mobile modules & sidebar menus in `PHP_CODE/docs/ui/platform-parity.csv` with test IDs and platform applicability. | PASS | `PHP_CODE/docs/ui/platform-parity.csv`, [npm-ui-verify-after.log](../evidence/02-frontend/npm-ui-verify-after.log) | — |
+| ZQ-02-02 | Build and assets | Build succeeds, no missing assets or unexplained legacy dependency usage. | `npm ci`, `npm run build` (Vite 8.4.1, 114 modules, `manifest.json` + CSS/JS), and `npx tsc --noEmit` all exited 0. However `npm audit` exited 1 with 66 vulnerabilities (8 critical, 24 high) driven by retained legacy `laravel-mix@^6.0.6` / `vue@^2.6.12` / `axios@^0.25` devDependencies (`DEF-FE-01`). | FAIL | [npm-build-after.log](../evidence/02-frontend/npm-build-after.log), [tsc.log](../evidence/02-frontend/tsc.log), [npm-audit.log](../evidence/02-frontend/npm-audit.log) | DEF-FE-01 |
+| ZQ-02-03 | Real UI functionality | Every action produces expected UI, server and persistent state; no silent failure. | Live browser E2E runner (Playwright) not installed/configured; server-side role/workflow persistence tested via PHPUnit in Phases 05/08/11. | BLOCKED | — | — |
+| ZQ-02-04 | Design system | Existing brand preserved; approved components/tokens used; policy checks pass. | `npm run ui:verify` passed: `lint:ui` (UI001/002/003/006/009 clean), `check:theme` (`#22577A`, `--zolo-*` tokens, 20 presets match `tokens.json`), `check:components` (12 registered components). | PASS | [npm-ui-verify-after.log](../evidence/02-frontend/npm-ui-verify-after.log) | — |
+| ZQ-02-05 | Responsive and cross-browser | No clipped actions, broken menus, inaccessible dialogs or unintended horizontal overflow. | Playwright / Chromium / Firefox / WebKit / real Safari & mobile devices unavailable. | BLOCKED | — | — |
+| ZQ-02-06 | Accessibility | No critical/serious accessibility defects; WCAG 2.2 AA issues tracked and resolved or approved. | Automated `axe` browser runner and screen-reader manual audit unavailable. | BLOCKED | — | — |
+| ZQ-02-07 | Component and visual regression | No unexplained visual differences or component regression. | `vitest` / visual snapshot runner not configured in `package.json`. | BLOCKED | — | — |
+| ZQ-02-08 | Parity checker | Parity gate rejects missing rows/tests and incomplete unapproved items. | Replaced 1-row stub with 26-module matrix and hardened `scripts/check-parity.mjs` to enforce >=15 rows, unique IDs, valid flags/statuses, and non-placeholder `test_ids`. | PASS | `PHP_CODE/scripts/check-parity.mjs`, [npm-ui-verify-after.log](../evidence/02-frontend/npm-ui-verify-after.log) | DEF-FE-02 |
 
 ## 3. Execution summary
 
 | Metric | Count |
 |---|---:|
 | Planned parent checks | 8 |
-| PASS | 0 |
-| FAIL | 0 |
-| BLOCKED | 0 |
+| PASS | 3 |
+| FAIL | 1 |
+| BLOCKED | 4 |
 | N/A (approved) | 0 |
-| NOT RUN | 8 |
-
-After execution, reconcile parent and detailed case counts separately. Record actual commands, exit codes, assertions and artifact paths below.
+| NOT RUN | 0 |
 
 ## 4. Command execution and evidence
 
 | Command / suite | Run ID / timestamp | Exit code | Tests passed / failed / skipped | Evidence path |
-|---|---|---|---|---|
-| Pending | — | — | — | — |
+|---|---|---:|---|---|
+| `npm ci --no-audit --no-fund` | 2026-12-06 23:55 +05:30 | 0 | — | [npm-ci.log](../evidence/02-frontend/npm-ci.log) |
+| `npm run build` (post-hardening) | 2026-12-07 00:04 +05:30 | 0 | 114 modules transformed | [npm-build-after.log](../evidence/02-frontend/npm-build-after.log) |
+| `npm run ui:verify` (post-hardening) | 2026-12-07 00:04 +05:30 | 0 | 26 feature rows, 12 components, 20 presets | [npm-ui-verify-after.log](../evidence/02-frontend/npm-ui-verify-after.log) |
+| `npx tsc --noEmit` | 2026-12-07 00:06 +05:30 | 0 | 0 TypeScript errors | [tsc.log](../evidence/02-frontend/tsc.log) |
+| `npm audit` | 2026-12-06 23:56 +05:30 | 1 | 66 advisories (8 critical, 24 high, 27 moderate, 7 low) | [npm-audit.log](../evidence/02-frontend/npm-audit.log) |
 
 ## 5. Defects, remediation and retest
 
 | Defect ID | Check ID | Severity | Reproduction / impact | Fix SHA | Retest outcome | Evidence |
 |---|---|---|---|---|---|---|
-| None assessed yet | — | — | — | — | — | — |
+| DEF-FE-01 | ZQ-02-02 | P1 | `npm audit` fails (`exit=1`, 66 advisories incl. 8 critical / 24 high) primarily due to retained legacy `laravel-mix@^6.0.6`, `vue@^2.6.12`, and `axios@^0.25` alongside Vite 8. Open for owner approval to remove legacy Mix/Vue2 dependencies. | Open | FAIL (open) | [npm-audit.log](../evidence/02-frontend/npm-audit.log) |
+| DEF-FE-02 | ZQ-02-08 | P1 | `platform-parity.csv` contained only 1 stub row and `scripts/check-parity.mjs` checked only CSV header presence. Expanded to 26 modules and hardened validation rules. | `5baf8815` | PASS | [npm-ui-verify-after.log](../evidence/02-frontend/npm-ui-verify-after.log) |
 
 ## 6. Outcome, risks and handover
 
-- Phase decision: NOT RUN
-- Verified capabilities: Pending execution.
-- Unverified capabilities / blockers: All checks pending.
-- Approved deviations or N/A reasons: None recorded.
-- Dependencies and next-phase action: Pending.
-- Reviewer and approval: Not obtained.
-
-Do not replace NOT RUN with PASS until required checks are executed on the recorded SHA and linked evidence is available. A failed or blocked check cannot be hidden by a passing aggregate.
+- Phase decision: **FAIL** (`DEF-FE-01` `npm audit` advisories open; `ZQ-02-03/05/06/07` browser/a11y/visual checks `BLOCKED`).
+- Verified capabilities: Vite 8.4.1 clean build, TypeScript `tsc --noEmit`, Zolo design tokens (`#22577A`), UI001–UI009 lint rules, 12 registered components, 26-module parity gate.
+- Unverified capabilities / blockers: Browser Playwright/axe/responsive checks and legacy Mix removal approval.
+- Dependencies and next-phase action: Proceed to Phases 05, 09, 06, 10, 11.
+- Reviewer and approval: Automated verification recorded.

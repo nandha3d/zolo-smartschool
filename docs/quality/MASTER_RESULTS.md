@@ -17,7 +17,7 @@ This file aggregates actual phase results. It is not a completed audit.
 | Phase | Status | PASS / FAIL / BLOCKED / NOT RUN / N/A | Evidence / result report |
 |---|---|---|---|
 | 01 — Framework, runtime and dependency verification | PASS | 7 / 0 / 0 / 0 / 0 | [Results](results/01_framework-runtime_results.md) |
-| 02 — Web frontend, UI and route parity | NOT RUN | 0 / 0 / 0 / 8 / 0 | [Results](results/02_frontend_results.md) |
+| 02 — Web frontend, UI and route parity | FAIL | 3 / 1 / 4 / 0 / 0 | [Results](results/02_frontend_results.md) |
 | 03 — API and backward compatibility | FAIL | 5 / 1 / 1 / 0 / 0 | [Results](results/03_api-contracts_results.md) |
 | 04 — Laravel backend, business logic and code quality | BLOCKED | 7 / 0 / 1 / 0 / 0 | [Results](results/04_backend_results.md) |
 | 05 — Module-by-module functional regression | NOT RUN | 0 / 0 / 0 / 9 / 0 | [Results](results/05_functional-modules_results.md) |
@@ -45,6 +45,8 @@ Total initial parent checks: 98. Detailed case totals will increase after invent
 | DEF-API-01 | 03 / ZQ-03-02 | P2 | 7 legacy Flutter `api.dart` endpoints lack routes in `routes/api.php` (pre-existing on `main`) | — | — | Open; needs mobile/product cleanup decision | OPEN |
 | DEF-API-02 | 03 / ZQ-03-07 | P1 | `ResponseService::errorResponse()` leaked exception file/line in `details` when `APP_DEBUG=false` | Agent | `3be7729a` | `Phase03ApiContractTest` pass | FIXED |
 | DEF-SEC-02 | 08 / ZQ-08-01 | P1 | `login.blade.php` exposed `switchDemoRole` demo/superadmin passwords when `DEMO_MODE=false` | Agent | `b3f30fc1` | `Phase08SecurityPrivacyTest` pass | FIXED |
+| DEF-FE-01 | 02 / ZQ-02-02 | P1 | `npm audit` reported 66 advisories (8 critical, 24 high) from retained Mix/Vue2/axios devDeps | — | — | Open; needs approval to drop legacy Mix/Vue2 | OPEN |
+| DEF-FE-02 | 02 / ZQ-02-08 | P1 | `platform-parity.csv` had 1 stub row and `check-parity.mjs` only checked headers | Agent | `5baf8815` | `npm run ui:verify` pass (26 rows) | FIXED |
 
 ## Release gates
 

@@ -1,0 +1,25 @@
+
+> zolo-smart-school@1.8.0 ui:verify
+> npm run lint:ui && npm run check:theme && npm run check:components && npm run check:parity
+
+
+> zolo-smart-school@1.8.0 lint:ui
+> node scripts/lint-ui.mjs
+
+UI Lint passed: UI001, UI002, UI003, UI006, UI009 checks clean.
+
+> zolo-smart-school@1.8.0 check:theme
+> node scripts/check-theme.mjs
+
+Generated: public\assets\css\theme.generated.css and resources\js\design-system\tokens.generated.ts
+Theme check passed (UI004): 20 presets and generated CSS/TS match tokens.json.
+
+> zolo-smart-school@1.8.0 check:components
+> node scripts/check-components.mjs
+
+Component registry check passed (UI005/UI007): 12 registered component(s).
+
+> zolo-smart-school@1.8.0 check:parity
+> node scripts/check-parity.mjs
+
+Platform parity check passed (UI007): 1 feature row(s).
