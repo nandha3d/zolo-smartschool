@@ -2,16 +2,11 @@
 
 namespace App\Services\Timetable;
 
-use App\Models\ClassSection;
-use App\Models\Subject;
 use App\Models\SubjectTeacher;
 use App\Models\SubjectTeacherAlternate;
 use App\Models\TeacherAvailability;
 use App\Models\Timetable;
-use App\Models\TimetablePeriod;
-use App\Models\TimetableTemplate;
 use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class TimetableRepairService
@@ -28,16 +23,86 @@ class TimetableRepairService
     }
 
     /**
-     * Detect and repair conflicts in an existing timetable with minimum moves.
-     *
-     * @param int $schoolId
-     * @param array $options [
-     *   'class_section_id' => ?int,
-     *   'teacher_id'       => ?int,
-     *   'day'              => ?string,
-     *   'dry_run'          => bool (default false),
-     * ]
-     * @return array
+     * Suggest free teachers (prioritizing alternates & same-subject teachers) for a conflicting slot.
+     */
+    public function suggestReplacementTeachers(
+        int $schoolId,
+        string $day,
+        string $startTime,
+        string $endTime,
+        ?int $subjectId = null,
+        ?int $excludeTeacherId = null,
+        ?int $periodId = null,
+        $allTimetables = null
+    ): array {
+        $allTimetables = $allTimetables ?? Timetable::where('school_id', $schoolId)
+            ->where('type', 'Lecture')
+            ->with('subject_teacher')
+            ->get();
+
+        $busyTeachers = [];
+        foreach ($allTimetables as $other) {
+            if ($other->day !== $day) {
+                continue;
+            }
+            $tId = $other->subject_teacher?->teacher_id;
+            if ($tId && $other->start_time < $endTime && $other->end_time > $startTime) {
+                $busyTeachers[$tId] = true;
+            }
+        }
+
+        $unavailTeachers = [];
+        if ($periodId) {
+            $unavailTeachers = TeacherAvailability::where('school_id', $schoolId)
+                ->where('day', $day)
+                ->where('period_id', $periodId)
+                ->where('status', 'unavailable')
+                ->pluck('teacher_id')
+                ->flip()
+                ->toArray();
+        }
+
+        $sameSubjectTeachers = $subjectId
+            ? SubjectTeacher::where('school_id', $schoolId)
+                ->where('subject_id', $subjectId)
+                ->pluck('teacher_id')
+                ->flip()
+                ->toArray()
+            : [];
+
+        $teachers = User::role('Teacher')
+            ->where('school_id', $schoolId)
+            ->where('status', 1)
+            ->get(['id', 'first_name', 'last_name']);
+
+        $candidates = [];
+        foreach ($teachers as $teacher) {
+            if ($excludeTeacherId && (int) $teacher->id === $excludeTeacherId) {
+                continue;
+            }
+            if (isset($busyTeachers[$teacher->id]) || isset($unavailTeachers[$teacher->id])) {
+                continue;
+            }
+
+            $teachesSubject = isset($sameSubjectTeachers[$teacher->id]);
+            $candidates[] = [
+                'teacher_id' => $teacher->id,
+                'name' => trim($teacher->first_name . ' ' . $teacher->last_name),
+                'teaches_same_subject' => $teachesSubject,
+                'reason' => $teachesSubject ? 'Free & teaches this subject' : 'Free at this period',
+                'score' => $teachesSubject ? 100 : 50,
+            ];
+        }
+
+        usort($candidates, fn ($a, $b) => $b['score'] <=> $a['score']);
+        return array_slice($candidates, 0, 5);
+    }
+
+    /**
+     * Detect and repair conflicts using:
+     * Tier 1: Move to an empty valid slot
+     * Tier 2: Pairwise swap with another slot in the same class (works on 100% full grids!)
+     * Tier 3: Return ranked replacement teacher suggestions for any slot that cannot be swapped
      */
     public function repair(int $schoolId, array $options = []): array
     {
@@ -50,30 +115,23 @@ class TimetableRepairService
         $instructionalPeriods = $template->instructional_periods;
         $workingDays = $template->working_days ?? ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 
-        // Load all active school timetables
         $allTimetables = Timetable::where('school_id', $schoolId)
             ->where('type', 'Lecture')
             ->with(['subject_teacher.teacher', 'class_section', 'subject'])
             ->get();
 
-        // 1. Identify conflicting slots
-        $conflictingEntries = [];
-        $unaffectedEntries = [];
-
-        // Check for teacher clash or availability violation
         $teacherAvailabilities = TeacherAvailability::where('school_id', $schoolId)
             ->where('status', 'unavailable')
             ->get()
             ->groupBy('teacher_id')
-            ->map(fn($g) => $g->groupBy('day')->map(fn($dg) => $dg->pluck('period_id')->flip()->toArray())->toArray())
+            ->map(fn ($g) => $g->groupBy('day')->map(fn ($dg) => $dg->pluck('period_id')->flip()->toArray())->toArray())
             ->toArray();
+
+        $conflictingEntries = [];
+        $unaffectedEntries = [];
 
         foreach ($allTimetables as $t) {
             $tTeacherId = $t->subject_teacher?->teacher_id;
-            $hasConflict = false;
-            $reason = '';
-
-            // Check if matches scope filter
             if ($classSectionId && $t->class_section_id != $classSectionId) {
                 $unaffectedEntries[] = $t;
                 continue;
@@ -86,39 +144,38 @@ class TimetableRepairService
                 $unaffectedEntries[] = $t;
                 continue;
             }
-
-            // A locked entry cannot be moved
             if ($t->is_locked) {
                 $unaffectedEntries[] = $t;
                 continue;
             }
 
-            // Check teacher availability
+            $hasConflict = false;
+            $reason = '';
             if ($tTeacherId && $t->period_id && isset($teacherAvailabilities[$tTeacherId][$t->day][$t->period_id])) {
                 $hasConflict = true;
                 $reason = "Teacher is marked unavailable on {$t->day}.";
             }
 
-            // Check teacher collision with another class
             if (!$hasConflict && $tTeacherId) {
                 $collision = $allTimetables->first(function ($other) use ($t, $tTeacherId) {
-                    if ($other->id === $t->id || $other->day !== $t->day) return false;
+                    if ($other->id === $t->id || $other->day !== $t->day) {
+                        return false;
+                    }
                     $otherTId = $other->subject_teacher?->teacher_id;
-                    if ($otherTId != $tTeacherId) return false;
+                    if ($otherTId != $tTeacherId) {
+                        return false;
+                    }
                     return ($other->start_time < $t->end_time && $other->end_time > $t->start_time);
                 });
-
                 if ($collision) {
                     $hasConflict = true;
-                    $reason = "Teacher clash with Class #{$collision->class_section_id}.";
+                    $otherClassName = $collision->class_section?->full_name ?? "Class #{$collision->class_section_id}";
+                    $reason = "Teacher clash with {$otherClassName}.";
                 }
             }
 
             if ($hasConflict) {
-                $conflictingEntries[] = [
-                    'model'   => $t,
-                    'reason'  => $reason,
-                ];
+                $conflictingEntries[] = ['model' => $t, 'reason' => $reason];
             } else {
                 $unaffectedEntries[] = $t;
             }
@@ -126,90 +183,130 @@ class TimetableRepairService
 
         if (empty($conflictingEntries)) {
             return [
-                'success'             => true,
-                'message'             => 'No conflicts detected in the selected timetable scope.',
-                'moved'               => [],
-                'unchanged_count'     => count($allTimetables),
+                'success' => true,
+                'message' => 'No conflicts detected in the selected timetable scope.',
+                'moved' => [],
+                'suggestions' => [],
+                'unchanged_count' => count($allTimetables),
                 'conflicts_remaining' => 0,
             ];
         }
 
-        // 2. Resolve conflicting slots by finding free valid candidate slots
-        $moved = [];
-        $unresolved = [];
-
-        // Build occupancy from unaffected entries
+        // Build occupancy map across the whole school
         $occupancy = [];
-        foreach ($unaffectedEntries as $u) {
+        $classSlots = [];
+        foreach ($allTimetables as $u) {
             $uTeacherId = $u->subject_teacher?->teacher_id;
+            if (!isset($conflictingIds[$u->id])) {
+                $classSlots[$u->class_section_id][] = $u;
+            }
             $occupancy[$u->day][$u->start_time]['classes'][$u->class_section_id] = true;
             if ($uTeacherId) {
-                $occupancy[$u->day][$u->start_time]['teachers'][$uTeacherId] = true;
+                $occupancy[$u->day][$u->start_time]['teachers'][$uTeacherId][$u->id] = true;
             }
             if ($u->resource_id) {
-                $occupancy[$u->day][$u->start_time]['resources'][$u->resource_id] = true;
+                $occupancy[$u->day][$u->start_time]['resources'][$u->resource_id][$u->id] = true;
             }
         }
+
+        $isTeacherFree = function (?int $tId, string $day, string $start, ?int $periodId, int $ignoreSlotId = 0) use (&$occupancy, $teacherAvailabilities): bool {
+            if (!$tId) {
+                return true;
+            }
+            if ($periodId && isset($teacherAvailabilities[$tId][$day][$periodId])) {
+                return false;
+            }
+            $holders = $occupancy[$day][$start]['teachers'][$tId] ?? [];
+            unset($holders[$ignoreSlotId]);
+            return empty($holders);
+        };
+
+        $isResourceFree = function (?int $rId, string $day, string $start, int $ignoreSlotId = 0) use (&$occupancy): bool {
+            if (!$rId) {
+                return true;
+            }
+            $holders = $occupancy[$day][$start]['resources'][$rId] ?? [];
+            unset($holders[$ignoreSlotId]);
+            return empty($holders);
+        };
+
+        $moved = [];
+        $unresolved = [];
+        $suggestions = [];
 
         DB::beginTransaction();
         try {
             foreach ($conflictingEntries as $item) {
+                /** @var Timetable $t */
                 $t = $item['model'];
                 $tTeacherId = $t->subject_teacher?->teacher_id;
                 $cId = $t->class_section_id;
+
+                // If earlier moves/swaps in this pass already eliminated $t's clash, skip
+                if ($isTeacherFree($tTeacherId, $t->day, $t->start_time, $t->period_id, $t->id)) {
+                    continue;
+                }
+
                 $placed = false;
 
-                // Look for alternative slot in working days and instructional periods
+                // Tier 1: Try moving to an empty slot in the class
                 foreach ($workingDays as $candDay) {
                     foreach ($instructionalPeriods as $candPeriod) {
                         $cStart = $candPeriod->start_time;
                         $cPId = $candPeriod->id;
 
-                        // Check class free
                         if (isset($occupancy[$candDay][$cStart]['classes'][$cId])) {
                             continue;
                         }
-
-                        // Check teacher free & available
-                        if ($tTeacherId) {
-                            if (isset($occupancy[$candDay][$cStart]['teachers'][$tTeacherId])) {
-                                continue;
-                            }
-                            if (isset($teacherAvailabilities[$tTeacherId][$candDay][$cPId])) {
-                                continue;
-                            }
+                        if (!$isTeacherFree($tTeacherId, $candDay, $cStart, $cPId, $t->id)) {
+                            continue;
                         }
-
-                        // Check resource free
-                        if ($t->resource_id && isset($occupancy[$candDay][$cStart]['resources'][$t->resource_id])) {
+                        if (!$isResourceFree($t->resource_id, $candDay, $cStart, $t->id)) {
                             continue;
                         }
 
-                        // Slot is valid! Move lesson here
                         $oldDay = $t->day;
                         $oldTime = "{$t->start_time} - {$t->end_time}";
                         $newTime = "{$candPeriod->start_time} - {$candPeriod->end_time}";
 
+                        unset($occupancy[$t->day][$t->start_time]['classes'][$cId]);
+                        if ($tTeacherId) {
+                            unset($occupancy[$t->day][$t->start_time]['teachers'][$tTeacherId][$t->id]);
+                        }
+                        if ($t->resource_id) {
+                            unset($occupancy[$t->day][$t->start_time]['resources'][$t->resource_id][$t->id]);
+                        }
+
                         if (!$dryRun) {
+                            $t->update([
+                                'day' => $candDay,
+                                'period_id' => $cPId,
+                                'start_time' => $candPeriod->start_time,
+                                'end_time' => $candPeriod->end_time,
+                            ]);
+                        } else {
                             $t->day = $candDay;
                             $t->period_id = $cPId;
                             $t->start_time = $candPeriod->start_time;
                             $t->end_time = $candPeriod->end_time;
-                            $t->save();
                         }
 
                         $occupancy[$candDay][$cStart]['classes'][$cId] = true;
-                        if ($tTeacherId) $occupancy[$candDay][$cStart]['teachers'][$tTeacherId] = true;
-                        if ($t->resource_id) $occupancy[$candDay][$cStart]['resources'][$t->resource_id] = true;
+                        if ($tTeacherId) {
+                            $occupancy[$candDay][$cStart]['teachers'][$tTeacherId][$t->id] = true;
+                        }
+                        if ($t->resource_id) {
+                            $occupancy[$candDay][$cStart]['resources'][$t->resource_id][$t->id] = true;
+                        }
 
                         $moved[] = [
-                            'timetable_id'     => $t->id,
-                            'class_section_id' => $cId,
-                            'subject_name'     => $t->subject?->name ?? 'Subject',
-                            'teacher_name'     => $t->subject_teacher?->teacher?->full_name ?? 'Teacher',
-                            'from'             => "{$oldDay} {$oldTime}",
-                            'to'               => "{$candDay} {$newTime}",
-                            'reason'           => $item['reason'],
+                            'type' => 'move',
+                            'timetable_id' => $t->id,
+                            'subject_name' => $t->subject?->name ?? 'Subject',
+                            'teacher_name' => $t->subject_teacher?->teacher?->full_name ?? 'Teacher',
+                            'from' => "{$oldDay} {$oldTime}",
+                            'to' => "{$candDay} {$newTime}",
+                            'reason' => $item['reason'],
                         ];
 
                         $placed = true;
@@ -217,24 +314,98 @@ class TimetableRepairService
                     }
                 }
 
+                // Tier 2: Pairwise swap with another unlocked slot in the same class (handles 100% full grids!)
                 if (!$placed) {
+                    foreach (($classSlots[$cId] ?? []) as $other) {
+                        if ($other->id === $t->id || $other->is_locked) {
+                            continue;
+                        }
+                        $oTeacherId = $other->subject_teacher?->teacher_id;
+
+                        $tFitsInOther = $isTeacherFree($tTeacherId, $other->day, $other->start_time, $other->period_id, $t->id)
+                            && $isResourceFree($t->resource_id, $other->day, $other->start_time, $t->id);
+                        $oFitsInT = $isTeacherFree($oTeacherId, $t->day, $t->start_time, $t->period_id, $other->id)
+                            && $isResourceFree($other->resource_id, $t->day, $t->start_time, $other->id);
+
+                        if (!$tFitsInOther || !$oFitsInT) {
+                            continue;
+                        }
+
+                        $tDay = $t->day;
+                        $tStart = $t->start_time;
+                        $tEnd = $t->end_time;
+                        $tPid = $t->period_id;
+
+                        $oDay = $other->day;
+                        $oStart = $other->start_time;
+                        $oEnd = $other->end_time;
+                        $oPid = $other->period_id;
+
+                        if ($tTeacherId) {
+                            unset($occupancy[$tDay][$tStart]['teachers'][$tTeacherId][$t->id]);
+                            $occupancy[$oDay][$oStart]['teachers'][$tTeacherId][$t->id] = true;
+                        }
+                        if ($oTeacherId) {
+                            unset($occupancy[$oDay][$oStart]['teachers'][$oTeacherId][$other->id]);
+                            $occupancy[$tDay][$tStart]['teachers'][$oTeacherId][$other->id] = true;
+                        }
+                        if ($t->resource_id) {
+                            unset($occupancy[$tDay][$tStart]['resources'][$t->resource_id][$t->id]);
+                            $occupancy[$oDay][$oStart]['resources'][$t->resource_id][$t->id] = true;
+                        }
+                        if ($other->resource_id) {
+                            unset($occupancy[$oDay][$oStart]['resources'][$other->resource_id][$other->id]);
+                            $occupancy[$tDay][$tStart]['resources'][$other->resource_id][$other->id] = true;
+                        }
+
+                        if (!$dryRun) {
+                            $t->update(['day' => $oDay, 'period_id' => $oPid, 'start_time' => $oStart, 'end_time' => $oEnd]);
+                            $other->update(['day' => $tDay, 'period_id' => $tPid, 'start_time' => $tStart, 'end_time' => $tEnd]);
+                        } else {
+                            $t->day = $oDay; $t->start_time = $oStart; $t->end_time = $oEnd; $t->period_id = $oPid;
+                            $other->day = $tDay; $other->start_time = $tStart; $other->end_time = $tEnd; $other->period_id = $tPid;
+                        }
+
+                        $moved[] = [
+                            'type' => 'swap',
+                            'timetable_id' => $t->id,
+                            'swapped_with_id' => $other->id,
+                            'subject_name' => ($t->subject?->name ?? 'Subject') . ' <-> ' . ($other->subject?->name ?? 'Subject'),
+                            'from' => "{$tDay} {$tStart}",
+                            'to' => "{$oDay} {$oStart}",
+                            'reason' => $item['reason'],
+                        ];
+
+                        $placed = true;
+                        break;
+                    }
+                }
+
+                // Tier 3: Smart replacement teacher suggestions for any remaining conflict
+                if (!$placed) {
+                    $replacementSuggestions = $this->suggestReplacementTeachers(
+                        $schoolId,
+                        $t->day,
+                        $t->start_time,
+                        $t->end_time,
+                        $t->subject_id,
+                        $tTeacherId,
+                        $t->period_id,
+                        $allTimetables
+                    );
+
                     $unresolved[] = [
                         'timetable_id' => $t->id,
-                        'reason'       => "No alternative valid slot available without creating new clashes.",
+                        'day' => $t->day,
+                        'time' => substr($t->start_time, 0, 5) . '-' . substr($t->end_time, 0, 5),
+                        'subject_name' => $t->subject?->name ?? 'Subject',
+                        'current_teacher' => $t->subject_teacher?->teacher?->full_name ?? 'Teacher',
+                        'reason' => $item['reason'],
+                        'suggested_teachers' => $replacementSuggestions,
                     ];
-                }
-            }
 
-            if (!empty($unresolved)) {
-                DB::rollBack();
-                return [
-                    'success'             => false,
-                    'message'             => 'Automatic repair could not resolve all conflicts without creating new violations.',
-                    'moved'               => [],
-                    'unchanged_count'     => count($unaffectedEntries),
-                    'conflicts_remaining' => count($unresolved),
-                    'unresolved'          => $unresolved,
-                ];
+                    $suggestions[] = end($unresolved);
+                }
             }
 
             if (!$dryRun) {
@@ -243,19 +414,29 @@ class TimetableRepairService
                 DB::rollBack();
             }
 
+            $movedCount = count($moved);
+            $remCount = count($unresolved);
+
+            $msg = $remCount === 0
+                ? "Auto-resolved {$movedCount} conflict(s) cleanly via smart slot swaps/moves!"
+                : "Auto-resolved {$movedCount} conflict(s); {$remCount} require teacher replacement (smart suggestions ready).";
+
             return [
-                'success'             => true,
-                'message'             => 'Repaired ' . count($moved) . ' conflicting lessons successfully.',
-                'moved'               => $moved,
-                'unchanged_count'     => count($unaffectedEntries),
-                'conflicts_remaining' => 0,
+                'success' => $remCount === 0,
+                'message' => $msg,
+                'moved' => $moved,
+                'unchanged_count' => count($unaffectedEntries),
+                'conflicts_remaining' => $remCount,
+                'unresolved' => $unresolved,
+                'suggestions' => $suggestions,
             ];
         } catch (\Throwable $e) {
             DB::rollBack();
             return [
                 'success' => false,
                 'message' => 'Repair failed: ' . $e->getMessage(),
-                'moved'   => [],
+                'moved' => [],
+                'suggestions' => [],
             ];
         }
     }

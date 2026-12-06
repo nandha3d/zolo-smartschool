@@ -1,4 +1,4 @@
-@extends('layouts.master')
+﻿@extends('layouts.master')
 
 @section('title')
     {{ __('ID Card Settings') }}
@@ -25,7 +25,7 @@
     /* Palette Presets & Color Customizer */
     .palette-pill {
         cursor: pointer;
-        border: 2px solid #E2E8F0;
+        border: 1px solid #E2E8F0;
         border-radius: 20px;
         padding: 4px 10px 4px 6px;
         display: inline-flex;
@@ -61,7 +61,7 @@
         width: 36px;
         height: 36px;
         padding: 0;
-        border: 2px solid #CBD5E1;
+        border: 1px solid #CBD5E1;
         border-radius: 8px;
         cursor: pointer;
         background: transparent;
@@ -80,7 +80,7 @@
 
     /* Template Selection Gallery */
     .template-card {
-        border: 2px solid #E2E8F0;
+        border: 1px solid #E2E8F0;
         border-radius: 12px;
         padding: 10px;
         cursor: pointer;
@@ -260,7 +260,7 @@
         font-weight: 700;
         border-radius: 10px;
         transition: all 0.2s ease;
-        border: 2px solid transparent;
+        border: 1px solid transparent;
         display: inline-flex;
         align-items: center;
         gap: 8px;

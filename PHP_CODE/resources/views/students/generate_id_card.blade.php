@@ -1,4 +1,4 @@
-@extends('layouts.master')
+﻿@extends('layouts.master')
 
 @section('title')
     {{ __('Generate Student ID Card') }}
@@ -41,7 +41,7 @@
         height: 18px;
         border-radius: 50%;
         display: inline-block;
-        border: 2px solid #FFFFFF;
+        border: 1px solid #FFFFFF;
         box-shadow: 0 1px 3px rgba(0,0,0,0.22);
         vertical-align: middle;
         margin: 0 4px;
@@ -70,7 +70,7 @@
         letter-spacing: 0.5px !important;
         padding: 14px 16px !important;
         border-top: none !important;
-        border-bottom: 2px solid #E2E8F0 !important;
+        border-bottom: 1px solid #E2E8F0 !important;
         vertical-align: middle !important;
         white-space: nowrap;
     }
@@ -127,7 +127,7 @@
         width: 12px;
         height: 12px;
         border-radius: 50%;
-        border: 2px solid #FFFFFF;
+        border: 1px solid #FFFFFF;
         box-shadow: 0 1px 2px rgba(0,0,0,0.2);
     }
     .student-photo-indicator.ready {
@@ -203,7 +203,7 @@
        3. Print Layout & Paper Format Cards
        ========================================================= */
     .print-format-card {
-        border: 2px solid #E2E8F0;
+        border: 1px solid #E2E8F0;
         border-radius: 12px;
         background: #FFFFFF;
         padding: 16px 18px;
@@ -230,7 +230,7 @@
         height: 20px;
         min-width: 20px;
         border-radius: 50%;
-        border: 2px solid #CBD5E1;
+        border: 1px solid #CBD5E1;
         margin-right: 12px;
         margin-top: 2px;
         display: flex;
@@ -291,7 +291,7 @@
 
     /* Card Side Selection Cards */
     .card-side-card {
-        border: 2px solid #E2E8F0;
+        border: 1px solid #E2E8F0;
         border-radius: 10px;
         background: #FFFFFF;
         padding: 10px 14px;
@@ -315,7 +315,7 @@
         height: 18px;
         min-width: 18px;
         border-radius: 50%;
-        border: 2px solid #CBD5E1;
+        border: 1px solid #CBD5E1;
         margin-right: 10px;
         display: flex;
         align-items: center;
@@ -365,7 +365,7 @@
         width: 100%;
         height: 100%;
         pointer-events: none;
-        border: 2px dashed rgba(255, 255, 255, 0.4);
+        border: 1px dashed rgba(255, 255, 255, 0.4);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -373,7 +373,7 @@
     .guide-oval {
         width: 170px;
         height: 220px;
-        border: 2px solid rgba(37, 99, 235, 0.8);
+        border: 1px solid rgba(37, 99, 235, 0.8);
         border-radius: 50%;
         box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35);
     }
@@ -382,7 +382,7 @@
         width: 100%;
         max-width: 240px;
         border-radius: 10px;
-        border: 2px solid #2563EB;
+        border: 1px solid #2563EB;
         margin: 0 auto;
     }
 </style>
@@ -546,7 +546,7 @@
                                     {{ __('Single Card (PVC / CR-80)') }}
                                 </div>
                                 <div class="text-muted small mt-1">
-                                    {{ __('1 card per page • Thermal & PVC plastic printers') }}
+                                    {{ __('1 card per page â€¢ Thermal & PVC plastic printers') }}
                                 </div>
                                 <span class="badge badge-pill badge-primary mt-2" style="font-size: 10px; font-weight: 700; padding: 3px 8px;">
                                     CR-80 Thermal
@@ -567,10 +567,10 @@
                                     {{ __('Combined A4 Sheet') }}
                                 </div>
                                 <div class="text-muted small mt-1">
-                                    {{ __('8–9 cards per page • Standard office laser/inkjet') }}
+                                    {{ __('8â€“9 cards per page â€¢ Standard office laser/inkjet') }}
                                 </div>
                                 <span class="badge badge-pill badge-info mt-2" style="font-size: 10px; font-weight: 700; padding: 3px 8px;">
-                                    8–9 Cards / Page
+                                    8â€“9 Cards / Page
                                 </span>
                             </div>
                         </div>
@@ -588,10 +588,10 @@
                                     {{ __('Combined A3 Sheet') }}
                                 </div>
                                 <div class="text-muted small mt-1">
-                                    {{ __('16–18 cards per page • High-density bulk batch') }}
+                                    {{ __('16â€“18 cards per page â€¢ High-density bulk batch') }}
                                 </div>
                                 <span class="badge badge-pill badge-purple mt-2" style="font-size: 10px; font-weight: 700; padding: 3px 8px; background: #9333EA; color: #fff;">
-                                    16–18 Cards / Page
+                                    16â€“18 Cards / Page
                                 </span>
                             </div>
                         </div>

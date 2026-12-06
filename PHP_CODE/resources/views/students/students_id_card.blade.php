@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -117,7 +117,7 @@
             width: 100%;
             border-collapse: collapse;
             background-color: {{ $theme['primary'] }};
-            border-bottom: 2px solid {{ $theme['accent'] }};
+            border-bottom: 1px solid {{ $theme['accent'] }};
         }
         .header-logo-cell {
             padding: 4px 6px;

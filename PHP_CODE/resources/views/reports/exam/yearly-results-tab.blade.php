@@ -141,19 +141,19 @@
     }
     
     .border-primary {
-        border-top: 2px solid #007bff !important;
+        border-top: 1px solid #007bff !important;
     }
     
     .border-success {
-        border-top: 2px solid #28a745 !important;
+        border-top: 1px solid #28a745 !important;
     }
     
     .border-danger {
-        border-top: 2px solid #dc3545 !important;
+        border-top: 1px solid #dc3545 !important;
     }
     
     .border-info {
-        border-top: 2px solid #17a2b8 !important;
+        border-top: 1px solid #17a2b8 !important;
     }
     
     .h-100 {

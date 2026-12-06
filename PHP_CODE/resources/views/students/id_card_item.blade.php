@@ -1,4 +1,4 @@
-@php
+﻿@php
     // Determine structural design
     $design = $design ?? ($template_design ?? ($template_id ?? 'wave'));
     // Normalize legacy v1..v10 / h1..h10 names to structural names if passed
@@ -154,7 +154,7 @@
                 <tr>
                     <td style="width: 32%; vertical-align: top; background: {{ $primary }}; text-align: center; padding: 6px 4px; color: #ffffff;">
                         @if ($logoPath) <img height="18" src="{{ $logoPath }}" alt="Logo" style="margin-bottom: 3px;" /> @endif
-                        <img style="width: 56px; height: 66px; border-radius: 4px; border: 2px solid {{ $accent }}; object-fit: cover; display:block; margin: 0 auto;" src="{{ $photoPath }}" alt="Photo" />
+                        <img style="width: 56px; height: 66px; border-radius: 4px; border: 1px solid {{ $accent }}; object-fit: cover; display:block; margin: 0 auto;" src="{{ $photoPath }}" alt="Photo" />
                         <div style="font-size: 6pt; font-weight: bold; color: {{ $accent }}; margin-top: 3px;">ID: {{ $admNo }}</div>
                         <div style="font-size: 5pt; color: #CBD5E1;">{{ $bloodGroup }}</div>
                     </td>
@@ -184,7 +184,7 @@
 
         @else
             <!-- DESIGN H-SPLIT (Default Horizontal): Executive Banner -->
-            <table class="card-header-table" style="background-color: {{ $primary }}; border-bottom: 2px solid {{ $accent }};">
+            <table class="card-header-table" style="background-color: {{ $primary }}; border-bottom: 1px solid {{ $accent }};">
                 <tr>
                     <td class="header-logo-cell">
                         @if ($logoPath)
@@ -298,7 +298,7 @@
 
             <!-- Diamond Framed Portrait Container -->
             <div style="text-align: center; margin-top: 4px;">
-                <div style="display: inline-block; padding: 3px; background: #ffffff; border: 2px solid {{ $accent }}; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.15);">
+                <div style="display: inline-block; padding: 3px; background: #ffffff; border: 1px solid {{ $accent }}; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.15);">
                     <img style="width: 60px; height: 70px; border-radius: 6px; object-fit: cover; display: block;" src="{{ $photoPath }}" alt="Photo" />
                 </div>
             </div>
@@ -351,7 +351,7 @@
                 <table style="width: 100%;">
                     <tr>
                         <td style="width: 45%; vertical-align: middle;">
-                            <img style="width: 62px; height: 62px; border-radius: 50%; border: 3px solid {{ $accent }}; object-fit: cover; box-shadow: 0 2px 6px rgba(0,0,0,0.15);" src="{{ $photoPath }}" alt="Photo" />
+                            <img style="width: 62px; height: 62px; border-radius: 50%; border: 1px solid {{ $accent }}; object-fit: cover; box-shadow: 0 2px 6px rgba(0,0,0,0.15);" src="{{ $photoPath }}" alt="Photo" />
                         </td>
                         <td style="width: 55%; vertical-align: middle; padding-left: 4px;">
                             <div style="font-size: 9pt; font-weight: bold; color: {{ $primary }}; line-height: 1.1;">{{ $studentFullName }}</div>
@@ -394,7 +394,7 @@
 
         @elseif ($design === 'hexagon')
             <!-- ================= ARCHETYPE 4: HEXAGON TECH POLYGON ================= -->
-            <div style="background: {{ $primary }}; padding: 6px 4px; text-align: center; color: #ffffff; border-bottom: 2px solid {{ $accent }};">
+            <div style="background: {{ $primary }}; padding: 6px 4px; text-align: center; color: #ffffff; border-bottom: 1px solid {{ $accent }};">
                 <table style="width: 100%;">
                     <tr>
                         <td style="width: 25%; text-align: center;">@if ($logoPath) <img height="18" src="{{ $logoPath }}" alt="Logo" /> @endif</td>
@@ -447,7 +447,7 @@
 
         @elseif ($design === 'classic')
             <!-- ================= ARCHETYPE 5: CLASSIC ACADEMIC CREST ================= -->
-            <div style="border-top: 3px solid {{ $accent }}; background: {{ $primary }}; padding: 6px 4px; text-align: center; color: #ffffff;">
+            <div style="border-top: 1px solid {{ $accent }}; background: {{ $primary }}; padding: 6px 4px; text-align: center; color: #ffffff;">
                 @if ($logoPath) <img height="22" src="{{ $logoPath }}" alt="Logo" style="margin-bottom: 2px;" /> @endif
                 <div style="font-size: 8pt; font-weight: bold; text-transform: uppercase;">{{ $schoolName }}</div>
                 <div style="font-size: 5pt; color: {{ $accent }}; text-transform: uppercase;">Recognized &amp; Affiliated Education Center</div>
@@ -458,7 +458,7 @@
 
             <!-- Photo with Double Crest Border -->
             <div style="text-align: center; margin-top: 5px;">
-                <img style="width: 62px; height: 74px; border: 2px solid {{ $primary }}; outline: 2px solid {{ $accent }}; border-radius: 4px; object-fit: cover;" src="{{ $photoPath }}" alt="Photo" />
+                <img style="width: 62px; height: 74px; border: 1px solid {{ $primary }}; outline: 2px solid {{ $accent }}; border-radius: 4px; object-fit: cover;" src="{{ $photoPath }}" alt="Photo" />
             </div>
 
             <!-- Student Name -->
@@ -518,7 +518,7 @@
             </div>
 
             <!-- Bottom Stripe -->
-            <div style="position: absolute; bottom: 0; left: 0; width: 100%; height: 5px; background: {{ $primary }}; border-top: 2px solid {{ $accent }};"></div>
+            <div style="position: absolute; bottom: 0; left: 0; width: 100%; height: 5px; background: {{ $primary }}; border-top: 1px solid {{ $accent }};"></div>
 
         @elseif ($design === 'chevron')
             <!-- ================= ARCHETYPE 7: CHEVRON V-RIBBON ================= -->
@@ -534,7 +534,7 @@
 
             <!-- Circle Portrait Nested Under Chevron -->
             <div style="text-align: center; margin-top: -6px;">
-                <img style="width: 66px; height: 66px; border-radius: 50%; border: 3px solid {{ $accent }}; object-fit: cover; box-shadow: 0 2px 6px rgba(0,0,0,0.15);" src="{{ $photoPath }}" alt="Photo" />
+                <img style="width: 66px; height: 66px; border-radius: 50%; border: 1px solid {{ $accent }}; object-fit: cover; box-shadow: 0 2px 6px rgba(0,0,0,0.15);" src="{{ $photoPath }}" alt="Photo" />
             </div>
 
             <!-- Student Name -->
@@ -557,7 +557,7 @@
             </div>
 
             <!-- Bottom Minimal Bar -->
-            <div style="position: absolute; bottom: 0; left: 0; width: 100%; background: {{ $primary }}; color: #ffffff; text-align: center; font-size: 5pt; padding: 2.5px 4px; border-top: 2px solid {{ $accent }};">
+            <div style="position: absolute; bottom: 0; left: 0; width: 100%; background: {{ $primary }}; color: #ffffff; text-align: center; font-size: 5pt; padding: 2.5px 4px; border-top: 1px solid {{ $accent }};">
                 Student Identity Card &bull; {{ $schoolName }}
             </div>
 
@@ -574,7 +574,7 @@
 
             <!-- Portrait -->
             <div style="text-align: center; margin-top: -6px;">
-                <img style="width: 64px; height: 64px; border-radius: 50%; border: 3px solid {{ $accent }}; object-fit: cover; box-shadow: 0 2px 6px rgba(0,0,0,0.12);" src="{{ $photoPath }}" alt="Photo" />
+                <img style="width: 64px; height: 64px; border-radius: 50%; border: 1px solid {{ $accent }}; object-fit: cover; box-shadow: 0 2px 6px rgba(0,0,0,0.12);" src="{{ $photoPath }}" alt="Photo" />
             </div>
 
             <div style="text-align: center; margin-top: 3px;">

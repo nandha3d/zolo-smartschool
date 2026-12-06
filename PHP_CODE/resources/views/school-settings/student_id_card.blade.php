@@ -1,4 +1,4 @@
-{{-- =========================================================================
+﻿{{-- =========================================================================
      STUDENT ID CARD SETTINGS - MODERNIZED & USER FRIENDLY
      Includes Visual Archetype Gallery, Brand Palette Pickers, Live Preview,
      Photo Style, Standard Dimension Presets, and Card Field Toggles
@@ -58,7 +58,7 @@
                                     </svg>
                                 </div>
                                 <div style="padding: 0 6px; text-align: center; margin-top: -8px;">
-                                    <img class="mini-photo" src="{{ asset('assets/mock_student_boy.jpg') }}" width="46" height="46" style="border-radius: 50%; border: 2px solid var(--card-accent);" alt="Photo">
+                                    <img class="mini-photo" src="{{ asset('assets/mock_student_boy.jpg') }}" width="46" height="46" style="border-radius: 50%; border: 1px solid var(--card-accent);" alt="Photo">
                                     <div class="mini-student-name theme-primary-color">ALEX MORGAN</div>
                                     <span class="mini-badge theme-accent-bg text-white">STUDENT</span>
                                     <div style="background: rgba(241, 245, 249, 0.8); border-radius: 4px; padding: 2px 4px; margin: 3px 0;">
@@ -96,7 +96,7 @@
                                     </svg>
                                 </div>
                                 <div style="padding: 0 6px; text-align: center; margin-top: -6px;">
-                                    <div style="width: 44px; height: 44px; margin: 0 auto; transform: rotate(45deg); overflow: hidden; border: 2px solid var(--card-accent); border-radius: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.15);">
+                                    <div style="width: 44px; height: 44px; margin: 0 auto; transform: rotate(45deg); overflow: hidden; border: 1px solid var(--card-accent); border-radius: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.15);">
                                         <img src="{{ asset('assets/mock_student_girl.jpg') }}" width="62" height="62" style="transform: rotate(-45deg) translate(-8px, -8px); display:block;" alt="Photo">
                                     </div>
                                     <div class="mini-student-name theme-primary-color mt-1">SARAH CONNOR</div>
@@ -122,12 +122,12 @@
                         <div class="template-card @if($currDesign == 'split') active @endif" onclick="selectStudentDesign('split', this, 'vertical')">
                             <div class="template-check-badge"><i class="fa fa-check"></i></div>
                             <div class="mini-card-preview mini-card-vertical">
-                                <div class="theme-primary-bg p-2 text-center" style="border-bottom: 3px solid var(--card-accent);">
+                                <div class="theme-primary-bg p-2 text-center" style="border-bottom: 1px solid var(--card-accent);">
                                     <div class="mini-school-name">{{ $schoolTitle }}</div>
                                     <div style="font-size: 6px; color: rgba(255,255,255,0.85); font-weight: 600;">STUDENT IDENTITY PASS</div>
                                 </div>
                                 <div style="padding: 0 6px; text-align: center; margin-top: -12px;">
-                                    <img class="mini-photo" src="{{ asset('assets/mock_student_boy.jpg') }}" width="46" height="46" style="border-radius: 8px; border: 2px solid #ffffff;" alt="Photo">
+                                    <img class="mini-photo" src="{{ asset('assets/mock_student_boy.jpg') }}" width="46" height="46" style="border-radius: 8px; border: 1px solid #ffffff;" alt="Photo">
                                     <div class="mini-student-name theme-primary-color mt-1">ETHAN HUNT</div>
                                     <span class="mini-badge theme-accent-bg text-white">STUDENT</span>
                                     <div style="background: rgba(241, 245, 249, 0.8); border-radius: 4px; padding: 2px 4px; margin: 3px 0;">
@@ -150,7 +150,7 @@
                     <div class="col mb-3">
                         <div class="template-card @if($currDesign == 'minimal') active @endif" onclick="selectStudentDesign('minimal', this, 'vertical')">
                             <div class="template-check-badge"><i class="fa fa-check"></i></div>
-                            <div class="mini-card-preview mini-card-vertical" style="border-top: 4px solid var(--card-primary);">
+                            <div class="mini-card-preview mini-card-vertical" style="border-top: 1px solid var(--card-primary);">
                                 <div class="p-1 px-2 d-flex align-items-center justify-content-between border-bottom">
                                     <div class="mini-school-name theme-primary-color" style="font-size: 6.5px;">{{ $schoolTitle }}</div>
                                     <div style="width: 12px; height: 12px; background: var(--card-accent); border-radius: 2px;"></div>
@@ -188,7 +188,7 @@
                                     </div>
                                 </div>
                                 <div style="padding: 0 6px; text-align: center;">
-                                    <img class="mini-photo mt-1" src="{{ asset('assets/mock_student_boy.jpg') }}" width="44" height="44" style="border-radius: 6px; border: 2px solid var(--card-primary);" alt="Photo">
+                                    <img class="mini-photo mt-1" src="{{ asset('assets/mock_student_boy.jpg') }}" width="44" height="44" style="border-radius: 6px; border: 1px solid var(--card-primary);" alt="Photo">
                                     <div class="mini-student-name theme-primary-color mt-1">LUCAS SCOTT</div>
                                     <span class="mini-badge theme-primary-bg text-white">STUDENT</span>
                                     <div style="background: rgba(241, 245, 249, 0.8); border-radius: 4px; padding: 2px 4px; margin: 3px 0;">
@@ -197,7 +197,7 @@
                                         <div class="mini-field-row"><span class="mini-field-label">Phone:</span><span class="mini-field-val">555-0192</span></div>
                                     </div>
                                 </div>
-                                <div class="mini-card-ftr theme-primary-bg" style="border-top: 2px solid var(--card-accent);">
+                                <div class="mini-card-ftr theme-primary-bg" style="border-top: 1px solid var(--card-accent);">
                                     <span>Ribbon Crest</span>
                                     <span>Valid 2026</span>
                                 </div>
@@ -249,7 +249,7 @@
                                     <div style="height: 3px; background: var(--card-accent);"></div>
                                 </div>
                                 <div style="padding: 0 6px; text-align: center;">
-                                    <img class="mini-photo mt-1" src="{{ asset('assets/mock_student_boy.jpg') }}" width="44" height="44" style="border-radius: 50%; border: 2px solid var(--card-primary);" alt="Photo">
+                                    <img class="mini-photo mt-1" src="{{ asset('assets/mock_student_boy.jpg') }}" width="44" height="44" style="border-radius: 50%; border: 1px solid var(--card-primary);" alt="Photo">
                                     <div class="mini-student-name theme-primary-color mt-1">JAMES HOLDEN</div>
                                     <span class="mini-badge theme-primary-bg text-white">STUDENT</span>
                                     <div style="background: rgba(241, 245, 249, 0.9); border-radius: 4px; padding: 2px 4px; margin: 3px 0;">
@@ -272,7 +272,7 @@
                     <div class="col mb-3">
                         <div class="template-card @if($currDesign == 'clean') active @endif" onclick="selectStudentDesign('clean', this, 'vertical')">
                             <div class="template-check-badge"><i class="fa fa-check"></i></div>
-                            <div class="mini-card-preview mini-card-vertical" style="border: 2px solid var(--card-primary);">
+                            <div class="mini-card-preview mini-card-vertical" style="border: 1px solid var(--card-primary);">
                                 <div class="p-1 text-center border-bottom">
                                     <div class="mini-school-name theme-primary-color">{{ $schoolTitle }}</div>
                                     <div style="font-size: 5px; color: var(--card-accent); font-weight: 800; letter-spacing: 1px;">STUDENT CARD</div>
@@ -311,7 +311,7 @@
                                     <span class="mini-badge theme-accent-bg text-white">STUDENT</span>
                                 </div>
                                 <div class="d-flex align-items-center p-2 gap-2" style="flex: 1;">
-                                    <img class="mini-photo" src="{{ asset('assets/mock_student_boy.jpg') }}" width="42" height="42" style="border-radius: 6px; border: 2px solid var(--card-accent);" alt="Photo">
+                                    <img class="mini-photo" src="{{ asset('assets/mock_student_boy.jpg') }}" width="42" height="42" style="border-radius: 6px; border: 1px solid var(--card-accent);" alt="Photo">
                                     <div style="flex: 1;">
                                         <div class="mini-student-name theme-primary-color">MARCUS VANCE</div>
                                         <div class="mini-field-row"><span class="mini-field-label">Class:</span><span class="mini-field-val">Grade 10-A</span></div>
@@ -333,13 +333,13 @@
                     <div class="col mb-3">
                         <div class="template-card @if($currDesign == 'h_executive') active @endif" onclick="selectStudentDesign('h_executive', this, 'horizontal')">
                             <div class="template-check-badge"><i class="fa fa-check"></i></div>
-                            <div class="mini-card-preview mini-card-horizontal" style="border-top: 3px solid var(--card-accent); border-bottom: 3px solid var(--card-primary);">
+                            <div class="mini-card-preview mini-card-horizontal" style="border-top: 1px solid var(--card-accent); border-bottom: 1px solid var(--card-primary);">
                                 <div class="p-1 px-2 d-flex align-items-center justify-content-between border-bottom">
                                     <div class="mini-school-name theme-primary-color">{{ $schoolTitle }}</div>
                                     <div style="font-size: 5px; color: #64748B; font-weight: 800;">VALID 2026</div>
                                 </div>
                                 <div class="d-flex align-items-center p-2 gap-2" style="flex: 1;">
-                                    <img class="mini-photo" src="{{ asset('assets/mock_student_girl.jpg') }}" width="40" height="40" style="border-radius: 50%; border: 2px solid var(--card-primary);" alt="Photo">
+                                    <img class="mini-photo" src="{{ asset('assets/mock_student_girl.jpg') }}" width="40" height="40" style="border-radius: 50%; border: 1px solid var(--card-primary);" alt="Photo">
                                     <div style="flex: 1;">
                                         <div class="mini-student-name theme-primary-color">ELENA ROSTOVA</div>
                                         <span class="mini-badge theme-primary-bg text-white mb-1">STUDENT</span>
@@ -364,7 +364,7 @@
                             <div class="mini-card-preview mini-card-horizontal" style="background: linear-gradient(115deg, var(--card-primary) 32%, #ffffff 32%);">
                                 <div class="d-flex h-100">
                                     <div style="width: 30%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px;">
-                                        <img class="mini-photo" src="{{ asset('assets/mock_student_boy.jpg') }}" width="38" height="38" style="border-radius: 50%; border: 2px solid var(--card-accent);" alt="Photo">
+                                        <img class="mini-photo" src="{{ asset('assets/mock_student_boy.jpg') }}" width="38" height="38" style="border-radius: 50%; border: 1px solid var(--card-accent);" alt="Photo">
                                         <div class="mini-school-name mt-1" style="font-size: 5px; text-align: center;">{{ $schoolTitle }}</div>
                                     </div>
                                     <div style="width: 70%; padding: 6px 8px; display: flex; flex-direction: column; justify-content: space-between;">
@@ -557,10 +557,10 @@
                 </div>
                 <div class="d-flex gap-1">
                     <button type="button" class="btn btn-xs btn-outline-secondary py-0 px-2" style="font-size: 10px;" onclick="setDimensions(54, 86)">
-                        {{ __('CR-80 PVC (54×86mm)') }}
+                        {{ __('CR-80 PVC (54Ã—86mm)') }}
                     </button>
                     <button type="button" class="btn btn-xs btn-outline-secondary py-0 px-2" style="font-size: 10px;" onclick="setDimensions(70, 100)">
-                        {{ __('Jumbo (70×100mm)') }}
+                        {{ __('Jumbo (70Ã—100mm)') }}
                     </button>
                 </div>
             </div>
@@ -753,7 +753,7 @@
                         <i class="fa fa-map-marker text-primary mr-1"></i> {{ __('Card Return Notice & Contact') }}
                     </label>
                     <input type="text" name="student_id_card_back_return_info" id="student_id_card_back_return_info" class="form-control form-control-sm" style="border-radius: 8px;"
-                           value="{{ $settings['student_id_card_back_return_info'] ?? ($settings['school_address'] ?? 'Main Campus, Knowledge Boulevard • Tel: 9000000000') }}" placeholder="School address & contact number" onkeyup="updateBacksidePreview()">
+                           value="{{ $settings['student_id_card_back_return_info'] ?? ($settings['school_address'] ?? 'Main Campus, Knowledge Boulevard â€¢ Tel: 9000000000') }}" placeholder="School address & contact number" onkeyup="updateBacksidePreview()">
                 </div>
 
                 <!-- Backside Toggle Elements -->
@@ -830,9 +830,9 @@
                         <!-- Rules mini lines -->
                         <div class="mb-1" style="font-size: 6.5px; color: #475569; line-height: 1.3;" id="previewBackTermsBox">
                             <div class="font-weight-bold text-dark mb-1" style="font-size: 7px;">RULES & REGULATIONS:</div>
-                            <div>• Card is property of school & non-transferable.</div>
-                            <div>• Must be worn during school hours.</div>
-                            <div>• Loss must be reported immediately.</div>
+                            <div>â€¢ Card is property of school & non-transferable.</div>
+                            <div>â€¢ Must be worn during school hours.</div>
+                            <div>â€¢ Loss must be reported immediately.</div>
                         </div>
 
                         <!-- Return box -->

@@ -92,9 +92,9 @@ Every PR, Blade partial, React component, and CSS file in Zolo SmartSchool MUST 
 
 - **Visual Language:** Clean, calm, high-density enterprise SaaS inspired by **Linear, Vercel, and Stripe**, optimized for daily administrative operations in schools — not decorative marketing flair inside admin consoles.
 - **Containers & Dividers:** Crisp **`1px` hairline borders** (`var(--zolo-border)` `#D8E2EC` / `var(--zolo-border-soft)` `#E2E8F0`), generous breathing room, `shadow-2xs`/`shadow-xs` subtle depth (`shadow-lg` reserved strictly for modals/drawers/popovers).
-- **HARD BAN — Thick Left Borders (`UI009`):**
-  - **NEVER** apply `border-l-2`, `border-l-4`, `border-left: 2px..9px`, or `border-inline-start: 2px..9px` to cards, card headers, alerts, tabs, buttons, sidebar items, or containers.
-  - *Existing Violation Flagged for Phase 1 Cleanup:* `PHP_CODE/public/assets/css/zolo-theme.css:468` (`.card-header { border-left: 4px solid var(--theme-color, #22577A) !important; }`) and `PHP_CODE/resources/views/timetable/index.blade.php:175` (`border-left: 3px solid ...`).
+- **HARD BAN — Thick Borders on ANY Side (`UI009`):**
+  - **NEVER** apply `>= 2px` borders (`border-2`, `border-4`, `border-[trblxy]-2/4`, `border-top/right/bottom/left: 2px..9px`, `border-inline-start/end: 2px..9px`, `border-width: 2px..9px`) to cards, card headers, alerts, tabs, buttons, sidebar items, or UI containers on **any** side.
+  - All containers MUST use clean **`1px` hairline borders** (`1px solid var(--zolo-border)`). Use a subtle pill badge or `6px` color dot for category/subject accents — never a colored border stripe on any edge.
 - **Active Navigation States:**
   - Inside colored brand sidebar: translucent pill `rgba(255, 255, 255, 0.18)` (submenu `0.22`) with `#FFFFFF` label — already mostly clean in `zolo-theme.css:790-830`, ensure zero left-border indicator.
   - Inside light surface shells (e.g., Developer Control Plane): subtle tinted accent background (`var(--zolo-accent-soft)`) or clean elevated pill (`bg-background border shadow-xs`), never dark grey boxes or thick left accent bars.

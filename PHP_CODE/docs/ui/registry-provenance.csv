@@ -1,1 +1,13 @@
 component_key,path,source_registry,license,revision_or_version,owner,test_ids,notes
+ui-button,resources/js/components/ui/button.tsx,shadcn/new-york,MIT,2026-12,platform,ui-button,Radix Slot + CVA button mapped to --zolo-* tokens
+ui-badge,resources/js/components/ui/badge.tsx,shadcn/new-york,MIT,2026-12,platform,ui-badge,Semantic status badge mapped to --zolo-* tokens
+ui-card,resources/js/components/ui/card.tsx,shadcn/new-york,MIT,2026-12,platform,ui-card,1px border card container mapped to --zolo-surface
+ui-input,resources/js/components/ui/input.tsx,shadcn/new-york,MIT,2026-12,platform,ui-input,16px mobile input font-size with --zolo-border
+ui-label,resources/js/components/ui/label.tsx,shadcn/new-york,MIT,2026-12,platform,ui-label,Accessible form label
+ui-alert,resources/js/components/ui/alert.tsx,shadcn/new-york,MIT,2026-12,platform,ui-alert,Semantic alert without thick left border (UI009)
+ui-dialog,resources/js/components/ui/dialog.tsx,shadcn/new-york,MIT,2026-12,platform,ui-dialog,Radix Dialog modal primitive
+ui-table,resources/js/components/ui/table.tsx,shadcn/new-york,MIT,2026-12,platform,ui-table,Overflow-contained data table primitive
+blade-ui-button,resources/views/components/ui/button.blade.php,zolo-blade-ui,Proprietary,1.0,platform,blade-ui-button,Canonical Blade button with attribute allowlist
+blade-ui-card,resources/views/components/ui/card.blade.php,zolo-blade-ui,Proprietary,1.0,platform,blade-ui-card,Canonical Blade card with attribute allowlist
+blade-ui-badge,resources/views/components/ui/badge.blade.php,zolo-blade-ui,Proprietary,1.0,platform,blade-ui-badge,Canonical Blade badge with attribute allowlist
+blade-ui-alert,resources/views/components/ui/alert.blade.php,zolo-blade-ui,Proprietary,1.0,platform,blade-ui-alert,Canonical Blade alert with attribute allowlist

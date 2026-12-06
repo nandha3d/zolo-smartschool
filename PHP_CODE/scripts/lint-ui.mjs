@@ -53,15 +53,16 @@ const isExempt = (rule, file) => activeExceptions.has(`${rule}::${path.relative(
 // Scan CSS, Blade, and React TSX/TS files
 const cssFiles = walk(path.join(rootDir, 'public', 'assets', 'css'), ['.css'])
   .concat(walk(path.join(rootDir, 'resources', 'css'), ['.css']));
+const customJsFiles = walk(path.join(rootDir, 'public', 'assets', 'js', 'custom'), ['.js']);
 const reactFiles = walk(path.join(rootDir, 'resources', 'js'), ['.tsx', '.ts']);
 const bladeFiles = walk(path.join(rootDir, 'resources', 'views'), ['.blade.php']);
 
-const thickLeftBorderRegex = /(border-l-[248]|border-left:\s*[2-9]px|border-inline-start:\s*[2-9]px)/;
+const thickLeftBorderRegex = /(border(?:-(?:top|right|bottom|left|inline-start|inline-end|block-start|block-end))?(?:-width)?:\s*[2-9]px|\bborder-(?:[trblxy]-)?[248]\b)/;
 const aiUiRegex = /(ai_assistant|copilot_panel|ask_ai_widget|ai-assistant|ai-copilot)/i;
 const unsafeDomRegex = /(\.innerHTML\s*=|dangerouslySetInnerHTML|\beval\s*\()/;
 const rawHexInReactRegex = /(#[0-9a-fA-F]{3,8}\b|\b(?:bg|text|border)-\[#|\b(?:bg|text|border)-(?:red|blue|slate|gray|green|amber|purple|emerald|indigo)-\d{2,3}\b)/;
 
-for (const file of [...cssFiles, ...bladeFiles, ...reactFiles]) {
+for (const file of [...cssFiles, ...customJsFiles, ...bladeFiles, ...reactFiles]) {
   if (
     file.endsWith('theme.generated.css') ||
     file.endsWith('tokens.generated.ts') ||
@@ -70,9 +71,9 @@ for (const file of [...cssFiles, ...bladeFiles, ...reactFiles]) {
   ) continue;
   const content = fs.readFileSync(file, 'utf8');
 
-  // UI009: Thick left borders banned globally
+  // UI009: Thick borders (>=2px) on any side banned globally
   if (!isExempt('UI009', file) && thickLeftBorderRegex.test(content)) {
-    addViolation('UI009', file, 'Banned thick left border (border-l-2/4 or border-left: 2-9px)');
+    addViolation('UI009', file, 'Banned thick border (>=2px) detected on container/element');
   }
 
   // UI006: No AI UI

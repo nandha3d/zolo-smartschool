@@ -17,6 +17,7 @@
                     <div class="card-body">
                         <div class="row">
                             <div class="col-12">
+                                <div class="table-responsive">
                                 <table aria-describedby="mydesc" class='table' id='table_list'
                                        data-toggle="table" data-url="{{ route('timetable.teacher.list') }}"
                                        data-click-to-select="true" data-side-pagination="server"
@@ -45,6 +46,7 @@
                                     </tr>
                                     </thead>
                                 </table>
+                                </div>
                             </div>
                         </div>
                     </div>

@@ -800,13 +800,13 @@ function timetableDayFormatter(value) {
         let subjectColor = (data.subject && data.subject.bg_color) ? data.subject.bg_color : '#3b82f6';
 
         if (isBreak) {
-            html += '<div class="py-1 px-2 rounded" style="background: #fffbeb; border: 1px solid #fef3c7; border-left: 3px solid #f59e0b; font-size: 10px; line-height: 1.2;">' +
+            html += '<div class="py-1 px-2 rounded" style="background: #fffbeb; border: 1px solid #fef3c7; font-size: 10px; line-height: 1.2;">' +
                 '<div class="font-weight-bold text-truncate" style="color: #92400e;"><i class="fa fa-coffee text-warning mr-1"></i>' + title + '</div>' +
                 '<div class="text-muted" style="font-size: 9px;"><i class="fa fa-clock-o mr-1"></i>' + timeRange + '</div>' +
             '</div>';
         } else {
-            html += '<div class="py-1 px-2 rounded bg-white shadow-sm timetable-slot-card" style="border: 1px solid #e2e8f0; border-left: 3px solid ' + subjectColor + '; font-size: 10px; line-height: 1.2;">' +
-                '<div class="font-weight-bold text-dark text-truncate" title="' + title + '">' + title + isLocked + '</div>' +
+            html += '<div class="py-1 px-2 rounded bg-white shadow-sm timetable-slot-card" style="border: 1px solid #e2e8f0; font-size: 10px; line-height: 1.2;">' +
+                '<div class="font-weight-bold text-dark text-truncate" title="' + title + '"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:' + subjectColor + ';margin-right:4px;vertical-align:middle;"></span>' + title + isLocked + '</div>' +
                 '<div class="d-flex justify-content-between align-items-center mt-1 text-muted" style="font-size: 9px;">' +
                     '<span><i class="fa fa-clock-o mr-1"></i>' + timeRange + '</span>' +
                     (teacherName ? '<span class="text-truncate ml-1 font-weight-bold" style="max-width: 55px; color: #475569;" title="' + teacherName + '"><i class="fa fa-user-circle mr-1 text-primary"></i>' + teacherName + '</span>' : '') +
@@ -830,12 +830,12 @@ function teacherTimetableDayFormatter(value) {
         let title = data.title || (isBreak ? 'Break' : 'Lecture');
 
         if (isBreak) {
-            html += '<div class="py-1 px-2 rounded" style="background: #fffbeb; border: 1px solid #fef3c7; border-left: 3px solid #f59e0b; font-size: 10px; line-height: 1.2;">' +
+            html += '<div class="py-1 px-2 rounded" style="background: #fffbeb; border: 1px solid #fef3c7; font-size: 10px; line-height: 1.2;">' +
                 '<div class="font-weight-bold" style="color: #92400e;"><i class="fa fa-coffee text-warning mr-1"></i>' + title + '</div>' +
                 '<div class="text-muted" style="font-size: 9px;"><i class="fa fa-clock-o mr-1"></i>' + timeRange + '</div>' +
             '</div>';
         } else {
-            html += '<div class="p-1 px-2 rounded" style="background: #ffffff; border: 1px solid #e2e8f0; border-left: 3px solid #6366f1; font-size: 11px; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">' +
+            html += '<div class="p-1 px-2 rounded" style="background: #ffffff; border: 1px solid #e2e8f0; font-size: 11px; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">' +
                 '<div class="font-weight-bold text-dark text-truncate" title="' + (className ? className + ' - ' : '') + title + '">' +
                     (className ? '<span class="badge badge-light border text-primary py-0 px-1 mr-1" style="font-size: 9px;">' + className + '</span>' : '') +
                     title +

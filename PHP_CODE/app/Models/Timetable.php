@@ -67,6 +67,10 @@ class Timetable extends Model {
         return $this->belongsTo(User::class, 'locked_by')->withTrashed();
     }
 
+    public function session_years_trackings() {
+        return $this->morphMany(SessionYearsTracking::class, 'modal');
+    }
+
     public function scopeOwner($query) {
         if (Auth::user()) {
             $user = Auth::user();

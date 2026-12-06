@@ -1,0 +1,57 @@
+@import "tailwindcss";
+@import "../../public/assets/css/theme.generated.css";
+
+@source "../js/**/*.{ts,tsx}";
+
+@theme inline {
+  --color-background: var(--zolo-bg);
+  --color-foreground: var(--zolo-ink);
+  --color-card: var(--zolo-surface);
+  --color-card-foreground: var(--zolo-ink);
+  --color-popover: var(--zolo-surface);
+  --color-popover-foreground: var(--zolo-ink);
+  --color-primary: var(--zolo-accent);
+  --color-primary-foreground: var(--zolo-surface);
+  --color-secondary: var(--zolo-flat-bg);
+  --color-secondary-foreground: var(--zolo-ink-2);
+  --color-muted: var(--zolo-flat-bg);
+  --color-muted-foreground: var(--zolo-muted);
+  --color-accent: var(--zolo-accent-soft);
+  --color-accent-foreground: var(--zolo-accent);
+  --color-destructive: var(--zolo-bad-ink);
+  --color-destructive-foreground: var(--zolo-surface);
+  --color-border: var(--zolo-border);
+  --color-input: var(--zolo-border);
+  --color-ring: var(--zolo-accent);
+
+  --color-success: var(--zolo-ok-ink);
+  --color-success-bg: var(--zolo-ok-bg);
+  --color-warning: var(--zolo-warn-ink);
+  --color-warning-bg: var(--zolo-warn-bg);
+  --color-info: var(--zolo-info-ink);
+  --color-info-bg: var(--zolo-info-bg);
+
+  --radius-sm: var(--zolo-radius-sm);
+  --radius-md: var(--zolo-radius);
+  --radius-lg: var(--zolo-radius-lg);
+
+  --font-sans: var(--zolo-font-body);
+}
+
+@layer base {
+  * {
+    border-color: var(--zolo-border);
+  }
+
+  body {
+    background-color: var(--zolo-bg);
+    color: var(--zolo-ink);
+    font-family: var(--zolo-font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: var(--zolo-focus-width) solid var(--zolo-accent);
+    outline-offset: var(--zolo-focus-offset);
+  }
+}

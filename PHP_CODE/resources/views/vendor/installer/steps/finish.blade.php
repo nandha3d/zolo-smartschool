@@ -1,7 +1,7 @@
 @extends('installer::install')
 
 @section('step')
-    <div class="bg-green-100 border-l-4 border-green-500 p-4 mb-6">
+    <div class="bg-green-100 border border-green-500 p-4 mb-6">
         <div class="flex">
             <div class="flex-shrink-0">
                 <svg class="h-5 w-5 text-green-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">

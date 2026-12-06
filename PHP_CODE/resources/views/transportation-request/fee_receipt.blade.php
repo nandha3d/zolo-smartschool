@@ -22,7 +22,7 @@
 
         .header {
             text-align: center;
-            border-bottom: 2px solid #444;
+            border-bottom: 1px solid #444;
             padding-bottom: 10px;
             margin-bottom: 20px;
         }
@@ -64,7 +64,7 @@
 
         .summary {
             margin-top: 20px;
-            border-top: 2px solid #444;
+            border-top: 1px solid #444;
             padding-top: 10px;
             font-size: 14px;
         }

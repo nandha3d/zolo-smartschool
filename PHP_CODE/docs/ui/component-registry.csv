@@ -1,1 +1,13 @@
 component_key,path,surface,owner,status
+ui-button,resources/js/components/ui/button.tsx,react,platform,active
+ui-badge,resources/js/components/ui/badge.tsx,react,platform,active
+ui-card,resources/js/components/ui/card.tsx,react,platform,active
+ui-input,resources/js/components/ui/input.tsx,react,platform,active
+ui-label,resources/js/components/ui/label.tsx,react,platform,active
+ui-alert,resources/js/components/ui/alert.tsx,react,platform,active
+ui-dialog,resources/js/components/ui/dialog.tsx,react,platform,active
+ui-table,resources/js/components/ui/table.tsx,react,platform,active
+blade-ui-button,resources/views/components/ui/button.blade.php,blade,platform,active
+blade-ui-card,resources/views/components/ui/card.blade.php,blade,platform,active
+blade-ui-badge,resources/views/components/ui/badge.blade.php,blade,platform,active
+blade-ui-alert,resources/views/components/ui/alert.blade.php,blade,platform,active

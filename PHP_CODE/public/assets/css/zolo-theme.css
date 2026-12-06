@@ -495,7 +495,7 @@ fieldset:disabled .btn {
   color: #0F172A !important;
   background-color: #F1F5F9 !important;
   border-top: none !important;
-  border-bottom: 2px solid #CBD5E1 !important;
+  border-bottom: 1px solid #CBD5E1 !important;
   border-left: none !important;
   border-right: none !important;
   padding: 12px 14px !important;
@@ -1263,7 +1263,7 @@ body::-webkit-scrollbar-thumb {
   background: rgba(34, 87, 122, 0.35) !important;
   background: color-mix(in srgb, var(--theme-color, #22577A) 40%, transparent) !important;
   border-radius: 99px !important;
-  border: 2px solid var(--zolo-bg, #EEF2F6) !important;
+  border: 1px solid var(--zolo-bg, #EEF2F6) !important;
 }
 html::-webkit-scrollbar-thumb:hover,
 body::-webkit-scrollbar-thumb:hover {
@@ -2129,7 +2129,7 @@ a.restore-data:hover,
   font-weight: 700 !important;
   text-transform: uppercase !important;
   letter-spacing: 0.07em !important;
-  border-bottom: 2px solid #CBD5E1 !important;
+  border-bottom: 1px solid #CBD5E1 !important;
   border-top: none !important;
   border-left: none !important;
   border-right: none !important;
@@ -3270,7 +3270,7 @@ textarea.form-control {
   text-transform: uppercase !important;
   padding: 12px 14px !important;
   border-top: none !important;
-  border-bottom: 2px solid #CBD5E1 !important;
+  border-bottom: 1px solid #CBD5E1 !important;
   vertical-align: middle !important;
   white-space: nowrap;
 }
@@ -3494,7 +3494,7 @@ textarea.form-control {
   text-transform: uppercase !important;
   letter-spacing: 0.5px !important;
   border-top: none !important;
-  border-bottom: 2px solid #CBD5E1 !important;
+  border-bottom: 1px solid #CBD5E1 !important;
   padding: 13px 16px !important;
   vertical-align: middle !important;
 }

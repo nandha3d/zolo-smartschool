@@ -115,7 +115,6 @@
     .slot-card {
         background: #ffffff;
         border: 1px solid #E2E8F0;
-        border-left-width: 5px !important;
         border-radius: 10px;
         padding: 10px;
         height: 100%;
@@ -188,6 +187,42 @@
         align-items: center;
         gap: 3px;
         animation: pulseConflict 2s infinite;
+    }
+    .slot-suggestion-pill {
+        background: #ECFDF5;
+        color: #065F46;
+        font-size: 10px;
+        font-weight: 600;
+        padding: 3px 6px;
+        border-radius: 4px;
+        border: 1px solid #A7F3D0;
+        margin-top: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+    }
+    .slot-suggestion-text {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        flex: 1;
+    }
+    .slot-suggestion-apply {
+        background: #059669;
+        color: #FFFFFF;
+        border: 1px solid #059669;
+        border-radius: 4px;
+        font-size: 9.5px;
+        font-weight: 700;
+        padding: 1px 6px;
+        cursor: pointer;
+        flex-shrink: 0;
+        line-height: 1.4;
+    }
+    .slot-suggestion-apply:hover {
+        background: #047857;
+        border-color: #047857;
     }
     @keyframes pulseConflict {
         0%, 100% { opacity: 1; }
@@ -331,7 +366,7 @@
         font-weight: 600;
         font-size: 13px;
         color: #64748B;
-        border-bottom: 3px solid transparent;
+        border-bottom: 1px solid transparent;
         cursor: pointer;
         display: flex;
         align-items: center;
@@ -1541,7 +1576,7 @@
 
                         bodyHtml += `
                             <td>
-                                <div class="slot-card ${entry.is_locked ? 'border-warning' : ''}" style="border-left-color: ${entry.bg_color || '#3B82F6'} !important; ${entry.is_locked ? 'background: #fffdf5;' : ''}">
+                                <div class="slot-card ${entry.is_locked ? 'border-warning' : ''}" style="${entry.is_locked ? 'background: #fffdf5;' : ''}">
                                     <div>
                                         <div class="slot-subject-title">
                                             <span>
@@ -1572,6 +1607,17 @@
                                                     <i class="fa fa-exclamation-triangle"></i>
                                                     <span>Conflict</span>
                                                 </div>
+                                                ${Array.isArray(entry.suggestions) && entry.suggestions.length > 0 ? (() => {
+                                                    const topSug = entry.suggestions[0];
+                                                    const safeName = String(topSug.name || topSug.teacher_name || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+                                                    const safeReason = String(topSug.reason || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+                                                    return `
+                                                        <div class="slot-suggestion-pill" title="${safeReason}">
+                                                            <span class="slot-suggestion-text"><i class="fa fa-magic"></i> Try: ${safeName}</span>
+                                                            <button type="button" class="slot-suggestion-apply" onclick="event.stopPropagation(); applySuggestedTeacher(${entry.id}, ${topSug.teacher_id}, this)">Apply</button>
+                                                        </div>
+                                                    `;
+                                                })() : ''}
                                             ` : ''}
                                         </div>
                                     </div>
@@ -1937,17 +1983,51 @@
             success: function(res) {
                 const movedCount = Array.isArray(res.moved) ? res.moved.length : (res.resolved_count || 0);
                 const remaining = res.conflicts_remaining ?? res.unresolved_count ?? 0;
-                if (movedCount > 0) {
-                    showToast(`Repaired ${movedCount} conflict(s) successfully!`, 'success');
+                const sugCount = Array.isArray(res.suggestions) ? res.suggestions.length : 0;
+                if (movedCount > 0 && remaining === 0) {
+                    showToast(res.message || `Repaired ${movedCount} conflict(s) automatically!`, 'success');
+                } else if (movedCount > 0) {
+                    showToast(res.message || `Repaired ${movedCount} conflict(s); ${remaining} need teacher replacement.`, 'warning');
                 } else if (remaining === 0) {
                     showToast('No conflicts detected in this schedule. All clear!', 'success');
+                } else if (sugCount > 0) {
+                    showToast(res.message || `${remaining} conflict(s) remain. Use the green "Apply" suggestion on each card.`, 'warning');
                 } else {
-                    showToast(`${remaining} conflict(s) remain unresolved.`, 'warning');
+                    showToast(res.message || `${remaining} conflict(s) remain unresolved.`, 'warning');
                 }
                 loadMatrixData();
             },
             error: function(xhr) {
                 const msg = xhr.responseJSON ? xhr.responseJSON.message : 'Repair operation failed.';
+                showToast(msg, 'error');
+            }
+        });
+    }
+
+    // One-click apply of a smart replacement teacher suggestion
+    function applySuggestedTeacher(timetableId, teacherId, btn) {
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = '...';
+        }
+        $.ajax({
+            url: "{{ route('timetable.quick-update') }}",
+            type: 'POST',
+            data: {
+                _token: "{{ csrf_token() }}",
+                id: timetableId,
+                teacher_id: teacherId
+            },
+            success: function(res) {
+                showToast(res.message || 'Replacement teacher assigned!', 'success');
+                loadMatrixData();
+            },
+            error: function(xhr) {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = 'Apply';
+                }
+                const msg = xhr.responseJSON ? xhr.responseJSON.message : 'Failed to assign replacement teacher.';
                 showToast(msg, 'error');
             }
         });

@@ -315,7 +315,7 @@
     }
     .cell-drop-target.drag-over .empty-slot-zone,
     .cell-drop-target.drag-over .modern-slot-card {
-        border: 2px dashed #2563EB !important;
+        border: 1px dashed #2563EB !important;
         background: #EFF6FF !important;
         transform: scale(1.01);
     }

@@ -1494,8 +1494,9 @@ class TimetableController extends Controller
             $primaryTeacherName = $t->primary_teacher_name ?? $t->teacher?->full_name ?? ($t->subject_teacher?->teacher ? $t->subject_teacher->teacher->first_name . ' ' . $t->subject_teacher->teacher->last_name : null);
             $altTeacherName = $t->alternate_teacher_name;
 
-            // Real-time conflict checking
+            // Real-time conflict checking + smart teacher replacement suggestions
             $conflict = null;
+            $suggestions = [];
             if ($primaryTeacherId && $t->type === 'Lecture') {
                 $clash = $otherTimetables->first(function($other) use ($t, $primaryTeacherId) {
                     if ($other->day !== $t->day) return false;
@@ -1507,6 +1508,16 @@ class TimetableController extends Controller
                     $otherClass = \App\Models\ClassSection::find($clash->class_section_id);
                     $className = $otherClass ? $otherClass->full_name : 'another class';
                     $conflict = "Conflict: {$primaryTeacherName} is scheduled in {$className} ({$clash->start_time} - {$clash->end_time})!";
+                    $suggestions = $this->repairService->suggestReplacementTeachers(
+                        $schoolId,
+                        $t->day,
+                        $t->start_time,
+                        $t->end_time,
+                        $t->subject_id,
+                        $primaryTeacherId,
+                        $t->period_id,
+                        $otherTimetables
+                    );
                 }
             }
 
@@ -1531,6 +1542,7 @@ class TimetableController extends Controller
                 'locked_by'            => $t->locked_by,
                 'lock_reason'          => $t->lock_reason,
                 'conflict'             => $conflict,
+                'suggestions'          => $suggestions,
                 'note'                 => $t->note,
             ];
         }

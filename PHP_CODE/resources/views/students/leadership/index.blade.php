@@ -138,7 +138,7 @@
                         <div class="row">
                             @foreach ($benchGroups as $bg)
                                 <div class="col-md-6 mb-3">
-                                    <div style="border:1px solid #E2E8F0;border-top:2px solid {{ $bg->color_code }};border-radius:8px;padding:12px;background:#F8FAFC;">
+                                    <div style="border:1px solid #E2E8F0;border-radius:8px;padding:12px;background:#F8FAFC;">
                                         <div class="d-flex justify-content-between align-items-center mb-1">
                                             <span class="font-weight-bold text-dark" style="font-size:13px;">{{ $bg->name }}</span>
                                             <button class="btn btn-xs text-danger p-0" onclick="deleteStudentGroup({{ $bg->id }})">

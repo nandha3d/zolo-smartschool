@@ -128,13 +128,13 @@ class Subscription extends Model {
 
     public function getDueDateAttribute() {
         $setting = app(CachingService::class)->getSystemSettings();
-        return format_date(Carbon::parse($this->getRawOriginal('end_date'))->addDays($setting['additional_billing_days'])->format('Y-m-d'));
+        return format_date(Carbon::parse($this->getRawOriginal('end_date'))->addDays((int) ($setting['additional_billing_days'] ?? 0))->format('Y-m-d'));
     }
 
     public function getExtraBillingStatusAttribute() {
         $today_date = Carbon::now()->format('Y-m-d');
         $setting = app(CachingService::class)->getSystemSettings();
-        $extra_day = Carbon::parse($this->getRawOriginal('end_date'))->addDays($setting['additional_billing_days'])->format('Y-m-d');
+        $extra_day = Carbon::parse($this->getRawOriginal('end_date'))->addDays((int) ($setting['additional_billing_days'] ?? 0))->format('Y-m-d');
         $status = 0;
         if ($today_date <= $extra_day) {
             $status = 1;

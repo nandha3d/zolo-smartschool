@@ -1,4 +1,4 @@
-@extends('layouts.master')
+﻿@extends('layouts.master')
 
 @section('title')
     {{ __('student_profile') }} - {{ $student->user->first_name }} {{ $student->user->last_name }}
@@ -24,7 +24,7 @@
                 <div class="card-body text-center">
                     <img src="{{ $student->user->image ?? asset('images/default-user.png') }}" 
                          class="rounded-circle mb-3 shadow" 
-                         style="width: 120px; height: 120px; object-fit: cover; border: 3px solid #eaeaea;"
+                         style="width: 120px; height: 120px; object-fit: cover; border: 1px solid #eaeaea;"
                          alt="{{ $student->user->first_name }}'s Photo">
                     <h4 class="mb-1">{{ $student->user->first_name }} {{ $student->user->last_name }}</h4>
                     <p class="text-muted mb-2">{{ __('student') }}</p>

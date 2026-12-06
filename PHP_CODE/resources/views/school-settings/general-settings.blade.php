@@ -1,4 +1,4 @@
-@extends('layouts.master')
+﻿@extends('layouts.master')
 
 @section('title')
     {{ __('general_settings') }}
@@ -99,7 +99,7 @@
                                                     class="zolo-color-swatch{{ $activeColor === $preset[0] ? ' active' : '' }}"
                                                     data-color="{{ $preset[0] }}"
                                                     title="{{ $preset[1] }} ({{ $preset[0] }})"
-                                                    style="width:38px;height:38px;border-radius:8px;border:2px solid transparent;background:{{ $preset[0] }};cursor:pointer;transition:all 0.15s ease;position:relative;display:inline-flex;align-items:center;justify-content:center;"
+                                                    style="width:38px;height:38px;border-radius:8px;border:1px solid transparent;background:{{ $preset[0] }};cursor:pointer;transition:all 0.15s ease;position:relative;display:inline-flex;align-items:center;justify-content:center;"
                                                     onclick="document.getElementById('theme_color').value=this.dataset.color;
                                                              document.getElementById('custom_theme_color').value=this.dataset.color;
                                                              document.querySelectorAll('.zolo-color-swatch').forEach(s=>s.classList.remove('active'));
@@ -110,7 +110,7 @@
                                             {{-- Custom Color Picker --}}
                                             <div style="position:relative;width:38px;height:38px;">
                                                 <input type="color" id="custom_theme_color" value="{{ $activeColor }}"
-                                                    style="position:absolute;inset:0;width:100%;height:100%;border:2px dashed #CBD5E1;border-radius:8px;padding:2px;cursor:pointer;background:#F8FAFC;"
+                                                    style="position:absolute;inset:0;width:100%;height:100%;border:1px dashed #CBD5E1;border-radius:8px;padding:2px;cursor:pointer;background:#F8FAFC;"
                                                     title="Custom Color"
                                                     oninput="document.getElementById('theme_color').value=this.value;
                                                              document.querySelectorAll('.zolo-color-swatch').forEach(s=>s.classList.remove('active'));">

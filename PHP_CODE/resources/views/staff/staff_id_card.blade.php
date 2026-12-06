@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -103,7 +103,7 @@
     @if (isset($settings['staff_profile_image_style']) && $settings['staff_profile_image_style'] == 'squre')
         <style>
             .staff-profile {
-                border: 3px solid black;
+                border: 1px solid black;
                 border-radius: 6px;
                 background-size: contain;
                 background-position: center center;
@@ -114,7 +114,7 @@
     @else
         <style>
             .staff-profile {
-                border: 3px solid black;
+                border: 1px solid black;
                 border-radius: 80px;
                 background-size: contain;
                 background-position: center center;
