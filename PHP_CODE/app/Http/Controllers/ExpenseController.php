@@ -110,7 +110,11 @@ class ExpenseController extends Controller
         $offset = request('offset', 0);
         $limit = request('limit', 10);
         $sort = request('sort', 'date');
-        $order = request('order', 'DESC');
+        $allowedSorts = ['id', 'title', 'ref_no', 'amount', 'date', 'created_at', 'category_id'];
+        if (!in_array($sort, $allowedSorts, true)) {
+            $sort = 'date';
+        }
+        $order = strtoupper((string) request('order', 'DESC')) === 'ASC' ? 'ASC' : 'DESC';
         $search = request('search');
         $category_id = request('category_id');
         $session_year_id = request('session_year_id');

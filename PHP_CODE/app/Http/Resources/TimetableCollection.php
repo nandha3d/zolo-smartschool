@@ -33,7 +33,7 @@ class TimetableCollection extends ResourceCollection {
                 "subject"            => $row->subject,
                 "teacher_first_name" => $row['subject_teacher'] ? $row['subject_teacher']['teacher']['first_name'] ?? "" : "",
                 "teacher_last_name"  => $row['subject_teacher'] ? $row['subject_teacher']['teacher']['last_name'] ?? "" : "",
-                "note" => $row['note']
+                "note" => (is_string($row['note']) && str_starts_with(trim($row['note']), '{')) ? null : $row['note']
             );
         }
         return $response;

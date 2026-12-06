@@ -24,16 +24,15 @@ class ToInstallMiddleware
             return redirect()->route('LaravelWizardInstaller::install.index');
         }
         try {
-            $school_database_name = Session::get('school_database_name');
+            $school_database_name = $request->hasSession() ? $request->session()->get('school_database_name') : null;
             if ($school_database_name) {
                 Config::set('database.connections.school.database', $school_database_name);
                 DB::purge('school');
                 DB::connection('school')->reconnect();
                 DB::setDefaultConnection('school');
-
             }
         } catch (\Throwable $th) {
-
+            \Illuminate\Support\Facades\Log::warning('ToInstallMiddleware school DB switch skipped', ['error' => $th->getMessage()]);
         }
         
         return $next($request);

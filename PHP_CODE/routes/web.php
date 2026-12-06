@@ -107,17 +107,30 @@ use Illuminate\Support\Facades\Session;
 | contains the "web" middleware group. Now create something great!
 |
 */
-Auth::routes();
-Auth::routes(['verify' => true]);
+Auth::routes(['register' => false, 'verify' => true]);
 
 // global login
 Route::get('/login', [AuthController::class, 'login'])->name('login');
-Route::post('/login', [LoginController::class, 'login']);
+Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:auth-login');
 Route::get('/', [Controller::class, 'index'])->name('index')->middleware(['CheckForMaintenanceMode','2fa']);
 
 // 2fa code verification
 Route::get('/2fa', [AuthController::class, 'twoFactorAuthentication'])->name('auth.2fa');
-Route::post('/2fa-code', [AuthController::class, 'twoFactorAuthenticationCode'])->name('auth.2fa.code');
+Route::post('/2fa-code', [AuthController::class, 'twoFactorAuthenticationCode'])->middleware('throttle:auth-login')->name('auth.2fa.code');
+
+// Dedicated License Portal Login & Manager
+Route::group(['prefix' => 'license-portal', 'as' => 'license-portal.'], static function () {
+    Route::get('/login', [\App\Http\Controllers\ControlPlane\LicensePortalController::class, 'showLogin'])->name('login');
+    Route::post('/login', [\App\Http\Controllers\ControlPlane\LicensePortalController::class, 'login'])->middleware('throttle:auth-login')->name('login.submit');
+    Route::post('/logout', [\App\Http\Controllers\ControlPlane\LicensePortalController::class, 'logout'])->name('logout');
+    Route::get('/', [\App\Http\Controllers\ControlPlane\LicensePortalController::class, 'index'])->name('index');
+    Route::post('/modules/{module}/toggle', [\App\Http\Controllers\ControlPlane\LicensePortalController::class, 'toggleModule'])->name('modules.toggle');
+    Route::post('/licenses', [\App\Http\Controllers\ControlPlane\LicensePortalController::class, 'storeLicense'])->name('licenses.store');
+    Route::post('/licenses/{license}/status', [\App\Http\Controllers\ControlPlane\LicensePortalController::class, 'updateLicenseStatus'])->name('licenses.status');
+    Route::post('/licenses/{license}/modules', [\App\Http\Controllers\ControlPlane\LicensePortalController::class, 'updateLicenseModules'])->name('licenses.modules');
+    Route::post('/razorpay/update', [\App\Http\Controllers\ControlPlane\LicensePortalController::class, 'updateRazorpayConfig'])->name('razorpay.update');
+    Route::post('/razorpay/test', [\App\Http\Controllers\ControlPlane\LicensePortalController::class, 'testRazorpayConnection'])->name('razorpay.test');
+});
 
 Route::post('contact', [Controller::class, 'contact']);
 // The public subscription/cron-job route was removed. It was unauthenticated and ran
@@ -129,7 +142,7 @@ Route::get('set-language/{lang}', [LanguageController::class, 'set_language']);
 Route::post('password/reset', [ResetPasswordController::class, 'reset'])->name('password.update');
 
 Route::get('students/admission-form', [StudentController::class, 'admissionForm'])->name('admission.form');
-Route::get('email/verify', [Controller::class, 'emailVerify']);
+Route::get('email/verify', [Controller::class, 'emailVerify'])->middleware(['auth', 'throttle:6,1']);
 
 Route::group(['prefix' => 'school'], static function () {
     Route::get('about-us', [Controller::class, 'about_us']);
@@ -166,6 +179,23 @@ Route::group(['middleware' => ['Role', 'checkSchoolStatus', 'status','SwitchData
         Route::get('wizard-settings/show', [WizardSettingsController::class, 'show'])->name('wizard-settings.show');
 
         // Super admin routes
+        Route::group(['prefix' => 'developer', 'as' => 'developer.', 'middleware' => ['auth']], static function () {
+            Route::get('/', [\App\Http\Controllers\ControlPlane\DeveloperPortalController::class, 'index'])->name('index');
+            Route::post('/plans', [\App\Http\Controllers\ControlPlane\DeveloperPortalController::class, 'storePlan'])->name('plans.store');
+            Route::post('/plans/{plan}/sync-razorpay', [\App\Http\Controllers\ControlPlane\DeveloperPortalController::class, 'syncPlanRazorpay'])->name('plans.sync');
+            Route::post('/bank-transfers/{bankTransfer}/approve', [\App\Http\Controllers\ControlPlane\DeveloperPortalController::class, 'approveBankTransfer'])->name('utr.approve');
+            Route::post('/bank-transfers/{bankTransfer}/reject', [\App\Http\Controllers\ControlPlane\DeveloperPortalController::class, 'rejectBankTransfer'])->name('utr.reject');
+            Route::get('/invoices/gstr1-export', [\App\Http\Controllers\ControlPlane\DeveloperPortalController::class, 'exportGstr1'])->name('invoices.gstr1');
+            Route::post('/tenants/{school}/overrides', [\App\Http\Controllers\ControlPlane\DeveloperPortalController::class, 'setFeatureOverride'])->name('tenants.override');
+            Route::post('/tenants/{school}/impersonate', [\App\Http\Controllers\ControlPlane\DeveloperPortalController::class, 'impersonate'])->name('tenants.impersonate');
+            Route::post('/impersonate/exit', [\App\Http\Controllers\ControlPlane\DeveloperPortalController::class, 'exitImpersonation'])->name('impersonate.exit');
+            Route::post('/webhooks/{webhookEvent}/replay', [\App\Http\Controllers\ControlPlane\DeveloperPortalController::class, 'replayWebhook'])->name('webhooks.replay');
+            Route::post('/migrations/run', [\App\Http\Controllers\ControlPlane\DeveloperPortalController::class, 'runTenantMigrations'])->name('migrations.run');
+            Route::post('/api-keys', [\App\Http\Controllers\ControlPlane\DeveloperPortalController::class, 'createApiKey'])->name('api-keys.store');
+            Route::delete('/api-keys/{apiKey}', [\App\Http\Controllers\ControlPlane\DeveloperPortalController::class, 'revokeApiKey'])->name('api-keys.revoke');
+            Route::post('/support/{ticket}/reply', [\App\Http\Controllers\ControlPlane\DeveloperPortalController::class, 'replyTicket'])->name('support.reply');
+        });
+
         /*** School ***/
 
         Route::group(['prefix' => 'school-custom-fields'], static function () {

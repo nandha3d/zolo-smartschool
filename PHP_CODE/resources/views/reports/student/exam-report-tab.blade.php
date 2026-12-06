@@ -469,7 +469,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     .student-info-card {
         background-color: #f8f9fa;
-        border-left: 4px solid #4B49AC;
+        border: 1px solid #4B49AC;
     }
     
     .card-header {

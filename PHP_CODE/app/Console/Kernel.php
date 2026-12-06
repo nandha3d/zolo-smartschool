@@ -25,6 +25,7 @@ class Kernel extends ConsoleKernel
         // $schedule->command('inspire')->hourly();
         $schedule->command('subscriptionBill:cron')->daily();
         $schedule->command('tokens:prune-expired --hours=24')->daily();
+        $schedule->command('attendance:purge-raw-geo --days=90')->daily();
     }
 
     /**

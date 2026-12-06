@@ -95,7 +95,7 @@
         .net-salary-amount {
             font-size: 25px;
             letter-spacing: 2px;
-            border-left: 3px solid #5FD068;
+            border: 1px solid #5FD068;
             padding-left: 8px;
         }
 

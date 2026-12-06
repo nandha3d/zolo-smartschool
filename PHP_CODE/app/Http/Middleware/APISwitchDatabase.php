@@ -44,8 +44,12 @@ class APISwitchDatabase
             ], 400);
         }
 
-        $school = Cache::rememberForever("school:code:{$schoolCode}", function () use ($schoolCode) {
-            return School::on('mysql')->where('code', $schoolCode)->first();
+        $school = Cache::remember("school:code:{$schoolCode}", 300, function () use ($schoolCode) {
+            return School::on('mysql')
+                ->where('code', $schoolCode)
+                ->where('installed', 1)
+                ->whereNull('deleted_at')
+                ->first();
         });
 
         if (!$school) {

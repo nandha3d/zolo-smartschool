@@ -197,37 +197,39 @@ class SubscriptionBillCron extends Command
         $yesterday_date = Carbon::yesterday()->toDateTimeString();
         foreach ($subscriptions as $key => $subscription) {
 
-            DB::setDefaultConnection('school');
-            Config::set('database.connections.school.database', $subscription->school->database_name);
-            DB::purge('school');
-            DB::connection('school')->reconnect();
-            DB::setDefaultConnection('school');
+            try {
+                DB::setDefaultConnection('school');
+                Config::set('database.connections.school.database', $subscription->school->database_name);
+                DB::purge('school');
+                DB::connection('school')->reconnect();
+                DB::setDefaultConnection('school');
 
-            $user_status = UserStatusForNextCycle::where('school_id',$subscription->school_id)->get();
+                $user_status = UserStatusForNextCycle::where('school_id',$subscription->school_id)->get();
 
-            $enable_user = array();
-            $disable_user = array();
-            foreach ($user_status as $key => $status) {
-                if ($status->status == 1) {
-                    $enable_user[] = $status->user_id;
-                } else {
-                    $disable_user[] = $status->user_id;
+                $enable_user = array();
+                $disable_user = array();
+                foreach ($user_status as $key => $status) {
+                    if ($status->status == 1) {
+                        $enable_user[] = $status->user_id;
+                    } else {
+                        $disable_user[] = $status->user_id;
+                    }
                 }
-            }
 
-            // Enable / disable user for upcoming billing cycle
-            if (count($enable_user)) {
-                // User::whereIn('id',$enable_user)->withTrashed()->update(['deleted_at' => null, 'status' => 1]);
-                DB::on('school')->table('users')->whereIn('id', $enable_user)->update(['deleted_at' => null, 'status' => 1]);
-            }
-            if (count($disable_user)) {
-                // User::whereIn('id',$disable_user)->withTrashed()->update(['deleted_at' => $yesterday_date, 'status' => 0]);
-                DB::on('school')->table('users')->whereIn('id', $disable_user)->update([ 'deleted_at' => $yesterday_date, 'status' => 0 ]);
-            }
-            UserStatusForNextCycle::where('school_id',$subscription->school_id)->delete();
+                // Enable / disable user for upcoming billing cycle
+                if (count($enable_user)) {
+                    DB::connection('school')->table('users')->whereIn('id', $enable_user)->update(['deleted_at' => null, 'status' => 1]);
+                }
+                if (count($disable_user)) {
+                    DB::connection('school')->table('users')->whereIn('id', $disable_user)->update(['deleted_at' => $yesterday_date, 'status' => 0]);
+                }
+                UserStatusForNextCycle::where('school_id',$subscription->school_id)->delete();
 
-            // Delete subscription features
-            SubscriptionFeature::where('subscription_id', $subscription->id)->delete();
+                // Delete subscription features
+                SubscriptionFeature::where('subscription_id', $subscription->id)->delete();
+            } finally {
+                DB::setDefaultConnection('mysql');
+            }
         }
 
         Log::info("Cron is working fine!");

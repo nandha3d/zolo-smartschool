@@ -134,16 +134,6 @@ class LoginController extends Controller
                     return redirect()->route('login')->with('error', 'You are not authorized to access Web Login (Student/Guardian)');
                 }
 
-                // Set custom session data
-                session(['user_id' => $user->id]);
-                session(['user_email' => $user->email]);
-
-                session()->save();
-
-                Auth::login($user);
-
-                Session::put('school_database_name', $school->database_name);
-
                 $data = DB::table('users')
                     ->where(function ($query) use ($request) {
                         $query->where('email', $request->email)
@@ -152,27 +142,40 @@ class LoginController extends Controller
                     ->first();
 
                 if ($data && $school->status == 1) {
-                    if (($data->two_factor_secret == null || $data->two_factor_expires_at == null) && $data->two_factor_enabled == 1 && $request->email != 'demo@school.com' && !config('app.demo_mode')) {
+                    $twoFactorExpired = empty($data->two_factor_expires_at) || Carbon::parse($data->two_factor_expires_at)->isPast();
+                    if ($twoFactorExpired && $data->two_factor_enabled == 1 && $request->email != 'demo@school.com' && !config('app.demo_mode')) {
                         $twoFACode = $this->generate2FACode();
                         $settings = $this->cache->getSystemSettings();
-                        $user = Auth::user();
 
-                        DB::table('users')->where('email', $user->email)->update(['two_factor_secret' => $twoFACode, 'updated_at' => Carbon::now()]);
+                        DB::table('users')->where('id', $user->id)->update([
+                            'two_factor_secret' => \Illuminate\Support\Facades\Hash::make($twoFACode),
+                            'two_factor_expires_at' => null,
+                            'updated_at' => Carbon::now(),
+                        ]);
 
-                        $schools = DB::table('users')->where('email', $user->email)->first();
-                        Session::put('2fa_user_id', $user->id);
-                        Session::put('school_database_name', $school->database_name);
+                        $schools = DB::table('users')->where('id', $user->id)->first();
+                        // Log out before 2FA challenge so an unverified session can never access /dashboard
+                        $pendingUserId = $user->id;
+                        Auth::guard('web')->logout();
+                        $request->session()->invalidate();
+                        $request->session()->regenerateToken();
+                        Session::put('2fa_user_id', $pendingUserId);
+                        Session::put('2fa_school_database_name', $school->database_name);
+                        Session::put('2fa_started_at', Carbon::now()->timestamp);
+
                         $status = $this->send2FAEmail($schools, $user, $settings, $twoFACode);
                         if ($status == 0) {
-                            Auth::logout();
                             $request->session()->flush();
                             return back()->withErrors(['error' => 'Failed to send 2FA code email.']);
                         }
 
                         return redirect()->route('auth.2fa');
-                    } else {
-                        return redirect()->intended('/dashboard');
                     }
+
+                    $request->session()->regenerate();
+                    session(['user_id' => $user->id, 'user_email' => $user->email]);
+                    Session::put('school_database_name', $school->database_name);
+                    return redirect()->intended('/dashboard');
                 }
 
 
@@ -211,20 +214,35 @@ class LoginController extends Controller
                     ->first();
 
                 if ($data) {
-                    if (($data->two_factor_secret == null || $data->two_factor_expires_at == null) && $data->two_factor_enabled == 1 && $request->email != 'demo@school.com' && !config('app.demo_mode')) {
-
+                    $twoFactorExpired = empty($data->two_factor_expires_at) || Carbon::parse($data->two_factor_expires_at)->isPast();
+                    if ($twoFactorExpired && $data->two_factor_enabled == 1 && $request->email != 'demo@school.com' && !config('app.demo_mode')) {
                         $twoFACode = $this->generate2FACode();
                         $settings = $this->cache->getSystemSettings();
                         $user = Auth::user();
+                        $pendingUserId = $user->id;
 
-                        DB::table('users')->where('email', $user->email)->update(['two_factor_secret' => $twoFACode, 'updated_at' => Carbon::now()]);
+                        DB::table('users')->where('id', $pendingUserId)->update([
+                            'two_factor_secret' => \Illuminate\Support\Facades\Hash::make($twoFACode),
+                            'two_factor_expires_at' => null,
+                            'updated_at' => Carbon::now(),
+                        ]);
 
-                        $adminData = DB::table('users')->where('email', $user->email)->first();
-                        Session::put('2fa_user_id', $user->id);
-                        $this->send2FAEmail($adminData, $user, $settings, $twoFACode);
+                        $adminData = DB::table('users')->where('id', $pendingUserId)->first();
+                        // Log out before 2FA challenge so an unverified session can never access /dashboard
+                        Auth::guard('web')->logout();
+                        $request->session()->invalidate();
+                        $request->session()->regenerateToken();
+                        Session::put('2fa_user_id', $pendingUserId);
+                        Session::put('2fa_started_at', Carbon::now()->timestamp);
+                        $status = $this->send2FAEmail($adminData, $user, $settings, $twoFACode);
+                        if ($status == 0) {
+                            $request->session()->flush();
+                            return back()->withErrors(['error' => 'Failed to send 2FA code email.']);
+                        }
 
                         return redirect()->route('auth.2fa');
                     } else {
+                        $request->session()->regenerate();
                         return redirect()->intended('/dashboard');
                     }
                 }

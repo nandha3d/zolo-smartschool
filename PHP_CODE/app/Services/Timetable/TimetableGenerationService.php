@@ -790,6 +790,12 @@ class TimetableGenerationService
                     $period = $instPeriodsArr[$pIdx + $step];
                     $pId = $period->id;
 
+                    // Hard constraint 0: Consecutive blocks must be contiguous in wall-clock time (no Break/Lunch in between)
+                    if ($step > 0 && $slotPeriods[$step - 1]->end_time !== $period->start_time) {
+                        $canPlace = false;
+                        break;
+                    }
+
                     // Hard constraint 1: Period must be instructional
                     if (!$period->is_instructional) {
                         $canPlace = false;

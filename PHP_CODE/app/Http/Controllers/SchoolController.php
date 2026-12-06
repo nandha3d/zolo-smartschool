@@ -622,8 +622,6 @@ class SchoolController extends Controller
 
             DB::setDefaultConnection('mysql');
             Session::forget('school_database_name');
-            Session::flush();
-            Session::put('school_database_name', null);
 
             // Assign package
             if ($request->assign_package) {

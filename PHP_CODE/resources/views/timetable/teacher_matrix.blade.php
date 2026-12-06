@@ -14,7 +14,7 @@
     .tm-table thead tr:nth-child(2) th { top: 26px; font-weight: 600; color: rgba(255, 255, 255, 0.88); background: #1B4461; }
     .tm-table .tm-teacher { position: sticky; left: 0; background: #fff; z-index: 1; min-width: 170px; font-weight: 600; white-space: nowrap; }
     .tm-table thead .tm-teacher { z-index: 3; background: #1B4461; color: #ffffff; }
-    .tm-day-start { border-left: 2px solid #cbd5e1 !important; }
+    .tm-day-start { border-inline-start: 1px solid #cbd5e1 !important; }
     .tm-cell { min-width: 92px; height: 46px; }
     .tm-cell.tm-break { background: repeating-linear-gradient(45deg, #f8fafc, #f8fafc 6px, #f1f5f9 6px, #f1f5f9 12px); }
     .tm-cell.tm-drop-ok { background: #dcfce7; }
@@ -124,7 +124,9 @@
             dataUrl: "{{ route('timetable.teacher-matrix.data') }}",
             moveUrl: "{{ route('timetable.move') }}",
             substitutesUrl: "{{ route('timetable.substitutes') }}",
+            assignProxyUrl: "{{ route('teacher-attendance.proxy.assign') }}",
             csrf: "{{ csrf_token() }}",
+            csrfToken: "{{ csrf_token() }}",
             canEdit: @json($canEdit),
         };
     </script>

@@ -12,14 +12,26 @@ class StaffAttendance extends Model
 {
     use HasFactory, DateFormatTrait;
 
-    protected $hidden = ["remark"];
+    protected $hidden = [];
     protected $fillable = [
         'staff_id',
+        'shift_id',
         'session_year_id',
         'type',
+        'leave_code',
         'date',
+        'check_in_at',
+        'check_out_at',
+        'work_minutes',
+        'late_minutes',
+        'early_leave_minutes',
         'remark',
-        'school_id'
+        'source',
+        'verification_status',
+        'overridden_by',
+        'overridden_at',
+        'is_payroll_locked',
+        'school_id',
     ];
 
     protected $appends = ['get_date_original', 'date_format'];

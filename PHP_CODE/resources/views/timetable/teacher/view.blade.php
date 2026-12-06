@@ -11,7 +11,7 @@
         .tt-grid .tt-time { width: 120px; background: #f8fafc; }
         .tt-grid .tt-time .small { color: #64748b; }
         .tt-break td { background: repeating-linear-gradient(45deg, #f1f5f9, #f1f5f9 8px, #e2e8f0 8px, #e2e8f0 16px); text-align: center; color: #475569; font-size: 12px; padding: 3px; }
-        .tt-card { display: block; width: 100%; text-align: left; border: 0; border-left: 4px solid rgba(0,0,0,.25); border-radius: 6px; padding: 6px 8px; color: #fff; margin-bottom: 4px; cursor: pointer; line-height: 1.25; }
+        .tt-card { display: block; width: 100%; text-align: left; border: 1px solid rgba(0,0,0,.18); border-radius: 6px; padding: 6px 8px; color: #fff; margin-bottom: 4px; cursor: pointer; line-height: 1.25; }
         .tt-card:hover, .tt-card:focus { filter: brightness(1.08); outline: 2px solid #1e293b; }
         .tt-card .tt-sub { font-weight: 600; font-size: 13px; }
         .tt-card .tt-meta { font-size: 11px; opacity: .92; }

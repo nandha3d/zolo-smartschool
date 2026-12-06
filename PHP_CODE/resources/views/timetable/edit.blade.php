@@ -1935,12 +1935,14 @@
                 dry_run: 0
             },
             success: function(res) {
-                if (res.resolved_count > 0) {
-                    showToast(`Repaired ${res.resolved_count} conflicts successfully!`, 'success');
-                } else if (res.total_conflicts === 0) {
+                const movedCount = Array.isArray(res.moved) ? res.moved.length : (res.resolved_count || 0);
+                const remaining = res.conflicts_remaining ?? res.unresolved_count ?? 0;
+                if (movedCount > 0) {
+                    showToast(`Repaired ${movedCount} conflict(s) successfully!`, 'success');
+                } else if (remaining === 0) {
                     showToast('No conflicts detected in this schedule. All clear!', 'success');
                 } else {
-                    showToast(`Found ${res.total_conflicts} conflicts. ${res.unresolved_count} remain unresolved.`, 'warning');
+                    showToast(`${remaining} conflict(s) remain unresolved.`, 'warning');
                 }
                 loadMatrixData();
             },

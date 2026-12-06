@@ -178,6 +178,23 @@ class Api {
   static String downloadStudentResult = "${databaseUrl}student-exan-result-pdf";
   static String getDriverDashboard = "${databaseUrl}driver-helpr/dashboard";
 
+  /// Staff Geo-Fence Attendance
+  static String staffAttendanceConfig = "${databaseUrl}staff/attendance/config";
+  static String staffAttendancePunch = "${databaseUrl}staff/attendance/punch";
+  static String staffAttendanceSync = "${databaseUrl}staff/attendance/sync";
+  static String staffAttendanceRegularizations = "${databaseUrl}staff/attendance/regularizations";
+
+  /// Teacher Period-wise Attendance & Proxy Cover
+  static String teacherPeriodSlots = "${databaseUrl}teacher/period-attendance/slots";
+  static String teacherPeriodStudents = "${databaseUrl}teacher/period-attendance/students";
+  static String teacherPeriodSubmit = "${databaseUrl}teacher/period-attendance/submit";
+  static String teacherProxies = "${databaseUrl}teacher/proxies";
+
+  /// Driver GPS Safety
+  static String driverGpsSos = "${databaseUrl}driver/gps/sos";
+  static String driverGpsBreakdown = "${databaseUrl}driver/gps/breakdown";
+  static String driverGpsStudentAttendance = "${databaseUrl}driver/gps/student-attendance";
+
   static Map<String, dynamic> headers() {
     final String jwtToken = AuthRepository.getAuthToken();
     final schoolCode = AuthRepository().schoolCode;

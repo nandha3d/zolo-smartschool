@@ -1,0 +1,47 @@
+{
+  "defaultTheme": "deep-teal",
+  "presets": {
+    "light": [
+      { "id": "deep-teal", "name": "Deep Teal", "hex": "#22577A" },
+      { "id": "dark-cyan", "name": "Dark Cyan", "hex": "#1A535C" },
+      { "id": "navy-slate", "name": "Navy Slate", "hex": "#2E4057" },
+      { "id": "forest-green", "name": "Forest Green", "hex": "#1B4332" },
+      { "id": "charcoal-indigo", "name": "Charcoal Indigo", "hex": "#3D405B" },
+      { "id": "gunmetal-blue", "name": "Gunmetal Blue", "hex": "#2D3142" },
+      { "id": "dark-sea-green", "name": "Dark Sea Green", "hex": "#264653" },
+      { "id": "warm-slate", "name": "Warm Slate", "hex": "#4A5568" },
+      { "id": "teal", "name": "Teal", "hex": "#285E61" },
+      { "id": "royal-purple", "name": "Royal Purple", "hex": "#553C9A" }
+    ],
+    "darkSidebar": [
+      { "id": "midnight-navy", "name": "Midnight Navy", "hex": "#0F172A" },
+      { "id": "dark-slate", "name": "Dark Slate", "hex": "#1E293B" },
+      { "id": "jet-black", "name": "Jet Black", "hex": "#18181B" },
+      { "id": "obsidian", "name": "Obsidian", "hex": "#171923" },
+      { "id": "dark-charcoal", "name": "Dark Charcoal", "hex": "#1A202C" },
+      { "id": "deep-indigo", "name": "Deep Indigo", "hex": "#312E81" },
+      { "id": "dark-magenta", "name": "Dark Magenta", "hex": "#701A75" },
+      { "id": "burnt-sienna", "name": "Burnt Sienna", "hex": "#7C2D12" },
+      { "id": "deep-amber", "name": "Deep Amber", "hex": "#92400E" },
+      { "id": "emerald-dark", "name": "Emerald Dark", "hex": "#065F46" }
+    ]
+  },
+  "publicSites": {
+    "saasLanding": {
+      "primary": "#56cc99",
+      "secondary": "#215679",
+      "secondary1": "#38a3a5",
+      "background": "#f2f5f7",
+      "textSecondary": "#5c788c"
+    },
+    "schoolMicrosite": {
+      "primary": "#22577a",
+      "primaryHover": "#143449",
+      "secondary": "#57cc99",
+      "secondaryAlt": "#38a3a5",
+      "accentHighlight": "#80ed99",
+      "background": "#f2f5f7",
+      "textSecondary": "#2d2c2fb5"
+    }
+  }
+}

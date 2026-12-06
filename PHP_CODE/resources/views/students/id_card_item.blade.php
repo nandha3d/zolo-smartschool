@@ -491,7 +491,7 @@
             </div>
 
             <!-- Header with Colored Left Accent Spine -->
-            <div style="padding: 4px 8px 2px 8px; border-left: 4px solid {{ $primary }}; margin: 4px 0 6px 6px;">
+            <div style="padding: 4px 8px 2px 8px; border-bottom: 1px solid {{ $primary }}; margin: 4px 0 6px 6px;">
                 <div style="font-size: 7.5pt; font-weight: bold; color: {{ $primary }}; text-transform: uppercase;">{{ $schoolName }}</div>
                 <div style="font-size: 5pt; color: {{ $accent }}; font-weight: bold;">STUDENT IDENTITY CARD</div>
             </div>

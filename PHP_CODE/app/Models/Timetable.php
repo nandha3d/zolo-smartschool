@@ -75,7 +75,7 @@ class Timetable extends Model {
                 $query->with(['session_years_trackings' => function ($q) use ($cache) {
                     $q->where('session_year_id', $cache->getDefaultSessionYear()->id);
                 }]);
-                return $this->where('school_id', $user->school_id);
+                return $query->where('school_id', $user->school_id);
             }
 
             if (Auth::user()->hasRole('Student')) {
@@ -86,7 +86,7 @@ class Timetable extends Model {
     //            return $query->whereIn('teacher_id', $teacher_id);
     //        }
             if (Auth::user()->school_id) {
-                return $this->where('school_id', $user->school_id);
+                return $query->where('school_id', $user->school_id);
             }
         }
         return $query;

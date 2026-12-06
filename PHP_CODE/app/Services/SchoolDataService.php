@@ -796,9 +796,6 @@ class SchoolDataService
     {
         DB::setDefaultConnection('mysql');
         Session::forget('school_database_name');
-        Session::flush();
-        Session::put('school_database_name', null);
-
     }
 
     public static function switchToSchoolDatabase($school_id)

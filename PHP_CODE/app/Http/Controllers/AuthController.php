@@ -190,49 +190,78 @@ class AuthController extends Controller
 
     public function twoFactorAuthenticationCode(Request $request)
     {
-        // Maximum allowed failed attempts
-        $maxFailedAttempts = 3;
-        $failedAttempts = session('failed_attempts', 0);
+        $request->validate([
+            'two_factor_secret' => ['required', 'string'],
+        ]);
+
+        $maxFailedAttempts = 5;
+        $failedAttempts = (int) session('failed_attempts', 0);
         $userId = Session::get('2fa_user_id');
+        $schoolDb = Session::get('2fa_school_database_name');
+
+        if (!$userId) {
+            return redirect('/login')->withErrors(['code' => '2FA session expired. Please login again.']);
+        }
+
+        if ($schoolDb) {
+            \Illuminate\Support\Facades\Config::set('database.connections.school.database', $schoolDb);
+            DB::purge('school');
+            DB::connection('school')->reconnect();
+            DB::setDefaultConnection('school');
+        } else {
+            DB::setDefaultConnection('mysql');
+        }
+
         $user = \App\Models\User::find($userId);
-        // If the 2FA secret has expired (based on the user's `updated_at`)
-        $actual_start_at = Carbon::parse($user->getRawOriginal('updated_at'));
-        $actual_end_at = Carbon::now();
-        $mins = $actual_start_at->diffInMinutes($actual_end_at);
-        if ($mins >= 5) {
-            // Expired, clear 2FA secret and expire session
+        if (!$user || empty($user->two_factor_secret)) {
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+            return redirect('/login')->withErrors(['code' => 'Invalid 2FA session. Please login again.']);
+        }
+
+        $startedAtTs = Session::get('2fa_started_at');
+        $actualStartAt = $startedAtTs ? Carbon::createFromTimestamp($startedAtTs) : Carbon::parse($user->getRawOriginal('updated_at'));
+        if ($actualStartAt->diffInMinutes(Carbon::now()) >= 5) {
             $this->clearTwoFactorData($user);
             Auth::logout();
-            $request->session()->flush();
-            $request->session()->regenerate();
-            session()->forget('school_database_name');
-            Session::forget('school_database_name');
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
             return redirect('/login')->withErrors(['code' => '2FA Expired. Please Login Again.']);
         }
-        // Verify 2FA secret
-        if ($user->two_factor_secret == $request->two_factor_secret) {
-            // Reset failed attempts and set expiration date for 2FA
-            session()->forget('failed_attempts');
-            DB::table('users')->where('email', $user->email)->update(['two_factor_expires_at' => Carbon::now()->addDays(1)]);
+
+        $submittedCode = (string) $request->two_factor_secret;
+        $storedSecret = (string) $user->two_factor_secret;
+        $isValid = \Illuminate\Support\Facades\Hash::info($storedSecret)['algo'] !== null
+            ? \Illuminate\Support\Facades\Hash::check($submittedCode, $storedSecret)
+            : hash_equals($storedSecret, $submittedCode);
+
+        if ($isValid) {
+            session()->forget(['failed_attempts', '2fa_user_id', '2fa_school_database_name', '2fa_started_at']);
+            DB::table('users')->where('id', $user->id)->update([
+                'two_factor_secret' => null,
+                'two_factor_expires_at' => Carbon::now()->addDay(),
+            ]);
             Auth::loginUsingId($userId);
-            Session::forget('2fa_user_id');
-            return redirect()->intended('/dashboard');
-        } else {
-            if ($failedAttempts >= $maxFailedAttempts) {
-                // Last failed attempt, clear session data
-                $this->clearTwoFactorData($user);
-                Auth::logout();
-                $request->session()->flush();
-                $request->session()->regenerate();
-                session()->forget('school_database_name');
-                Session::forget('school_database_name');
-                return redirect('/')->withErrors(['code' => 'Too many failed attempts. Please try again.']);
+            $request->session()->regenerate();
+            session(['user_id' => $user->id, 'user_email' => $user->email]);
+            if ($schoolDb) {
+                Session::put('school_database_name', $schoolDb);
+            } else {
+                session(['db_connection_name' => 'mysql']);
             }
-            // Increment failed attempts and store in session
-            $failedAttempts++;
-            session(['failed_attempts' => $failedAttempts]);
-            return back()->withErrors(['code' => 'Invalid code. Please try again.']);
+            return redirect()->intended('/dashboard');
         }
+
+        if ($failedAttempts + 1 >= $maxFailedAttempts) {
+            $this->clearTwoFactorData($user);
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+            return redirect('/login')->withErrors(['code' => 'Too many failed attempts. Please try again.']);
+        }
+
+        session(['failed_attempts' => $failedAttempts + 1]);
+        return back()->withErrors(['code' => 'Invalid code. Please try again.']);
     }
 
     private function clearTwoFactorData($user)

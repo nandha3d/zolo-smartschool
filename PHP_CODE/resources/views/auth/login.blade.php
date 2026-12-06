@@ -47,18 +47,9 @@
         .form-check .form-check-label input {
             opacity: 1 !important;
         }
-    <style>
-        :root {
-            --primary-color: {{ $systemSettings['theme_primary_color'] ?? '#2563EB' }};
-            --secondary-color: {{ $systemSettings['theme_secondary_color'] ?? '#1E293B' }};
-        }
-
-        .modal .modal-dialog {
-            margin-top: unset !important;
-        }
 
         a {
-            color: #2563EB !important;
+            color: var(--zolo-accent, #22577A) !important;
             text-decoration: none;
         }
         a:hover {

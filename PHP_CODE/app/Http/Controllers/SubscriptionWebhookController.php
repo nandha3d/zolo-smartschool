@@ -170,8 +170,8 @@ class SubscriptionWebhookController extends Controller
 
         try {
             $api = new Api(
-                $paymentConfiguration->webhook_public_key,
-                $paymentConfiguration->webhook_secret_key
+                $paymentConfiguration->api_key,
+                $paymentConfiguration->secret_key
             );
             $api->utility->verifyWebhookSignature(
                 $request->getContent(),
@@ -250,53 +250,84 @@ class SubscriptionWebhookController extends Controller
 
     public function razorpay(Request $request)
     {
-        if (!$this->razorpaySignatureIsValid($request)) {
+        $signatureValid = $this->razorpaySignatureIsValid($request);
+        $payload = $request->all();
+        $eventId = (string) ($request->header('X-Razorpay-Event-Id') ?: sha1($request->getContent()));
+        $eventType = (string) ($payload['event'] ?? 'unknown');
+
+        /** @var \App\Services\ControlPlane\WebhookEventService $webhookService */
+        $webhookService = app(\App\Services\ControlPlane\WebhookEventService::class);
+        $webhookRecord = $webhookService->recordInbound(
+            'razorpay_saas',
+            $eventId,
+            $eventType,
+            $signatureValid,
+            ['X-Razorpay-Event-Id' => $request->header('X-Razorpay-Event-Id')],
+            $payload
+        );
+
+        if (!$signatureValid) {
             return response()->json(['status' => 'invalid signature'], 400);
+        }
+
+        if ($webhookRecord->status === 'ignored_duplicate') {
+            return response()->json(['status' => 'duplicate_ignored'], 200);
+        }
+
+        if (str_starts_with($eventType, 'subscription.') || $eventType === 'invoice.paid') {
+            $webhookService->processRazorpaySubscriptionEvent($webhookRecord);
+            return response()->json(['status' => 'ok'], 200);
         }
 
         $webhookBody = file_get_contents('php://input');
         try {
             $data = json_decode($webhookBody, false, 512, JSON_THROW_ON_ERROR);
 
-            $payload = $request->all();
             // Log::info("Payload", $payload);
             $data = (object)$payload;
-            $metadata = $data->payload['payment']['entity']['notes'];
+            $metadata = $data->payload['payment']['entity']['notes'] ?? [];
 
             // You can find your endpoint's secret in your webhook settings
             DB::setDefaultConnection('mysql');
             $paymentConfiguration = PaymentConfiguration::where('payment_method', 'razorpay')->whereNull('school_id')->first();
-
-            $webhookSecret = $paymentConfiguration->webhook_secret_key;
-            $webhookPublic = $paymentConfiguration->webhook_public_key;
-
-
-            $api = new Api($webhookPublic, $webhookSecret);
             $new_subscription = '';
 
             // $metadata = $data->payload->payment->entity->notes;
             // metadata intentionally not logged: contains payment identifiers
             $metadata = json_decode(json_encode($metadata));
-            
+            $paymentEntity = $data->payload['payment']['entity'] ?? [];
 
             if ($metadata && isset($data->event) && $data->event == 'payment.captured') {
-
-                //checks the signature
-                // $expectedSignature = hash_hmac("SHA256", $webhookBody, $webhookSecret);
-                // $api->utility->verifyWebhookSignature($webhookBody, $expectedSignature, $webhookSecret);
                 $paymentTransactionData = PaymentTransaction::where('id', $metadata->payment_transaction_id)->first();
-                
+
                 if ($paymentTransactionData == null) {
                     Log::error("Razorpay Webhook : Payment Transaction id not found");
+                    return response()->json(['status' => 'transaction_not_found'], 404);
                 }
 
-                if ($paymentTransactionData && $paymentTransactionData->payment_status == "succeed") {
+                // Cross-verify order_id and paid amount in subunits before unlocking entitlements
+                $paidAmountPaise = (int) ($paymentEntity['amount'] ?? 0);
+                $expectedAmountPaise = (int) round(((float) $paymentTransactionData->amount) * 100);
+                $entityOrderId = $paymentEntity['order_id'] ?? null;
+                if ($paidAmountPaise < $expectedAmountPaise || ($paymentTransactionData->order_id && $entityOrderId && $paymentTransactionData->order_id !== $entityOrderId)) {
+                    Log::warning('Razorpay Webhook : amount or order_id mismatch', [
+                        'transaction_id' => $paymentTransactionData->id,
+                        'expected_paise' => $expectedAmountPaise,
+                        'paid_paise' => $paidAmountPaise,
+                    ]);
+                    return response()->json(['status' => 'amount_or_order_mismatch'], 422);
+                }
+
+                if ($paymentTransactionData->payment_status == "succeed") {
                     Log::info("Razorpay Webhook : Transaction Already Succeed");
                 } else {
                     DB::beginTransaction();
                     $paymentTransactionStatus = PaymentTransaction::find($metadata->payment_transaction_id);
                     if ($paymentTransactionStatus) {
                         $paymentTransactionStatus->payment_status = "succeed";
+                        if (empty($paymentTransactionStatus->payment_id) && !empty($paymentEntity['id'])) {
+                            $paymentTransactionStatus->payment_id = $paymentEntity['id'];
+                        }
                         $paymentTransactionStatus->save();
                     }
                     

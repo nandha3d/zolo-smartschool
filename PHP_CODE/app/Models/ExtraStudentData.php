@@ -15,7 +15,7 @@ class ExtraStudentData extends Model {
     protected $table = 'extra_user_datas';
 
     protected $fillable = [
-        'student_id',
+        'user_id',
         'form_field_id',
         'data',
         'school_id',

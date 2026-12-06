@@ -20,14 +20,11 @@ class CheckTwoFactorAuthenticated
     public function handle(Request $request, Closure $next): Response
     {
 
-        // Was && - which required one user to hold both roles at once. Nobody does, so
-        // this branch never ran and 2FA expiry was never enforced despite the UI toggle.
-        if (Auth::user() && (Auth::user()->hasRole('School Admin') || Auth::user()->hasRole('Super Admin'))) {
-            
-            $user = DB::table('users')->where('id',Auth::user()->id)->first();
+        if (Auth::user()) {
+            $user = DB::table('users')->where('id', Auth::user()->id)->first();
             $currentTime = now()->format('Y-m-d H:i:s');
 
-            if ($currentTime >= $user->two_factor_expires_at && $user->two_factor_enabled == 1) {
+            if ($user && $user->two_factor_enabled == 1 && (empty($user->two_factor_expires_at) || $currentTime >= $user->two_factor_expires_at)) {
                 DB::table('users')->where('email',$user->email)->update(['two_factor_secret' => null,'two_factor_expires_at' => null]);
                 Auth::logout();
                 $request->session()->flush();

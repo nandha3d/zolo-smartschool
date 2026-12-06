@@ -363,21 +363,28 @@ class DriverHelperController extends Controller
         }
 
         if (!empty($_GET['search'])) {
-            $search = $_GET['search'];
-            $sql->where(function ($q) use ($search) {
-                $q->where('id', 'LIKE', "%$search%")
-                    ->orwhere('first_name', 'LIKE', "%$search%")
-                    ->orwhere('last_name', 'LIKE', "%$search%")
-                    ->orwhere('email', 'LIKE', "%$search%")
-                    ->orwhere('mobile', 'LIKE', "%$search%")
-                    ->orWhereRaw("concat(first_name,' ',last_name) LIKE '%" . $search . "%'");
+            $search = (string) $_GET['search'];
+            $like = '%' . addcslashes($search, '%_\\') . '%';
+            $sql->where(function ($q) use ($like) {
+                $q->where('id', 'LIKE', $like)
+                    ->orwhere('first_name', 'LIKE', $like)
+                    ->orwhere('last_name', 'LIKE', $like)
+                    ->orwhere('email', 'LIKE', $like)
+                    ->orwhere('mobile', 'LIKE', $like)
+                    ->orWhereRaw("concat(first_name,' ',last_name) LIKE ?", [$like]);
             })->Owner();
         }
 
         $total = $sql->count();
 
+        $allowedSorts = ['id', 'first_name', 'last_name', 'email', 'mobile', 'full_name', 'created_at'];
+        if (!in_array($sort, $allowedSorts, true)) {
+            $sort = 'id';
+        }
+        $order = strtoupper((string) $order) === 'ASC' ? 'ASC' : 'DESC';
+
         if ($sort === 'full_name') {
-            $sql = $sql->orderByRaw("CONCAT(first_name, ' ', last_name) $order");
+            $sql = $sql->orderByRaw("CONCAT(first_name, ' ', last_name) " . $order);
         } else {
             $sql = $sql->orderBy($sort, $order);
         }

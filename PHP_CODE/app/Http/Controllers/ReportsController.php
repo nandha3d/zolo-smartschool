@@ -192,17 +192,19 @@ class ReportsController extends Controller
                             ->orWhere('roll_number', 'LIKE', "%$search%")
                             ->orWhere('admission_date', 'LIKE', date('Y-m-d', strtotime("%$search%")))
                             ->orWhereHas('user', function ($q) use ($search) {
-                                $q->where('first_name', 'LIKE', "%$search%")
-                                    ->orWhere('last_name', 'LIKE', "%$search%")
-                                    ->orWhere('email', 'LIKE', "%$search%")
-                                    ->orWhere('dob', 'LIKE', "%$search%")
-                                    ->orWhereRaw("concat(first_name,' ',last_name) LIKE '%" . $search . "%'");
+                                $like = '%' . addcslashes($search, '%_\\') . '%';
+                                $q->where('first_name', 'LIKE', $like)
+                                    ->orWhere('last_name', 'LIKE', $like)
+                                    ->orWhere('email', 'LIKE', $like)
+                                    ->orWhere('dob', 'LIKE', $like)
+                                    ->orWhereRaw("concat(first_name,' ',last_name) LIKE ?", [$like]);
                             })->orWhereHas('guardian', function ($q) use ($search) {
-                                $q->where('first_name', 'LIKE', "%$search%")
-                                    ->orWhere('last_name', 'LIKE', "%$search%")
-                                    ->orWhere('email', 'LIKE', "%$search%")
-                                    ->orWhere('dob', 'LIKE', "%$search%")
-                                    ->orWhereRaw("concat(first_name,' ',last_name) LIKE '%" . $search . "%'");
+                                $like = '%' . addcslashes($search, '%_\\') . '%';
+                                $q->where('first_name', 'LIKE', $like)
+                                    ->orWhere('last_name', 'LIKE', $like)
+                                    ->orWhere('email', 'LIKE', $like)
+                                    ->orWhere('dob', 'LIKE', $like)
+                                    ->orWhereRaw("concat(first_name,' ',last_name) LIKE ?", [$like]);
                             });
                     });
                 });

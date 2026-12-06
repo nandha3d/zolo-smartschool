@@ -1459,6 +1459,32 @@ class TrasportationApiController extends Controller
                 );
             }
 
+            // Keep GpsTransport student trip attendance in sync when GpsTransport tables are installed
+            if (\Illuminate\Support\Facades\Schema::hasTable('gps_trips') && \Illuminate\Support\Facades\Schema::hasTable('gps_student_trip_attendances')) {
+                $activeGpsTrip = DB::table('gps_trips')
+                    ->where('route_vehicle_id', $request->route_vehicle_id)
+                    ->where('trip_date', $request->date)
+                    ->whereIn('status', ['IN_PROGRESS', 'SCHEDULED'])
+                    ->latest('id')
+                    ->first();
+
+                if ($activeGpsTrip) {
+                    foreach ($request->records as $record) {
+                        $boardingStatus = $record['status'] === 'present' ? 'BOARDED' : 'ABSENT';
+                        DB::table('gps_student_trip_attendances')->updateOrInsert(
+                            ['trip_id' => $activeGpsTrip->id, 'student_user_id' => $record['user_id']],
+                            [
+                                'pickup_point_id' => $request->pickup_point_id,
+                                'boarding_status' => $boardingStatus,
+                                'boarded_at' => $boardingStatus === 'BOARDED' ? now() : null,
+                                'marked_by_user_id' => Auth::id(),
+                                'updated_at' => now(),
+                            ]
+                        );
+                    }
+                }
+            }
+
             RouteVehicleHistory::where('id', $request->trip_id)
                 ->update([
                     'last_pickup_point_id' => $request->pickup_point_id

@@ -74,14 +74,13 @@ class ProfileContainer extends StatelessWidget {
                             Get.toNamed(Routes.myExpenseScreen);
                           },
                           titleKey: myExpensesKey),
-                      // Currently this MyAttendanceTile is hidden because the feature is not yet added.
-                      // MenuTile(
-                      //   iconImageName: "view_attendance.svg",
-                      //   titleKey: myAttendanceKey,
-                      //   onTap: () {
-                      //     Get.toNamed(Routes.teacherMyAttendanceScreen);
-                      //   },
-                      // ),
+                      MenuTile(
+                        iconImageName: "view_attendance.svg",
+                        titleKey: myAttendanceKey,
+                        onTap: () {
+                          Get.toNamed(Routes.teacherMyAttendanceScreen);
+                        },
+                      ),
                     ],
                   ], title: personalSettingsKey),
                   MenusWithTitleContainer(menus: [

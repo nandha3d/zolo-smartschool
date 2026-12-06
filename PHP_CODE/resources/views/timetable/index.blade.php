@@ -172,7 +172,6 @@
         text-align: center;
         background: #F8FAFC;
         border: 1px solid #CBD5E1;
-        border-left: 3px solid var(--theme-color, #22577A);
         border-radius: 8px;
         padding: 4px 6px;
         width: 100px !important;
@@ -1865,7 +1864,7 @@
             var subjectsHtml = '';
             if (c.top_subjects && c.top_subjects.length) {
                 c.top_subjects.forEach(function (sub) {
-                    subjectsHtml += '<span class="subject-mini-chip" style="border-left: 2px solid ' + (sub.bg_color || '#2563EB') + ';">' + sub.name + ' (' + sub.count + 'p)</span>';
+                    subjectsHtml += '<span class="subject-mini-chip" style="border: 1px solid ' + (sub.bg_color || '#2563EB') + ';">' + sub.name + ' (' + sub.count + 'p)</span>';
                 });
             }
 
@@ -2250,6 +2249,17 @@
                 batchRunId = res.generation_run_id || res.run_id;
                 $('#batch-result-summary').removeClass('alert-danger').addClass('alert-success')
                     .html('<i class="fa fa-check-circle mr-1"></i> ' + (res.message || '{{ __("Timetable generated successfully.") }}'));
+                var previewContainer = $('#batch-preview-timetable-container').empty();
+                var entries = res.entries || [];
+                var classesList = res.classes || [];
+                if (classesList.length) {
+                    var summaryHtml = '<div class="mb-2 text-muted small">' + classesList.length + ' class(es), ' + entries.length + ' generated slot(s)</div>';
+                    classesList.forEach(function (cls) {
+                        var clsEntries = entries.filter(function (e) { return Number(e.class_section_id) === Number(cls.id); });
+                        summaryHtml += '<div class="border rounded p-2 mb-2 bg-light"><strong>' + $('<div>').text(cls.name || cls.full_name || ('Class #' + cls.id)).html() + '</strong> — ' + clsEntries.length + ' periods scheduled</div>';
+                    });
+                    previewContainer.html(summaryHtml);
+                }
                 batchRenderConflicts(res.conflicts);
                 batchShowStep('result');
             },

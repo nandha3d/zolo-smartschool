@@ -1,0 +1,74 @@
+/* AUTO-GENERATED FILE — DO NOT EDIT DIRECTLY. Run: npm run generate:theme */
+:root {
+  --zolo-accent: var(--theme-color, #22577A);
+  --zolo-accent-hover: color-mix(in srgb, var(--theme-color, #22577A) 80%, #000000);
+  --zolo-accent-soft: color-mix(in srgb, var(--theme-color, #22577A) 9%, transparent);
+  --zolo-accent-soft-border: color-mix(in srgb, var(--theme-color, #22577A) 28%, transparent);
+  --zolo-ink: #0F172A;
+  --zolo-ink-2: #334155;
+  --zolo-muted: #64748B;
+  --zolo-muted-2: #94A3B8;
+  --zolo-muted-3: #CBD5E1;
+  --zolo-label: #475569;
+  --zolo-bg: #EEF2F6;
+  --zolo-surface: #FFFFFF;
+  --zolo-border: #D8E2EC;
+  --zolo-border-soft: #E2E8F0;
+  --zolo-border-soft-2: #EDF2F7;
+  --zolo-ok-ink: #047857;
+  --zolo-ok-bg: #E6F6F0;
+  --zolo-ok-border: #BCE5D6;
+  --zolo-bad-ink: #B91C1C;
+  --zolo-bad-bg: #FDECEC;
+  --zolo-bad-border: #F6C9C9;
+  --zolo-warn-ink: #B45309;
+  --zolo-warn-bg: #FEF3E2;
+  --zolo-warn-border: #FADFB4;
+  --zolo-info-ink: #1D4ED8;
+  --zolo-info-bg: #EFF6FF;
+  --zolo-info-border: #BFDBFE;
+  --zolo-flat-ink: #475569;
+  --zolo-flat-bg: #EEF2F6;
+  --zolo-flat-border: #D8E2EC;
+  --zolo-radius-sm: 7px;
+  --zolo-radius: 9px;
+  --zolo-radius-lg: 12px;
+  --zolo-radius-pill: 9999px;
+  --zolo-shadow-modal: 0 20px 50px rgba(15, 23, 42, 0.28);
+  --zolo-font-heading: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --zolo-font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --zolo-touch-min: 2.75rem;
+  --zolo-focus-width: 2px;
+  --zolo-focus-offset: 2px;
+  --zolo-motion-fast: 100ms;
+  --zolo-motion-normal: 180ms;
+  --zolo-motion-easing: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --zolo-motion-fast: 0ms;
+    --zolo-motion-normal: 0ms;
+  }
+}
+
+[data-theme="deep-teal"][data-mode="light"] { --theme-color: #22577A; }
+[data-theme="dark-cyan"][data-mode="light"] { --theme-color: #1A535C; }
+[data-theme="navy-slate"][data-mode="light"] { --theme-color: #2E4057; }
+[data-theme="forest-green"][data-mode="light"] { --theme-color: #1B4332; }
+[data-theme="charcoal-indigo"][data-mode="light"] { --theme-color: #3D405B; }
+[data-theme="gunmetal-blue"][data-mode="light"] { --theme-color: #2D3142; }
+[data-theme="dark-sea-green"][data-mode="light"] { --theme-color: #264653; }
+[data-theme="warm-slate"][data-mode="light"] { --theme-color: #4A5568; }
+[data-theme="teal"][data-mode="light"] { --theme-color: #285E61; }
+[data-theme="royal-purple"][data-mode="light"] { --theme-color: #553C9A; }
+[data-theme="midnight-navy"][data-mode="light"] { --theme-color: #0F172A; }
+[data-theme="dark-slate"][data-mode="light"] { --theme-color: #1E293B; }
+[data-theme="jet-black"][data-mode="light"] { --theme-color: #18181B; }
+[data-theme="obsidian"][data-mode="light"] { --theme-color: #171923; }
+[data-theme="dark-charcoal"][data-mode="light"] { --theme-color: #1A202C; }
+[data-theme="deep-indigo"][data-mode="light"] { --theme-color: #312E81; }
+[data-theme="dark-magenta"][data-mode="light"] { --theme-color: #701A75; }
+[data-theme="burnt-sienna"][data-mode="light"] { --theme-color: #7C2D12; }
+[data-theme="deep-amber"][data-mode="light"] { --theme-color: #92400E; }
+[data-theme="emerald-dark"][data-mode="light"] { --theme-color: #065F46; }

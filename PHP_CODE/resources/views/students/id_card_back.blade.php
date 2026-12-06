@@ -96,7 +96,7 @@
                     </ul>
 
                     <!-- Return Notice -->
-                    <div style="margin-top: 4px; padding: 2px 4px; background: #F1F5F9; border-radius: 2px; border-left: 2px solid {{ $accent }}; font-size: 4.8pt; color: #475569;">
+                    <div style="margin-top: 4px; padding: 2px 4px; background: #F1F5F9; border-radius: 2px; border: 1px solid {{ $accent }}; font-size: 4.8pt; color: #475569;">
                         <strong>{{ __('If found, please return to:') }}</strong><br>
                         {{ $schoolAddress }} &bull; Tel: {{ $schoolPhone }}
                     </div>

@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zolo SmartSchool vs. WorkDo Dash SaaS 7.7 — Deep Codebase & Architecture Comparison</title>
+<style>
+:root {
+  --bg-primary: #0b0f19;
+  --bg-secondary: #111827;
+  --bg-card: #161f30;
+  --bg-card-hover: #1e293d;
+  --bg-surface: #0f172a;
+  --border-color: #2c384e;
+  --border-subtle: #1e293b;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --accent-blue: #38bdf8;
+  --accent-indigo: #818cf8;
+  --accent-purple: #c084fc;
+  --accent-emerald: #34d399;
+  --accent-amber: #fbbf24;
+  --accent-rose: #fb7185;
+  --code-bg: #080c14;
+  --sidebar-width: 290px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.6;
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Sidebar */
+aside.sidebar {
+  width: var(--sidebar-width);
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-color);
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  overflow-y: auto;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+}
+.sidebar-brand {
+  padding: 20px;
+  border-bottom: 1px solid var(--border-color);
+  background: rgba(15, 23, 42, 0.98);
+}
+.sidebar-brand h2 {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.sidebar-brand p {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+.sidebar-search {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.sidebar-search input {
+  width: 100%;
+  background: var(--code-bg);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.84rem;
+  outline: none;
+}
+.sidebar-search input:focus { border-color: var(--accent-blue); }
+nav.nav-links { padding: 12px 10px 24px; flex: 1; }
+.nav-group-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  padding: 12px 12px 6px;
+  font-weight: 700;
+}
+nav.nav-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  margin: 2px 0;
+  border-radius: 7px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 0.85rem;
+  transition: background 0.15s, color 0.15s;
+}
+nav.nav-links a:hover, nav.nav-links a.active {
+  background: rgba(56, 189, 248, 0.12);
+  color: var(--accent-blue);
+}
+.sidebar-actions {
+  padding: 12px 16px;
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  gap: 8px;
+}
+.btn {
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  padding: 7px 11px;
+  border-radius: 7px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex: 1;
+  text-align: center;
+}
+.btn:hover { background: var(--bg-card-hover); border-color: var(--accent-blue); }
+
+/* Main Content */
+main.content {
+  margin-left: var(--sidebar-width);
+  flex: 1;
+  padding: 32px 42px 80px;
+  max-width: 1420px;
+}
+
+.hero {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.1), rgba(168, 85, 247, 0.1));
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 28px 30px;
+  margin-bottom: 28px;
+}
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.hero h1 {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
+}
+.hero p { color: var(--text-secondary); font-size: 0.95rem; max-width: 960px; }
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.b-blue { background: rgba(56, 189, 248, 0.14); color: var(--accent-blue); border: 1px solid rgba(56, 189, 248, 0.3); }
+.b-emerald { background: rgba(52, 211, 153, 0.14); color: var(--accent-emerald); border: 1px solid rgba(52, 211, 153, 0.3); }
+.b-amber { background: rgba(251, 191, 36, 0.14); color: var(--accent-amber); border: 1px solid rgba(251, 191, 36, 0.3); }
+.b-rose { background: rgba(251, 113, 133, 0.14); color: var(--accent-rose); border: 1px solid rgba(251, 113, 133, 0.3); }
+.b-purple { background: rgba(192, 132, 252, 0.14); color: var(--accent-purple); border: 1px solid rgba(192, 132, 252, 0.3); }
+.b-slate { background: rgba(148, 163, 184, 0.14); color: var(--text-secondary); border: 1px solid rgba(148, 163, 184, 0.3); }
+
+/* KPI Grid */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+  margin-bottom: 30px;
+}
+.kpi-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+.kpi-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 700; }
+.kpi-val { font-size: 1.35rem; font-weight: 800; margin: 6px 0 4px; color: var(--text-primary); }
+.kpi-sub { font-size: 0.79rem; color: var(--text-muted); }
+
+/* Sections */
+section.report-sec {
+  margin-bottom: 36px;
+  scroll-margin-top: 24px;
+}
+.sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-color);
+}
+.sec-head h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* Cards & Grids */
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+.card h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.card p, .card li { font-size: 0.88rem; color: var(--text-secondary); }
+.card ul { padding-left: 18px; display: flex; flex-direction: column; gap: 7px; }
+
+/* Tables */
+.table-wrap {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  overflow-x: auto;
+  margin-bottom: 16px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+th, td {
+  padding: 11px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+}
+th {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+/* Code & Callouts */
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  background: var(--code-bg);
+  border: 1px solid var(--border-subtle);
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-size: 0.8em;
+  color: #93c5fd;
+  word-break: break-word;
+}
+.callout {
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin-bottom: 16px;
+  border-left: 4px solid;
+  background: var(--bg-secondary);
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+.c-blue { border-left-color: var(--accent-blue); }
+.c-emerald { border-left-color: var(--accent-emerald); }
+.c-amber { border-left-color: var(--accent-amber); }
+.c-rose { border-left-color: var(--accent-rose); }
+.callout strong { color: var(--text-primary); }
+
+/* Filter Pills & Details */
+.filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pill.active { background: rgba(56, 189, 248, 0.16); color: var(--accent-blue); border-color: var(--accent-blue); }
+
+details.evidence {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+details.evidence summary {
+  padding: 12px 16px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  list-style: none;
+}
+details.evidence summary::-webkit-details-marker { display: none; }
+details.evidence summary:hover { background: rgba(255, 255, 255, 0.02); }
+.ev-body {
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+.ev-body ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+
+/* Verdict Meter */
+.verdict-row {
+  display: grid;
+  grid-template-columns: 220px 1fr 140px;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.verdict-row:last-child { border-bottom: none; }
+
+.hidden-by-filter { display: none !important; }
+
+@media (max-width: 960px) {
+  aside.sidebar { position: static; width: 100%; height: auto; }
+  body { flex-direction: column; }
+  main.content { margin-left: 0; padding: 20px; }
+  .two-col { grid-template-columns: 1fr; }
+  .verdict-row { grid-template-columns: 1fr; }
+}
+@media print {
+  aside.sidebar, .filter-bar { display: none !important; }
+  main.content { margin-left: 0; padding: 0; max-width: 100%; }
+  body { background: #fff; color: #111; }
+  .card, .table-wrap, details.evidence, .hero, .kpi-card { background: #fff; border-color: #cbd5e1; color: #111; }
+  th { background: #f1f5f9; color: #111; }
+  td, .card p, .card li, .ev-body, .callout { color: #1e293b; }
+  code { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; }
+}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <h2>Zolo vs WorkDo 7.7</h2>
+    <p>Code-Level Architecture &amp; Portability Audit</p>
+  </div>
+  <div class="sidebar-search">
+    <input type="text" id="globalSearch" placeholder="Filter sections, files, symbols...">
+  </div>
+  <nav class="nav-links" id="sideNav">
+    <div class="nav-group-label">Overview</div>
+    <a href="#sec-exec">1. Executive Matrix</a>
+    <a href="#sec-verdict">2. Which Architecture Wins?</a>
+
+    <div class="nav-group-label">Line-by-Line Code Audit</div>
+    <a href="#sec-tenancy">3. Multi-Tenancy &amp; Boot</a>
+    <a href="#sec-security">4. Auth, RBAC &amp; Security Bugs</a>
+    <a href="#sec-billing">5. Billing, Plans &amp; Gateways</a>
+    <a href="#sec-addons">6. Addons, Installer &amp; Updater</a>
+    <a href="#sec-frontend">7. Frontend, Ops, AI &amp; Comms</a>
+    <a href="#sec-quality">8. Code Quality &amp; Tests / CI</a>
+
+    <div class="nav-group-label">Actionable Roadmap</div>
+    <a href="#sec-improve">9. What Zolo Must Improve</a>
+    <a href="#sec-portability">10. Copying WorkDo Modules?</a>
+  </nav>
+  <div class="sidebar-actions">
+    <button class="btn" id="expandAllBtn" type="button">Expand All</button>
+    <button class="btn" id="collapseAllBtn" type="button">Collapse All</button>
+    <button class="btn" onclick="window.print()" type="button">Print / PDF</button>
+  </div>
+</aside>
+
+<main class="content">
+  <div class="hero">
+    <div class="hero-meta">
+      <span class="badge b-blue">Project A: Zolo SmartSchool (Laravel 13 / PHP 8.5)</span>
+      <span class="badge b-purple">Project B: WorkDo Dash SaaS 7.7 (Laravel 12 / Inertia + React 18)</span>
+      <span class="badge b-emerald">Source-Verified Audit &bull; 2026-12-04</span>
+    </div>
+    <h1>Detailed Codebase Comparison: Zolo SmartSchool vs. WorkDo Dash SaaS 7.7</h1>
+    <p>
+      Line-by-line comparison across <code>F:\PROJECTS\WEBSITES\zolo-smartschool\PHP_CODE</code> (+ Flutter <code>App code\</code>) and
+      <code>F:\PROJECTS\WEBSITES\workdo-dash-saas-7.7</code> covering multi-tenancy, authentication, RBAC, security vulnerabilities,
+      billing/webhooks, plugin/addon loading, frontend stacks, code quality, improvement priorities, and module portability.
+    </p>
+  </div>
+
+  <!-- KPI Strip -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Zolo Backend Footprint</div>
+      <div class="kpi-val">690 PHP Files</div>
+      <div class="kpi-sub">89 core + 24 addon ctrls &bull; 181 models &bull; 559 web / 193 API routes</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Zolo Frontend &amp; Mobile</div>
+      <div class="kpi-val">286 Blades + 2 Apps</div>
+      <div class="kpi-sub">Bootstrap 4.3/4.6/5.0 + jQuery &bull; 850 Flutter Dart files</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">WorkDo Backend Footprint</div>
+      <div class="kpi-val">1,212 PHP Files</div>
+      <div class="kpi-sub">41 core + 109 pkg ctrls &bull; 166 models &bull; 9 packages</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">WorkDo Frontend Footprint</div>
+      <div class="kpi-val">750 TS/TSX Files</div>
+      <div class="kpi-sub">Inertia 2 + React 18 + Tailwind + Radix UI + Vite 5</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Direct WorkDo Copy-Paste</div>
+      <div class="kpi-val" style="color:var(--accent-rose);">0% Runnable</div>
+      <div class="kpi-sub">8 structural blockers &bull; Backend logic port + Blade rewrite viable</div>
+    </div>
+  </div>
+
+  <!-- 1. EXECUTIVE MATRIX -->
+  <section class="report-sec" id="sec-exec">
+    <div class="sec-head">
+      <h2>1. Side-by-Side Architecture &amp; Feature Matrix</h2>
+      <span class="badge b-blue">System Overview</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:17%;">Dimension</th>
+            <th style="width:41.5%;">Project A: Zolo SmartSchool (<code>PHP_CODE</code> + <code>App code</code>)</th>
+            <th style="width:41.5%;">Project B: WorkDo Dash SaaS 7.7</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Domain Focus</strong></td>
+            <td>Multi-tenant <strong>K–12 School Management SaaS</strong> (academics, timetable, period &amp; daily attendance, proxy cover, exams, fees, transport/GPS, hostel, library, canteen, photo booth)</td>
+            <td>General-purpose <strong>Business / ERP SaaS</strong> (Accounting, HRM, CRM/Lead, Taskly Projects, POS, Product &amp; Service, Warehouses, Sales/Purchase, SaaS CMS)</td>
+          </tr>
+          <tr>
+            <td><strong>Framework &amp; PHP</strong></td>
+            <td>PHP <code>^8.4|^8.5</code> (<code>8.5.12</code>), <strong>Laravel <code>^13.0</code></strong>, Sanctum <code>^4.0</code>, Spatie Permission <code>^6.0|^8.0</code> (<code>composer.json:19-41</code>)</td>
+            <td>PHP <code>^8.2</code> (installer checks <code>&gt;=8.3.0</code>), <strong>Laravel <code>^12.0</code></strong>, Inertia <code>^2.0</code>, Ziggy <code>^2.0</code>, Spatie Permission <code>^6.21</code> (<code>composer.json:8-35</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>Bootstrap Style</strong></td>
+            <td>Legacy Laravel 9/10 <code>Http\Kernel</code> &amp; <code>Console\Kernel</code> (<code>bootstrap/app.php:29-42</code>); keeps explicit <code>$middlewarePriority</code></td>
+            <td>Slim Laravel 11/12 <code>Application::configure()</code> (<code>bootstrap/app.php:7-43</code>) + <code>PackageServiceProvider</code> auto-loader</td>
+          </tr>
+          <tr>
+            <td><strong>Tenancy Model</strong></td>
+            <td><strong>Database-per-tenant</strong> (<code>mysql</code> master + per-school <code>school</code> DB) + <code>school_id</code> defense-in-depth</td>
+            <td><strong>Single shared database</strong> scoped by <code>created_by</code> / <code>creatorId()</code> (no <code>WorkSpace</code> model in v7.7)</td>
+          </tr>
+          <tr>
+            <td><strong>Frontend Stack</strong></td>
+            <td>Server-rendered <strong>Blade</strong> (286 views) + jQuery 3.4.1 + Bootstrap Table + mixed Bootstrap 4.3.1 / 4.6.0 / 5.0.2; unused Mix &amp; Vite scaffolds</td>
+            <td><strong>Inertia.js 2 + React 18 + TypeScript + Tailwind + Radix UI</strong> (17 primitives, TipTap, Recharts, FullCalendar, auto 419 CSRF retry)</td>
+          </tr>
+          <tr>
+            <td><strong>Mobile Apps</strong></td>
+            <td><strong>2 native Flutter apps</strong> (<code>391</code> Student/Parent + <code>459</code> Staff Dart files) + FCM HTTP v1 + Ratchet WebSockets</td>
+            <td><strong>None in repo</strong> (JSON API routes only for <code>AuthApi</code>, <code>Hrm</code>, <code>Lead</code>, <code>Taskly</code>; no mobile push)</td>
+          </tr>
+          <tr>
+            <td><strong>Billing &amp; Coupons</strong></td>
+            <td>Dual <strong>Prepaid + Postpaid metered</strong> (per-student/staff + daily cron), <code>Subscription</code> + <code>SubscriptionBill</code> PDFs; <strong>no coupons</strong></td>
+            <td>Prepaid Monthly/Yearly + <strong>Custom Plan Builder</strong> + <code>Order</code> + <strong>Full Coupons</strong> (<code>Coupon</code>, <code>UserCoupon</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>Gateways &amp; Webhooks</strong></td>
+            <td>Stripe, Razorpay, Paystack, Flutterwave (<code>encrypted</code> credentials) + <strong>signature-verified async webhooks</strong> (SaaS &amp; Fees)</td>
+            <td>Installable <code>Stripe</code> &amp; <code>Paypal</code> packages (plaintext <code>settings</code>) + <strong>Bank Transfer receipt approval</strong>; <strong>no plan webhooks</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Addons &amp; Extensibility</strong></td>
+            <td>5 in-repo addons (<code>app/Addons/*</code>) registered in <code>config/app.php</code> + <code>AddonRegistry</code>; commercial SKU billing (<code>AddonController</code>)</td>
+            <td>9 drop-in packages (<code>packages/workdo/*</code>) + <strong>ZIP installer</strong> (<code>ModuleController</code>) + Vite <code>import.meta.glob</code> UI slots</td>
+          </tr>
+          <tr>
+            <td><strong>Auth, 2FA &amp; Ops</strong></td>
+            <td>Email OTP 2FA (buggy pre-login auth), 12-char <code>PasswordService</code>, HMAC-signed SQL+Media Backups, School microsites; <strong>no Impersonation / Helpdesk / AI / LoginHistory</strong></td>
+            <td><strong>Impersonation</strong>, Geo-IP <code>LoginHistory</code>, <strong>Helpdesk</strong>, <strong>Web Messenger</strong>, <strong>NL-to-SQL AI Agent</strong>, <strong>S3/Wasabi MediaLibrary</strong>, <strong>GDPR Cookies</strong>, <strong>SEO/Cache UI</strong>; unused <code>google2fa</code>/<code>socialite</code></td>
+          </tr>
+          <tr>
+            <td><strong>Tests &amp; CI</strong></td>
+            <td>6 PHPUnit files (Timetable V2 focus) + GitHub Actions CI (PHP 8.5, <code>composer audit</code>)</td>
+            <td>9 stock Breeze/Example tests, 0 module tests, <strong>no CI</strong>; TypeScript <code>strict: true</code> checked on build</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 2. ARCHITECTURE VERDICT -->
+  <section class="report-sec" id="sec-verdict">
+    <div class="sec-head">
+      <h2>2. Which Architecture Is Good? (Layer-by-Layer Verdict)</h2>
+      <span class="badge b-emerald">Architectural Verdict</span>
+    </div>
+
+    <div class="callout c-emerald">
+      <strong>Bottom Line:</strong> Neither codebase wins across every layer. <strong>Zolo SmartSchool has the stronger multi-tenant isolation, SaaS billing/webhook engine, backup safety, and mobile ecosystem</strong>, while <strong>WorkDo Dash SaaS 7.7 has the stronger modern SPA frontend, dynamic package discovery, and SaaS admin/support tooling</strong>. However, <strong>WorkDo's current v7.7 implementation contains severe cross-tenant IDOR, privilege escalation, and secret-leakage flaws</strong> because it lacks global scopes and Inertia prop filtering.
+    </div>
+
+    <div class="card" style="padding:0; overflow:hidden;">
+      <div class="verdict-row" style="background:var(--bg-surface); font-weight:700; font-size:0.78rem; text-transform:uppercase; color:var(--text-muted);">
+        <div>Architectural Layer</div>
+        <div>Reasoning (Verified in Code)</div>
+        <div>Winner</div>
+      </div>
+      <div class="verdict-row">
+        <div><strong>Tenant Data Isolation</strong></div>
+        <div>Zolo physically isolates each school into its own MySQL database via <code>SwitchDatabase</code>/<code>APISwitchDatabase</code> plus <code>school_id</code> scopes. WorkDo relies on manual <code>created_by</code> filtering with zero Eloquent global scopes, causing multiple cross-tenant IDORs.</div>
+        <div><span class="badge b-emerald">Zolo Wins</span></div>
+      </div>
+      <div class="verdict-row">
+        <div><strong>Subscription &amp; Billing</strong></div>
+        <div>Zolo separates <code>Subscription</code>, <code>SubscriptionBill</code>, and <code>PaymentTransaction</code> tables, supports Prepaid + Postpaid metered billing, and handles async signature-verified webhooks. WorkDo stores active plan fields directly on <code>users</code> and activates via synchronous session callbacks (though WorkDo adds Coupons &amp; Bank Transfer approval).</div>
+        <div><span class="badge b-emerald">Zolo Wins</span></div>
+      </div>
+      <div class="verdict-row">
+        <div><strong>Frontend &amp; UI Maintainability</strong></div>
+        <div>WorkDo uses a unified Inertia 2 + React 18 + TypeScript + Tailwind + Radix UI + Vite 5 stack. Zolo mixes Bootstrap 4.3.1, 4.6.0, and 5.0.2 with jQuery 3.4.1, Bootstrap Table, and unused Mix/Vue 2 scaffolds.</div>
+        <div><span class="badge b-purple">WorkDo Wins</span></div>
+      </div>
+      <div class="verdict-row">
+        <div><strong>Plugin / Addon Architecture</strong></div>
+        <div>WorkDo's <code>PackageServiceProvider</code> + <code>module.json</code> + Vite <code>import.meta.glob</code> auto-wires routes, migrations, menus, pages, and buttons without touching core files. Zolo hardcodes addon providers in <code>config/app.php</code> and prunes unlisted permissions in <code>SchoolDataService</code>.</div>
+        <div><span class="badge b-purple">WorkDo Wins</span></div>
+      </div>
+      <div class="verdict-row">
+        <div><strong>SaaS Ops, AI &amp; Support UX</strong></div>
+        <div>WorkDo ships Helpdesk tickets, Impersonation, LoginHistory, Web Messenger, S3/Wasabi MediaLibrary, Multi-lang Email/Notification templates, GDPR Cookies, SEO/Cache UI, and a 3-provider NL-to-SQL AI Agent.</div>
+        <div><span class="badge b-purple">WorkDo Wins</span></div>
+      </div>
+      <div class="verdict-row">
+        <div><strong>Security &amp; Secret Handling</strong></div>
+        <div>Both have bugs to fix, but Zolo encrypts gateway secrets (<code>PaymentConfiguration</code>), encrypts sessions (<code>SameSite=Lax</code>), signs backups with HMAC-SHA256, and sanitizes uploads. WorkDo leaks <em>all</em> non-public admin/company secrets in Inertia props and permits RBAC privilege escalation.</div>
+        <div><span class="badge b-emerald">Zolo (Needs P0 Fixes)</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. MULTI-TENANCY & BOOT -->
+  <section class="report-sec" id="sec-tenancy">
+    <div class="sec-head">
+      <h2>3. Multi-Tenancy, Boot Sequence &amp; Database Architecture</h2>
+      <span class="badge b-blue">Core Infrastructure</span>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <h3>Zolo: Dual-DB + <code>school_id</code> Hybrid <span class="badge b-emerald">Multi-DB</span></h3>
+        <ul>
+          <li><strong>Schema split:</strong> <code>database/migrations/</code> (21 master tables: <code>schools</code>, <code>packages</code>, <code>subscriptions</code>, <code>addons</code>, <code>features</code>, <code>system_settings</code>) vs <code>database/migrations/schools/</code> (40 per-school tables including <code>users</code>, <code>students</code>, <code>personal_access_tokens</code>).</li>
+          <li><strong>Middleware priority:</strong> <code>app/Http/Kernel.php:68-89</code> orders <code>DemoMiddleware -&gt; APISwitchDatabase -&gt; SwitchDatabase</code> before <code>auth:sanctum</code> / <code>auth</code> so Sanctum resolves tokens inside the tenant DB.</li>
+          <li><strong>Dynamic models:</strong> <code>User::getConnectionName()</code> (<code>:404-409</code>) and <code>PaymentConfiguration::getConnectionName()</code> (<code>:37-42</code>) read <code>session('db_connection_name')</code>; <code>SystemSetting</code> pins <code>$connection = 'mysql'</code> (<code>:19</code>); addons use <code>BelongsToSchool</code> + <code>RunsForEachSchool</code>.</li>
+          <li><strong>Observed flaws:</strong>
+            <ul>
+              <li><code>SubscriptionBillCron::handle()</code> (<code>:221,225</code>) calls <code>DB::on('school')</code> (throws <code>BadMethodCallException</code>; should be <code>DB::connection('school')</code>) and leaves default connection on <code>school</code> (<code>:200-204</code>).</li>
+              <li><code>ToInstallMiddleware</code> (<code>ToInstallMiddleware.php:21-40</code>) runs <em>before</em> <code>StartSession</code> in <code>web</code> middleware.</li>
+              <li><code>APISwitchDatabase</code> (<code>:47</code>) uses <code>Cache::rememberForever</code> without checking <code>installed == 1</code> or <code>deleted_at</code>.</li>
+              <li><code>SchoolDataService.php:257</code> &amp; <code>SetupSchoolDatabase.php:69</code> run interpolated <code>CREATE DATABASE {$db}</code>.</li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>WorkDo: Shared-Schema <code>created_by</code> Scoping <span class="badge b-amber">Single-DB</span></h3>
+        <ul>
+          <li><strong>No <code>WorkSpace</code> layer:</strong> In v7.7 there is no <code>WorkSpace</code> model, table, or <code>getActiveWorkSpace()</code> helper (<code>PosDiscount::scopeForWorkspace()</code> at <code>PosDiscount.php:53-56</code> simply checks <code>created_by = creatorId()</code>).</li>
+          <li><strong>Tenant scoping:</strong> <code>creatorId()</code> (<code>app/Helpers/Helper.php:19-28</code>) returns <code>Auth::user()-&gt;id</code> for <code>superadmin</code>/<code>company</code> or <code>Auth::user()-&gt;created_by</code> for sub-users (crashes if called when unauthenticated).</li>
+          <li><strong>Module &amp; quota tracking:</strong> <code>UserActiveModule</code> links companies to active packages; <code>PlanModuleCheck</code> (<code>app/Http/Middleware/PlanModuleCheck.php:17-73</code>) redirects expired companies to <code>plans.index</code> and logs out sub-users of expired companies.</li>
+          <li><strong>Observed flaws:</strong>
+            <ul>
+              <li><strong>No global scopes</strong> on tenant models &mdash; missed manual <code>created_by</code> checks directly cause cross-tenant IDORs.</li>
+              <li><code>users.email</code> has <strong>no DB-level unique constraint</strong> (<code>0001_01_01_000000_create_users_table.php:20</code>); staff emails can collide across companies and break <code>AuthApiController::login()</code> (<code>:33</code>).</li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. AUTH, RBAC & SECURITY BUGS -->
+  <section class="report-sec" id="sec-security">
+    <div class="sec-head">
+      <h2>4. Authentication, RBAC &amp; Code-Verified Security Bugs</h2>
+      <div class="filter-bar" id="secFilter">
+        <button class="pill active" data-target="all">All Findings</button>
+        <button class="pill" data-target="zolo">Zolo Bugs</button>
+        <button class="pill" data-target="workdo">WorkDo Bugs</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:10%;">Project</th>
+            <th style="width:11%;">Severity</th>
+            <th style="width:27%;">Vulnerability / Defect</th>
+            <th style="width:52%;">Exact File, Line &amp; Technical Evidence</th>
+          </tr>
+        </thead>
+        <tbody id="secTableBody">
+          <tr data-proj="zolo">
+            <td><span class="badge b-blue">Zolo</span></td>
+            <td><span class="badge b-rose">Critical</span></td>
+            <td><strong>Email 2FA Pre-Login Bypass &amp; Weak Check</strong></td>
+            <td><code>LoginController.php:155-175, 214-229</code> calls <code>Auth::attempt()</code> / <code>Auth::login()</code> <em>before</em> redirecting to <code>/2fa</code>. <code>AuthController::twoFactorAuthenticationCode()</code> (<code>:197-220</code>) skips non-admin roles, uses loose <code>==</code> on plaintext <code>two_factor_secret</code>, lacks null check on <code>$user</code>, never clears secret, and never regenerates session ID.</td>
+          </tr>
+          <tr data-proj="zolo">
+            <td><span class="badge b-blue">Zolo</span></td>
+            <td><span class="badge b-rose">Critical</span></td>
+            <td><strong>Raw SQL Interpolation in Search</strong></td>
+            <td>Direct string concatenation <code>LIKE '%" . $search . "%'</code> in <code>DiaryController.php:110,298</code>, <code>DriverHelperController.php:373</code>, <code>NotificationController.php:258</code>, and <code>ReportsController.php:199,205</code>, plus unvalidated <code>sort</code> in <code>ExpenseController.php:112,161</code> &amp; <code>AttendanceController.php:133,177</code>.</td>
+          </tr>
+          <tr data-proj="zolo">
+            <td><span class="badge b-blue">Zolo</span></td>
+            <td><span class="badge b-amber">High</span></td>
+            <td><strong>License &amp; Auth Surface Gaps</strong></td>
+            <td><code>FeaturesService::isAnimazonLicenseActive()</code> (<code>:20-26</code>) defaults <code>animazon_license=true</code>, bypassing all paid feature gating. <code>Auth::routes()</code> leaves <code>RegisterController</code> active (<code>routes/web.php:110</code>); <code>/email/verify</code> override (<code>:132</code>) has no <code>auth</code> middleware; <code>StudentApiController::login()</code> (<code>:160</code>) comments out <code>hasRole('Student')</code>; API login throttle is <code>1000/min</code>.</td>
+          </tr>
+          <tr data-proj="zolo">
+            <td><span class="badge b-blue">Zolo</span></td>
+            <td><span class="badge b-amber">Medium</span></td>
+            <td><strong>Stored HTML Rendering &amp; Reset Rule</strong></td>
+            <td><code>routes/web.php:1104-1143</code> &amp; <code>terms_conditions.blade.php:211-217</code> output unescaped <code>htmlspecialchars_decode(...)</code>; <code>ResetPasswordController</code> uses 8-char default instead of <code>PasswordService::rules()</code> (12-char).</td>
+          </tr>
+          <tr data-proj="workdo">
+            <td><span class="badge b-purple">WorkDo</span></td>
+            <td><span class="badge b-rose">Critical</span></td>
+            <td><strong>Global Secret Leak via Inertia Props</strong></td>
+            <td><code>HandleInertiaRequests::share()</code> (<code>app/Http/Middleware/HandleInertiaRequests.php:79-80</code>) passes <code>getAdminAllSetting()</code> &amp; <code>getCompanyAllSetting($user-&gt;id)</code> with <code>$publicOnly = false</code> to <em>every</em> logged-in user (including clients/vendors/staff), exposing SMTP passwords, AWS S3/Wasabi keys, Pusher secrets, and AI API keys in page props.</td>
+          </tr>
+          <tr data-proj="workdo">
+            <td><span class="badge b-purple">WorkDo</span></td>
+            <td><span class="badge b-rose">Critical</span></td>
+            <td><strong>RBAC Privilege Escalation</strong></td>
+            <td><code>RoleController::store()/update()</code> (<code>:55-64, 94-103</code>) calls <code>$role-&gt;syncPermissions($request-&gt;permissions)</code> validated only by <code>exists:permissions,name</code> &mdash; any company admin with <code>create-roles</code> can grant themselves <code>superadmin</code> permissions (<code>manage-plans</code>, <code>approve-bank-transfer-requests</code>). <code>UserController::store()</code> (<code>:84,107</code>) accepts arbitrary <code>role</code> IDs without ownership checks.</td>
+          </tr>
+          <tr data-proj="workdo">
+            <td><span class="badge b-purple">WorkDo</span></td>
+            <td><span class="badge b-rose">Critical</span></td>
+            <td><strong>Multiple Cross-Tenant IDORs</strong></td>
+            <td>Missing <code>created_by == creatorId()</code> checks in <code>UserController::update/destroy</code> (<code>:141-184</code>), <code>RoleController::edit/update/destroy</code> (<code>:71-121</code>), <code>SalesInvoiceController::destroy/post/print</code> (<code>:268-448</code>), <code>BankTransferController::update/destroy</code> (<code>:96,131</code>), and <code>AuthApiController::editProfile</code> (<code>:132-136</code> accepts any <code>$request-&gt;user_id</code>).</td>
+          </tr>
+          <tr data-proj="workdo">
+            <td><span class="badge b-purple">WorkDo</span></td>
+            <td><span class="badge b-rose">Critical</span></td>
+            <td><strong>Stored XSS, Zip-Slip &amp; Unverified Webhook</strong></td>
+            <td><code>dangerouslySetInnerHTML</code> on ticket/reply HTML in <code>ChatMessage.tsx:77</code>, <code>tickets/show.tsx:115</code>, and <code>subscription-layout.tsx:698</code>; <code>ModuleController::installSinglePackage()</code> (<code>:248-360</code>) extracts ZIPs without Zip-Slip validation and runs <code>chmod(..., 0777)</code>; <code>MetaController::handleWebhook()</code> has no HMAC verification; unauthenticated <code>GET /storage-link</code> (<code>routes/web.php:219</code>).</td>
+          </tr>
+          <tr data-proj="workdo">
+            <td><span class="badge b-purple">WorkDo</span></td>
+            <td><span class="badge b-amber">High</span></td>
+            <td><strong>SQLi, Session Flags, API &amp; Dead Deps</strong></td>
+            <td><code>ReportService.php:27,105</code> interpolates <code>$asOfDate</code> into <code>DB::raw</code>; 5+ controllers pass raw <code>request('sort')</code> to <code>orderBy()</code>; <code>session.same_site = null</code> &amp; <code>encrypt = false</code>; <code>/api/login</code> unthrottled &amp; Sanctum tokens never expire; <code>SettingController::mailNotificationStore()</code> lacks <code>can()</code>; <code>google2fa-laravel</code> &amp; <code>socialite</code> are unused deps.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 5. BILLING & GATEWAYS -->
+  <section class="report-sec" id="sec-billing">
+    <div class="sec-head">
+      <h2>5. Plans, Subscriptions, Coupons &amp; Payment Gateways</h2>
+      <span class="badge b-blue">Monetization Engine</span>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <h3>Zolo Monetization (<code>PackageController</code>, <code>SubscriptionController</code>)</h3>
+        <ul>
+          <li><strong>Dual Plan Model:</strong> <code>App\Models\Package</code> supports <code>type = 0</code> (<strong>Prepaid</strong> fixed charges/limits/days) and <code>type = 1</code> (<strong>Postpaid metered</strong> per-student/staff charge prorated by usage days via <code>SubscriptionService::createSubscriptionBill()</code> and daily <code>SubscriptionBillCron</code>).</li>
+          <li><strong>Full Invoice Lifecycle:</strong> <code>Subscription</code> + <code>SubscriptionBill</code> generate cycle bills, PDF receipts (<code>bill_receipt()</code>), offline Cash/Cheque recording (<code>bill_payment_store()</code>), upcoming cycle queuing, immediate switches, and unpaid overdue lockouts.</li>
+          <li><strong>Encrypted Credentials &amp; Async Webhooks:</strong> <code>PaymentConfiguration</code> uses Laravel <code>'encrypted'</code> cast on <code>secret_key</code> &amp; <code>webhook_secret_key</code> (scoped <code>school_id = null</code> on <code>mysql</code> for SaaS, per-school on <code>school</code> DB for fees). <code>SubscriptionWebhookController</code> (1,354L) and <code>WebhookController</code> (1,125L) verify Stripe/Razorpay/Paystack/Flutterwave signatures asynchronously.</li>
+          <li><strong>Missing:</strong> No Coupon/Discount code system, no PayPal gateway, and no self-service Bank Transfer receipt-approval order workflow.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>WorkDo Monetization (<code>PlanController</code>, <code>CouponController</code>, <code>BankTransferPaymentController</code>)</h3>
+        <ul>
+          <li><strong>Prepaid + Custom Plan Builder:</strong> <code>Plan</code> supports monthly/yearly flat pricing, trial days, storage limit (GB to KB), JSON <code>modules</code>, and <code>custom_plan</code> (per-user, per-GB, per-module pricing). State mutates <code>users.active_plan</code> directly (no separate <code>SubscriptionBill</code> ledger).</li>
+          <li><strong>Coupons Engine:</strong> <code>Coupon</code> + <code>UserCoupon</code> (<code>CouponController.php</code>) support <code>percentage</code>/<code>flat</code>/<code>fixed</code> discounts, global &amp; per-user redemption limits, min/max spend, expiry dates, and <code>included_module</code>/<code>excluded_module</code> rules.</li>
+          <li><strong>Bank Transfer Approval &amp; Gateway Packages:</strong> Tenants upload payment proofs to <code>BankTransferPaymentController</code> (<code>status = pending</code>); SuperAdmin approves/rejects via <code>update()</code>/<code>reject()</code> which runs <code>assignPlan()</code> and creates an <code>Order</code>. Stripe (<code>3,678</code>L) and PayPal (<code>3,990</code>L) are drop-in packages activating plans synchronously on redirect callbacks (no async webhooks).</li>
+          <li><strong>Weakness:</strong> Credentials stored plaintext in <code>settings</code>; giant multi-addon gateway controllers.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. ADDONS, INSTALLER & UPDATER -->
+  <section class="report-sec" id="sec-addons">
+    <div class="sec-head">
+      <h2>6. Addons, Installer &amp; Auto-Updater</h2>
+      <span class="badge b-blue">Modularity &amp; Lifecycle</span>
+    </div>
+    <details class="evidence" open>
+      <summary>
+        <span>Addons &amp; Feature Gating: Static In-Repo (Zolo) vs. Dynamic Drop-In Packages (WorkDo)</span>
+        <span class="badge b-purple">Package Loader</span>
+      </summary>
+      <div class="ev-body">
+        <ul>
+          <li><strong>Zolo (<code>app/Addons/</code>):</strong> 5 native addons (<code>GpsTransport</code> 61 files, <code>Canteen</code> 32, <code>Hostel</code> 29, <code>Library</code> 29, <code>PhotoBooth</code> 7, plus <code>Concerns</code> 3 &amp; <code>AddonRegistry.php</code>). Service providers are hardcoded in <code>config/app.php:206-212</code>; permissions must be registered in <code>AddonRegistry::PERMISSIONS</code> because <code>SchoolDataService::createPermissions()</code> deletes unlisted permissions. <code>AddonController</code> sells commercial addon SKUs (<code>Addon</code>/<code>AddonSubscription</code>), not ZIP uploads.</li>
+          <li><strong>WorkDo (<code>packages/workdo/*</code>):</strong> 9 active modules (<code>Account</code>, <code>Hrm</code>, <code>Lead</code>, <code>Taskly</code>, <code>Pos</code>, <code>ProductService</code>, <code>LandingPage</code>, <code>Paypal</code>, <code>Stripe</code>). <code>PackageServiceProvider</code> globs <code>composer.json</code> PSR-4 namespaces dynamically; <code>ModuleController</code> uploads ZIPs, validates parent/child dependencies in <code>module.json</code>, runs migrations/seeders, and toggles <code>AddOn.is_enable</code>. Host React shell auto-loads package Pages, menus, buttons, form fields, and settings via <code>import.meta.glob</code>.</li>
+        </ul>
+      </div>
+    </details>
+    <details class="evidence">
+      <summary>
+        <span>Installer &amp; Auto-Updater Comparison</span>
+        <span class="badge b-amber">Deployment Ops</span>
+      </summary>
+      <div class="ev-body">
+        <ul>
+          <li><strong>Zolo Installer:</strong> Modified <code>packages/laravel-wizard-installer</code> (Blade) + <code>InstallerController</code>. Note a dangling <code>InstallFinishController.php:22-24</code> check redirecting to nonexistent <code>install.purchase-code.index</code> when <code>APPSECRET</code> is unset. No CLI <code>app:install</code> command.</li>
+          <li><strong>Zolo Updater:</strong> <code>SystemUpdateController</code> extracts uploaded <code>source_code.zip</code> over <code>base_path()</code>, but line 22 runs <code>abort_if(app()-&gt;isProduction(), 404)</code>, `$current_version` is undefined at line 114, and it does not run <code>migrate:school</code> for tenant DBs.</li>
+          <li><strong>WorkDo Installer &amp; Updater:</strong> Core <code>InstallerController</code> (Inertia) installs packages sorted by <code>priority</code> via <code>migrate:fresh --force</code> + <code>package:seed</code>, paired with CLI <code>php artisan app:install</code> (<code>InstallCommand.php</code>). <code>UpdaterController</code> (<code>routes/updater.php</code>) scans pending core + package migrations and executes <code>migrate</code> + <code>db:seed</code> from UI.</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+
+  <!-- 7. FRONTEND, OPS, AI & COMMS -->
+  <section class="report-sec" id="sec-frontend">
+    <div class="sec-head">
+      <h2>7. Frontend Stack, SaaS Operational Features, AI &amp; Domain Footprint</h2>
+      <span class="badge b-purple">Product &amp; UX Capabilities</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:22%;">Capability</th>
+            <th style="width:39%;">Zolo SmartSchool</th>
+            <th style="width:39%;">WorkDo Dash SaaS 7.7</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Frontend UI &amp; Build</strong></td>
+            <td>286 Blade templates; Admin uses Bootstrap 4.3.1 + jQuery 3.4.1 + Bootstrap Table (<code>vendor.bundle.base.js</code>); <code>public/assets/vendor/bootstrap4.6</code> (4.6.0); Public/School site uses Bootstrap 5.0.2; unused Vue 2 Mix + Vite scaffolds</td>
+            <td>Inertia 2 + React 18 + TypeScript (<code>strict: true</code>) + Tailwind 3 + 17 Radix UI primitives + Recharts + FullCalendar 6 + TipTap 3 + Vite 5 code splitting + auto 419 CSRF retry</td>
+          </tr>
+          <tr>
+            <td><strong>Storage &amp; Media</strong></td>
+            <td><code>UploadService</code> hardcoded to <code>public</code> disk (<code>{school_id}/{folder}</code>), blocks <code>svg/xml</code> &amp; re-encodes raster images. No S3/Wasabi switcher, no Media Library UI, no storage quota</td>
+            <td>Spatie MediaLibrary v11 (<code>MediaController</code>) with folders, multi-upload, per-tenant quota checks, and runtime <strong>Local / AWS S3 / Wasabi</strong> switcher (<code>DynamicStorageService</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>AI Integration</strong></td>
+            <td><strong>None</strong> (0 LLM/AI integrations in codebase)</td>
+            <td><strong>3-Step NL-to-SQL AI Agent</strong> (<code>AIAgentService</code> 591L): BYOK <strong>OpenAI, Anthropic, Google Gemini</strong>, read-only SQL planner, blocks 14 sensitive tables &amp; 16 secret columns, enforces <code>created_by</code> &amp; Spatie permissions, floating UI launcher</td>
+          </tr>
+          <tr>
+            <td><strong>Helpdesk &amp; Chat</strong></td>
+            <td><code>ContactInquiryController</code> (no reply flow) + read-only contact card. Mobile chat APIs in <code>ApiController</code> + Ratchet WS server (unauthenticated WS); <strong>no Web Chat UI</strong></td>
+            <td>Full <strong>Helpdesk Ticketing</strong> (<code>HelpdeskTicketController</code>, categories, priorities, <code>is_internal</code> notes) + <strong>Real-time Web Messenger</strong> (Echo + Pusher, 3 pinned chats, edits, presence)</td>
+          </tr>
+          <tr>
+            <td><strong>Email &amp; Notifications</strong></td>
+            <td>Single-language TinyMCE strings in settings (7 templates) + <strong>FCM HTTP v1</strong> push notifications (<code>OverDueFees</code>, role/user targeting)</td>
+            <td>Multi-language <code>EmailTemplate</code> (TipTap) + <code>NotificationTemplate</code> + <strong>27 mail provider presets</strong> (<code>config/email-providers.php</code>) + per-event toggles</td>
+          </tr>
+          <tr>
+            <td><strong>CMS, SEO, Cache, GDPR</strong></td>
+            <td>SaaS Landing + <strong>Multi-Tenant School Websites</strong> (custom domain/subdomain microsites). Bare <code>GET /cache-flush</code>, hardcoded 4 <code>og:*</code> tags, <strong>no GDPR Cookie banner</strong></td>
+            <td>9-block ordered SaaS CMS + Per-addon Marketplace + Newsletter CRM (Geo-IP). Dynamic <strong>SEO Meta tags</strong>, <strong>Cache size + Optimize UI</strong>, <strong>GDPR Cookie Consent + CSV audit export</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Backup &amp; Restore</strong></td>
+            <td><strong>DatabaseBackupController (702L):</strong> Scoped SQL+Media ZIP backup with <strong>HMAC-SHA256</strong> manifest signing, SQL allowlist, and transactional restore</td>
+            <td><strong>None</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 8. CODE QUALITY & TESTS -->
+  <section class="report-sec" id="sec-quality">
+    <div class="sec-head">
+      <h2>8. Code Quality, Patterns, Performance &amp; Testing / CI</h2>
+      <span class="badge b-amber">Engineering Health</span>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <h3>Zolo Code Quality Findings</h3>
+        <ul>
+          <li><strong>God Controllers &amp; DI Bloat:</strong> <code>TeacherApiController</code> (3,134L, 29 ctor deps, duplicate <code>$files</code>), <code>TimetableController</code> (2,500L, 15 deps, raw <code>$request-&gt;all()</code> in <code>store()</code>), <code>ReportsController</code> (2,147L, 27 deps, duplicate <code>StudentInterface</code>), <code>StudentApiController</code> (1,785L, 26 deps), <code>ApiController</code> (1,771L, 22 deps), <code>SchoolController</code> (1,603L), <code>SubscriptionController</code> (1,593L), <code>FeesController</code> (1,538L), and base <code>Controller</code> (877L, 7 ctor deps).</li>
+          <li><strong><code>ResponseService::exit()</code> Hazard:</strong> <code>ResponseService.php:17-207</code> calls <code>-&gt;send(); exit();</code> directly inside controllers &mdash; e.g., <code>SubscriptionController::plan()</code> calls <code>DB::beginTransaction()</code> (<code>:157</code>) then exits at <code>:164</code> without rollback; <code>prepaid_plan()</code> calls <code>DB::rollBack()</code> (<code>:246</code>) without <code>beginTransaction()</code>.</li>
+          <li><strong>N+1 &amp; Query Bugs:</strong> <code>User::getRoleAttribute()</code> (<code>:374-382</code>, in <code>$appends</code>) runs <code>$this-&gt;roles()-&gt;first()</code> on every User even when <code>roles</code> is eager-loaded; <code>ExpenseController.php:156</code> runs <code>$sql-&gt;get()-&gt;count()</code>; <code>SaaSRepository::upsert()</code> (<code>:81</code>) appends <code>['school_id']</code> nested array; <code>Controller.php:155</code> has ungrouped <code>orWhere</code> domain query.</li>
+          <li><strong>Modern Contrast:</strong> <code>TimetableGenerationService.php</code> (1,040L) and <code>app/Addons/*</code> (<code>BelongsToSchool</code>, <code>RespondsToBootstrapTable</code>) are clean.</li>
+          <li><strong>Typing &amp; CI:</strong> Only 2/690 PHP files use <code>strict_types=1</code>; 2 FormRequests; CI exists (<code>.github/workflows/ci.yml</code>) with 6 tests, no Larastan/Pint, CI lacks <code>migrate</code> step, and <code>TimetableV2GenerationTest</code> hardcodes <code>zolo_schools_3_demo</code>.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>WorkDo Code Quality Findings</h3>
+        <ul>
+          <li><strong>Strengths:</strong> 31+ dedicated <code>FormRequest</code> classes, clean package service separation in most modules, 52 models using Laravel 11+ <code>casts()</code>, and TypeScript <code>"strict": true</code> enforced in <code>npm run build</code>.</li>
+          <li><strong>Oversized Files &amp; Helper Coupling:</strong> <code>PaypalController</code> (3,990L), <code>StripeController</code> (3,678L), <code>JournalService</code> (2,938L), <code>BankTransactionsService</code> (990L), and global <code>Helper.php</code> (803L) caching and querying directly. Zero <code>JsonResource</code> classes across API endpoints.</li>
+          <li><strong>N+1 Loops &amp; Missing Transactions:</strong> <code>Hrm\PayrollController::runPayroll()</code> runs 6+ queries and synchronous emails per employee inside <code>foreach</code>; <code>Taskly\ProjectController</code> &amp; <code>TaskApiController</code> run per-row counts/queries in <code>transform()</code>; <code>PosController::index()</code> sums items per row; <code>JournalService</code> re-queries validated accounts; <code>SalesInvoiceController::store()</code> lacks <code>DB::beginTransaction()</code>.</li>
+          <li><strong>Schema / Ghost Bugs:</strong> <code>Hrm\Models\Employee.php:20</code> puts <code>'shift_id'</code> in <code>$fillable</code> while DB column is <code>'shift'</code>; <code>BankTransfer::generateTransferNumber()</code> increments across all tenants; <code>Account\EventServiceProvider</code> &amp; <code>PaypalController</code> import uninstalled modules (<code>Retainer</code>, <code>MedicalLabManagement</code>, <code>Holidayz</code>).</li>
+          <li><strong>Typing &amp; CI:</strong> 0/1,212 PHP files declare <code>strict_types=1</code>; 9 stock Breeze/Example tests; 0 module tests; <strong>no CI workflow</strong>; Pint installed but no Larastan/ESLint.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. WHAT ZOLO NEEDS TO IMPROVE -->
+  <section class="report-sec" id="sec-improve">
+    <div class="sec-head">
+      <h2>9. Prioritized Improvement Roadmap for Zolo SmartSchool</h2>
+      <span class="badge b-rose">Action Plan</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:9%;">Priority</th>
+            <th style="width:28%;">Area to Improve</th>
+            <th style="width:63%;">Concrete Action &amp; Target Files</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="badge b-rose">P0</span></td>
+            <td><strong>Fix Email 2FA Bypass</strong></td>
+            <td>Defer <code>Auth::login()</code> until after OTP verification in <code>LoginController.php</code>; verify hashed OTP with <code>hash_equals</code>, clear <code>two_factor_secret</code>, regenerate session ID, and enforce for all 2FA-enabled roles in <code>AuthController.php</code> &amp; <code>CheckTwoFactorAuthenticated.php</code>.</td>
+          </tr>
+          <tr>
+            <td><span class="badge b-rose">P0</span></td>
+            <td><strong>Patch Raw SQLi &amp; Sort Params</strong></td>
+            <td>Replace string-concatenated <code>LIKE '%$search%'</code> with bound parameters in <code>DiaryController.php:110,298</code>, <code>DriverHelperController.php:373</code>, <code>NotificationController.php:258</code>, and <code>ReportsController.php:199,205</code>; whitelist <code>sort</code> in <code>ExpenseController</code> &amp; <code>AttendanceController</code>.</td>
+          </tr>
+          <tr>
+            <td><span class="badge b-rose">P0</span></td>
+            <td><strong>Fix Cron, Middleware &amp; Auth Exposure</strong></td>
+            <td>Replace <code>DB::on('school')</code> with <code>DB::connection('school')</code> in <code>SubscriptionBillCron.php:221,225</code>; fix <code>ToInstallMiddleware</code> session order; check <code>installed=1</code> in <code>APISwitchDatabase</code>; remove unused <code>RegisterController</code> &amp; unauthenticated <code>/email/verify</code> override; uncomment <code>hasRole('Student')</code> in <code>StudentApiController::login</code>; tighten API auth rate limits; audit <code>ANIMAZON_LICENSE=true</code>.</td>
+          </tr>
+          <tr>
+            <td><span class="badge b-amber">P1</span></td>
+            <td><strong>Eliminate <code>ResponseService::exit()</code></strong></td>
+            <td>Return standard Laravel <code>Response</code> / <code>JsonResponse</code> objects or HTTP exceptions instead of <code>-&gt;send(); exit();</code> so DB transactions, terminable middleware, and PHPUnit tests execute safely.</td>
+          </tr>
+          <tr>
+            <td><span class="badge b-amber">P1</span></td>
+            <td><strong>Decompose God Controllers &amp; Fix N+1s</strong></td>
+            <td>Split <code>TeacherApiController</code> (3,134L), <code>TimetableController</code> (2,500L), <code>ReportsController</code> (2,147L), <code>SubscriptionController</code>, and <code>FeesController</code> using <code>FormRequest</code>s &amp; Services. Fix <code>User::getRoleAttribute()</code> N+1, <code>SaaSRepository::upsert()</code> bug, <code>ExpenseController</code> memory count, and <code>Controller.php:155</code> <code>orWhere</code> grouping.</td>
+          </tr>
+          <tr>
+            <td><span class="badge b-amber">P1</span></td>
+            <td><strong>Strengthen CI, Static Analysis &amp; Tests</strong></td>
+            <td>Add <code>larastan/larastan</code> &amp; <code>laravel/pint</code>; run migrations in <code>.github/workflows/ci.yml</code>; add feature tests for Auth/2FA, School Provisioning, Billing/Webhooks, and Addons; fix <code>TimetableV2GenerationTest</code> hardcoded DB.</td>
+          </tr>
+          <tr>
+            <td><span class="badge b-blue">P2</span></td>
+            <td><strong>High-ROI SaaS Ops &amp; Monetization</strong></td>
+            <td>Add <strong>Coupons</strong>, <strong>Bank Transfer proof approval</strong>, <strong>School Impersonation</strong>, <strong>Login History</strong>, <strong>Helpdesk Ticketing</strong>, <strong>S3/Wasabi storage driver</strong>, <strong>SEO Meta + Cache/Optimize UI</strong>, <strong>GDPR Cookie Consent</strong>, and a <strong>Web Chat UI</strong> over existing chat tables.</td>
+          </tr>
+          <tr>
+            <td><span class="badge b-blue">P2</span></td>
+            <td><strong>Unify Frontend Assets</strong></td>
+            <td>Standardize Bootstrap versions across Admin/Vendor/Public (currently 4.3.1, 4.6.0, and 5.0.2), remove dead Mix/Vue 2 scaffolds, or plan a staged Vite/Inertia migration for new modules.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 10. MODULE PORTABILITY -->
+  <section class="report-sec" id="sec-portability">
+    <div class="sec-head">
+      <h2>10. Can We Copy Modules from WorkDo Dash SaaS 7.7 into Zolo SmartSchool?</h2>
+      <span class="badge b-rose">Direct Copy: Not Viable</span>
+    </div>
+
+    <div class="callout c-rose">
+      <strong>Direct Copy-Paste Verdict: NO (0% Runnable).</strong> Dropping any folder from <code>workdo-dash-saas-7.7\packages\workdo\*</code> into <code>PHP_CODE\app\Addons\</code> or <code>packages\</code> will fail at route loading, migration, rendering, and permissions. <strong>Selective Backend-Logic Porting + Native Blade UI Rewrite: YES</strong> for gaps like Coupons, Bank Transfer approval, Helpdesk, or (with heavy refactoring) Account / Taskly.
+    </div>
+
+    <details class="evidence" open>
+      <summary>
+        <span>8 Verified Technical Blockers Preventing Direct Copy-Paste</span>
+        <span class="badge b-rose">8 Hard Blockers</span>
+      </summary>
+      <div class="ev-body">
+        <ul>
+          <li><strong>1. 100% UI Stack Incompatibility:</strong> All 9 WorkDo packages render Inertia + React + TypeScript + Tailwind + Radix UI (<code>409</code> <code>.tsx</code> pages, <code>0</code> <code>.blade.php</code> files) via <code>vite.config.js</code> + Ziggy <code>route()</code>. Zolo renders Blade + Bootstrap 4.3.1 + jQuery + <code>bootstrap-table</code>.</li>
+          <li><strong>2. Database Table Collisions:</strong> WorkDo migrations wrap creation in <code>if (!Schema::hasTable(...))</code>. <code>Hrm</code> collides with <strong>4 Zolo tables</strong> (<code>shifts</code>, <code>announcements</code>, <code>attendances</code>, <code>holidays</code>) and <code>Account</code> collides with <strong>2 Zolo tables</strong> (<code>expense_categories</code>, <code>expenses</code>), silently skipping creation and crashing queries.</li>
+          <li><strong>3. Tenancy &amp; <code>users</code> Schema Mismatch:</strong> WorkDo queries <code>created_by</code>, <code>creatorId()</code>, <code>users.name</code>, and <code>users.type</code> on a single DB. Zolo uses multi-DB switching (<code>SwitchDatabase</code> / <code>BelongsToSchool</code>) and <code>users.first_name</code> / <code>last_name</code> / <code>school_id</code>.</li>
+          <li><strong>4. Missing Middleware &amp; Global Helpers:</strong> WorkDo package routes require <code>PlanModuleCheck:*</code>, <code>api.json</code>, and <code>App\Helpers\Helper.php</code> (<code>creatorId</code>, <code>company_setting</code>, <code>admin_setting</code>, <code>Module_is_active</code>, <code>upload_file</code>).</li>
+          <li><strong>5. Spatie Permission Schema &amp; Hard Pruning:</strong> WorkDo seeders insert non-nullable <code>add_on</code>, <code>module</code>, <code>label</code> columns absent in Zolo's <code>permissions</code> table, and <code>SchoolDataService::createPermissions()</code> (<code>:415</code>) deletes any permission not listed in <code>AddonRegistry</code>.</li>
+          <li><strong>6. Master vs. Tenant DB Split:</strong> Zolo tenant provisioning (<code>SchoolDataService::createDatabaseMigration()</code>) only executes <code>database/migrations/schools/</code>.</li>
+          <li><strong>7. Cross-Package &amp; Ghost Dependencies:</strong> <code>Account</code>, <code>Stripe</code>, and <code>Paypal</code> import uninstalled WorkDo modules (<code>Retainer</code>, <code>MedicalLabManagement</code>, <code>Holidayz</code>) and WorkDo core models (<code>Warehouse</code>, <code>SalesInvoice</code>).</li>
+          <li><strong>8. Route &amp; Functional Overlap:</strong> <code>LandingPage</code> registers <code>GET /</code> (colliding with Zolo's <code>Controller@index</code>); <code>Hrm</code>, <code>Pos</code>, <code>Stripe</code>, and <code>Paypal</code> duplicate Zolo's existing HR/Payroll, <code>Canteen</code> POS, and <code>PaymentService</code>/<code>SubscriptionWebhookController</code>.</li>
+        </ul>
+      </div>
+    </details>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:21%;">WorkDo Module / Feature</th>
+            <th style="width:14%;">Recommendation</th>
+            <th style="width:14%;">Effort (1 Dev)</th>
+            <th style="width:51%;">Porting Strategy &amp; Specific Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Coupons</strong> (<code>CouponController</code>)</td>
+            <td><span class="badge b-emerald">Port (High ROI)</span></td>
+            <td>3–4 days</td>
+            <td>Master DB (<code>mysql</code>); wire <code>Coupon</code>/<code>UserCoupon</code> into Zolo's <code>SubscriptionController</code> &amp; <code>AddonController</code> + build Bootstrap 4 Blade CRUD.</td>
+          </tr>
+          <tr>
+            <td><strong>Bank Transfer Approval</strong> (<code>BankTransferPaymentController</code>)</td>
+            <td><span class="badge b-emerald">Port (High ROI)</span></td>
+            <td>3–4 days</td>
+            <td>Master DB (<code>mysql</code>); add receipt upload &amp; SuperAdmin approve/reject flow for school subscription &amp; addon bills.</td>
+          </tr>
+          <tr>
+            <td><strong>Helpdesk Ticketing</strong> (<code>Helpdesk*Controller</code>)</td>
+            <td><span class="badge b-emerald">Port (High ROI)</span></td>
+            <td>1–1.5 weeks</td>
+            <td>Master DB (<code>mysql</code>) for School Admin &harr; SuperAdmin support; rewrite TSX to Blade and <strong>sanitize reply HTML</strong> (fix WorkDo's XSS).</td>
+          </tr>
+          <tr>
+            <td><strong>Taskly</strong> (<code>packages/workdo/Taskly</code>)</td>
+            <td><span class="badge b-amber">Optional Port</span></td>
+            <td>2.5–3.5 weeks</td>
+            <td>15 tables, <strong>0 table collisions</strong>; swap <code>created_by</code> to <code>BelongsToSchool</code>, fix N+1s in <code>ProjectController</code>/<code>TaskApiController</code>, rewrite 35 TSX views to Blade.</td>
+          </tr>
+          <tr>
+            <td><strong>Account</strong> (<code>packages/workdo/Account</code>)</td>
+            <td><span class="badge b-amber">Heavy Port</span></td>
+            <td>6–8 weeks</td>
+            <td>27 tables; rename colliding <code>expenses</code>/<code>expense_categories</code>, strip <code>Retainer</code>/<code>MedicalLabManagement</code> ghost imports from <code>JournalService</code>/<code>EventServiceProvider</code>, fix <code>BankTransfer</code> IDORs, rewrite 73 TSX pages.</td>
+          </tr>
+          <tr>
+            <td><strong>LandingPage</strong> (<code>packages/workdo/LandingPage</code>)</td>
+            <td><span class="badge b-blue">Partial Inspiration</span></td>
+            <td>1–1.5 weeks</td>
+            <td>Borrow block ordering &amp; custom pages inside Zolo's <code>WebSettingsController</code>; keep Zolo's multi-tenant School Websites intact.</td>
+          </tr>
+          <tr>
+            <td><strong>Hrm</strong> (<code>packages/workdo/Hrm</code>)</td>
+            <td><span class="badge b-rose">Do NOT Port</span></td>
+            <td>8–10+ weeks</td>
+            <td>4 table collisions (<code>shifts</code>, <code>announcements</code>, <code>attendances</code>, <code>holidays</code>) + 150 TSX pages + redundant with Zolo's <code>Staff</code>/<code>Payroll</code>/<code>Leave</code>/<code>Shift</code>/<code>StaffAttendance</code>. Enhance native Zolo modules instead.</td>
+          </tr>
+          <tr>
+            <td><strong>Pos</strong> (+ <code>ProductService</code>)</td>
+            <td><span class="badge b-rose">Do NOT Port</span></td>
+            <td>2.5–3 weeks</td>
+            <td>Redundant with Zolo's native <code>Canteen</code> POS + Inventory + Wallet; requires porting <code>ProductService</code> too.</td>
+          </tr>
+          <tr>
+            <td><strong>Stripe / Paypal</strong></td>
+            <td><span class="badge b-rose">Do NOT Port</span></td>
+            <td>&mdash;</td>
+            <td>Zolo's <code>PaymentService</code> + <code>SubscriptionWebhookController</code> is architecturally safer (encrypted keys + signed async webhooks vs WorkDo's plaintext + session callbacks). Add PayPal as a new <code>PaymentInterface</code> driver if needed (~2 days).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var searchInput = document.getElementById('globalSearch');
+  var pills = document.querySelectorAll('#secFilter .pill');
+  var secRows = document.querySelectorAll('#secTableBody tr');
+  var activeProj = 'all';
+
+  pills.forEach(function (pill) {
+    pill.addEventListener('click', function () {
+      pills.forEach(function (p) { p.classList.remove('active'); });
+      pill.classList.add('active');
+      activeProj = pill.getAttribute('data-target');
+      applyFilters();
+    });
+  });
+
+  function applyFilters() {
+    var q = (searchInput.value || '').trim().toLowerCase();
+    secRows.forEach(function (tr) {
+      var projMatch = activeProj === 'all' || tr.getAttribute('data-proj') === activeProj;
+      var textMatch = !q || tr.textContent.toLowerCase().indexOf(q) !== -1;
+      tr.classList.toggle('hidden-by-filter', !(projMatch && textMatch));
+    });
+
+    document.querySelectorAll('section.report-sec').forEach(function (sec) {
+      if (!q) {
+        sec.classList.remove('hidden-by-filter');
+        return;
+      }
+      var match = sec.textContent.toLowerCase().indexOf(q) !== -1;
+      sec.classList.toggle('hidden-by-filter', !match);
+    });
+  }
+
+  searchInput.addEventListener('input', applyFilters);
+
+  document.getElementById('expandAllBtn').addEventListener('click', function () {
+    document.querySelectorAll('details.evidence').forEach(function (d) { d.open = true; });
+  });
+  document.getElementById('collapseAllBtn').addEventListener('click', function () {
+    document.querySelectorAll('details.evidence').forEach(function (d) { d.open = false; });
+  });
+})();
+</script>
+</body>
+</html>

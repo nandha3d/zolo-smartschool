@@ -465,7 +465,6 @@ fieldset:disabled .btn {
 .card-header {
   background: #F8FAFC !important;
   border-bottom: 1px solid var(--zolo-border) !important;
-  border-left: 4px solid var(--theme-color, #22577A) !important;
   padding: 12px 18px !important;
 }
 .card-title,
@@ -3791,6 +3790,49 @@ textarea.form-control {
 .zolo-section-divider i {
   color: var(--theme-color, #22577A) !important;
   font-size: 13px !important;
+}
+
+/* ---------- WCAG 2.2 AA Focus Ring, Touch Targets & Reduced Motion (UI Policy Rule 8) ---------- */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--zolo-accent, #22577A) !important;
+  outline-offset: 2px !important;
+}
+
+@media (pointer: coarse), (max-width: 767.98px) {
+  .btn.btn-rounded.btn-icon,
+  a.btn-icon,
+  .btn-action,
+  .zolo-action-btn,
+  .action-column-menu a:not(.dropdown-item),
+  td .btn-rounded.btn-icon,
+  td a.btn-icon {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    width: 44px !important;
+    height: 44px !important;
+  }
+
+  .zolo-compact-modal .form-control,
+  input.form-control,
+  select.form-control,
+  textarea.form-control {
+    min-height: 44px !important;
+    font-size: 16px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 

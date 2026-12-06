@@ -22,6 +22,25 @@ class FeaturesService {
     }
 
     public static function getFeatures($schoolID = null) {
+        $resolvedSchoolId = !empty($schoolID) ? (int) $schoolID : (Auth::user()?->school_id ? (int) Auth::user()->school_id : null);
+
+        // Authoritative License Manager resolution (global kill-switch + per-school/master license + overrides)
+        try {
+            $managedFeatures = app(\App\Services\ControlPlane\LicenseManagerService::class)
+                ->resolveFeatureNames($resolvedSchoolId);
+            if (is_array($managedFeatures)) {
+                if (empty($managedFeatures)) {
+                    return [];
+                }
+                return Feature::on('mysql')
+                    ->whereIn('name', $managedFeatures)
+                    ->pluck('name', 'id')
+                    ->toArray() ?: array_combine(range(1, count($managedFeatures)), $managedFeatures);
+            }
+        } catch (\Throwable $e) {
+            // Fall through to legacy licensing if master DB tables are not yet initialized
+        }
+
         // Under Animazon Licensing System, all features are fully available
         if (self::isAnimazonLicenseActive()) {
             try {
@@ -104,9 +123,6 @@ class FeaturesService {
      * @return bool
      */
     public static function hasFeature($argument) {
-        if (self::isAnimazonLicenseActive()) {
-            return true;
-        }
         $features = self::getFeatures();
         return in_array($argument, $features);
     }
@@ -116,9 +132,6 @@ class FeaturesService {
      * @return bool
      */
     public static function hasAnyFeature(array $argument) {
-        if (self::isAnimazonLicenseActive()) {
-            return true;
-        }
         $features = self::getFeatures();
         return !empty(array_intersect($argument, $features));
     }
@@ -128,9 +141,6 @@ class FeaturesService {
      * @return bool
      */
     public static function hasAllFeature(array $argument) {
-        if (self::isAnimazonLicenseActive()) {
-            return true;
-        }
         $features = self::getFeatures();
 
         return empty(array_diff($argument, $features));

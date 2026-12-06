@@ -752,8 +752,8 @@ class TimetableController extends Controller
 
     public function autoGenerate(Request $request)
     {
-        ResponseService::noFeatureThenRedirect('Timetable Management');
-        ResponseService::noPermissionThenSendJson(['timetable-create', 'timetable-edit']);
+        ResponseService::noFeatureThenSendJson('Timetable Management');
+        ResponseService::noAnyPermissionThenSendJson(['timetable-create', 'timetable-edit']);
 
         $request->validate([
             'class_section_id' => 'required|numeric',
@@ -779,17 +779,29 @@ class TimetableController extends Controller
                 $subjectId = $sub['subject_id'] ?? null;
                 if (!$subjectId) continue;
 
-                $periods = (int)($sub['periods'] ?? 5);
+                $periods = (int) ($sub['weekly_periods'] ?? $sub['periods'] ?? 5);
                 $teacherId = !empty($sub['teacher_id']) ? (int)$sub['teacher_id'] : null;
                 $altTeacherId = !empty($sub['alt_teacher_id']) ? (int)$sub['alt_teacher_id'] : null;
-                $consecutiveAllowed = !empty($sub['consecutive_allowed']);
-                $consecutivePeriods = $consecutiveAllowed ? (int)($sub['consecutive_periods'] ?? 2) : null;
+
+                $existingReq = SubjectScheduleRequirement::where([
+                    'school_id'        => $schoolId,
+                    'class_section_id' => $classSectionId,
+                    'subject_id'       => $subjectId,
+                    'semester_id'      => $currentSemester?->id,
+                ])->first();
+
+                $consecutiveAllowed = array_key_exists('consecutive_allowed', $sub)
+                    ? !empty($sub['consecutive_allowed'])
+                    : (bool) ($existingReq?->allow_consecutive ?? false);
+                $consecutivePeriods = $consecutiveAllowed
+                    ? (int) ($sub['consecutive_periods'] ?? $existingReq?->required_consecutive_periods ?? 2)
+                    : null;
 
                 $classSubject = ClassSubject::where('class_id', $classSection->class_id)
                     ->where('subject_id', $subjectId)
                     ->first();
 
-                // Save or update requirement
+                // Save or update requirement while preserving existing consecutive/priority rules
                 SubjectScheduleRequirement::updateOrCreate(
                     [
                         'school_id'        => $schoolId,
@@ -800,11 +812,11 @@ class TimetableController extends Controller
                     [
                         'class_subject_id'             => $classSubject?->id,
                         'weekly_periods'               => $periods,
-                        'min_periods_per_day'          => 0,
-                        'max_periods_per_day'          => $consecutiveAllowed ? $consecutivePeriods : 1,
+                        'min_periods_per_day'          => $existingReq?->min_periods_per_day ?? 0,
+                        'max_periods_per_day'          => $existingReq?->max_periods_per_day ?? ($consecutiveAllowed ? $consecutivePeriods : 2),
                         'allow_consecutive'            => $consecutiveAllowed,
                         'required_consecutive_periods' => $consecutivePeriods,
-                        'priority'                     => 1,
+                        'priority'                     => $existingReq?->priority ?? 1,
                         'is_active'                    => true,
                     ]
                 );
@@ -838,7 +850,7 @@ class TimetableController extends Controller
                 'session_year_id'   => $sessionYear?->id,
                 'class_section_ids' => [$classSectionId],
                 'started_by'        => Auth::id(),
-                'preserve_existing' => false,
+                'preserve_existing' => true,
                 'mode'              => 'classes',
             ]);
 
@@ -874,8 +886,8 @@ class TimetableController extends Controller
 
     public function generatePreview(Request $request)
     {
-        ResponseService::noFeatureThenRedirect('Timetable Management');
-        ResponseService::noPermissionThenSendJson(['timetable-create', 'timetable-edit']);
+        ResponseService::noFeatureThenSendJson('Timetable Management');
+        ResponseService::noAnyPermissionThenSendJson(['timetable-create', 'timetable-edit']);
 
         $schoolId = Auth::user()->school_id;
         $currentSemester = $this->cache->getDefaultSemesterData();
@@ -918,8 +930,8 @@ class TimetableController extends Controller
 
     public function applyGeneration(Request $request, $id)
     {
-        ResponseService::noFeatureThenRedirect('Timetable Management');
-        ResponseService::noPermissionThenSendJson(['timetable-create', 'timetable-edit']);
+        ResponseService::noFeatureThenSendJson('Timetable Management');
+        ResponseService::noAnyPermissionThenSendJson(['timetable-create', 'timetable-edit']);
 
         $schoolId = Auth::user()->school_id;
         try {
@@ -936,8 +948,8 @@ class TimetableController extends Controller
 
     public function cancelGeneration(Request $request, $id)
     {
-        ResponseService::noFeatureThenRedirect('Timetable Management');
-        ResponseService::noPermissionThenSendJson(['timetable-create', 'timetable-edit']);
+        ResponseService::noFeatureThenSendJson('Timetable Management');
+        ResponseService::noAnyPermissionThenSendJson(['timetable-create', 'timetable-edit']);
 
         $schoolId = Auth::user()->school_id;
         try {
@@ -954,8 +966,8 @@ class TimetableController extends Controller
 
     public function repair(Request $request)
     {
-        ResponseService::noFeatureThenRedirect('Timetable Management');
-        ResponseService::noPermissionThenSendJson(['timetable-create', 'timetable-edit']);
+        ResponseService::noFeatureThenSendJson('Timetable Management');
+        ResponseService::noAnyPermissionThenSendJson(['timetable-create', 'timetable-edit']);
 
         $schoolId = Auth::user()->school_id;
         try {

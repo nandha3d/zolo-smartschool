@@ -28,12 +28,10 @@ class LiveTrackingCard extends StatelessWidget {
             onTap: () {
             _showLiveRouteBottomSheet(context);
           }),
-          if (!AuthRepository.getIsStudentLogIn()) ...[
-            SizedBox(height: 8),
-            _liveMapButton(context),
-          ],
+          SizedBox(height: 8),
+          _liveMapButton(context),
         ] else ...[
-          if (!AuthRepository.getIsStudentLogIn()) _liveMapButton(context),
+          _liveMapButton(context),
           Center(
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 20),

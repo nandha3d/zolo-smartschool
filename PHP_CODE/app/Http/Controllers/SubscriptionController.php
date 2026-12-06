@@ -1488,105 +1488,132 @@ class SubscriptionController extends Controller
         $schoolId = Auth::user()->school_id;
         DB::setDefaultConnection('mysql');
         $paymentConfiguration = PaymentConfiguration::whereNull('school_id')->where(['payment_method' => 'Razorpay'])->where('status', 1)->first();
-        \Log::info('==========> ' . $paymentConfiguration);
+        if (!$paymentConfiguration) {
+            return response()->json(['error' => true, 'message' => 'Razorpay is not configured', 'data' => null], 422);
+        }
+
+        // Derive authoritative payable amount strictly from database records (never trust client amount)
+        $serverAmount = null;
+        if ($request->type === 'addon') {
+            $addon = \App\Models\Addon::where('feature_id', $request->feature_id)
+                ->where('status', 1)
+                ->first();
+            if ($addon) {
+                $serverAmount = (float) $addon->price;
+            }
+        } elseif ($request->type === 'package') {
+            $package = \App\Models\Package::find($request->package_id);
+            if ($package) {
+                $serverAmount = (float) $package->charges;
+            }
+        } else {
+            $bill = \App\Models\SubscriptionBill::where('school_id', $schoolId)
+                ->when($request->subscription_id, fn ($q) => $q->where('subscription_id', $request->subscription_id))
+                ->whereNull('payment_transaction_id')
+                ->latest('id')
+                ->first();
+            if ($bill) {
+                $serverAmount = (float) $bill->amount;
+            }
+        }
+
+        if ($serverAmount === null || $serverAmount <= 0) {
+            return response()->json([
+                'error' => true,
+                'message' => trans('Invalid payment amount or item'),
+                'data' => null,
+            ], 422);
+        }
+
+        $systemSettings = $this->cache->getSystemSettings();
+        $currencyCode = $systemSettings['currency_code'] ?? 'INR';
         $api = new Api($paymentConfiguration->api_key, $paymentConfiguration->secret_key);
 
         $paymentTransactionData = $this->paymentTransaction->create([
             'user_id' => Auth::user()->id,
-            'amount' => $request->amount,
+            'amount' => $serverAmount,
             'payment_gateway' => 'Razorpay',
             'payment_status' => 'Pending',
             'school_id' => $schoolId,
         ]);
 
-        // upcoming_plan_type
-        // 1 => Already set upcoming plan update subscription
-        // 0 => Set current subscription plan as upcoming
-
         $customMetaData = [
             'type' => $request->type, // Package, Addon
             'package_type' => $request->package_type ?? '',
             'package_id' => $request->package_id ?? 0,
-            'amount' => $request->amount,
-            'currency' => $request->currency ?? 'INR',
+            'amount' => $serverAmount,
+            'currency' => $currencyCode,
             'payment_transaction_id' => $paymentTransactionData->id,
             'upcoming_plan_type' => $request->upcoming_plan_type ?? 0,
             'subscription_id' => $request->subscription_id ?? 0,
-            'school_id' => Auth::user()->school_id,
+            'school_id' => $schoolId,
             'feature_id' => $request->feature_id ?? '',
             'end_date' => $request->end_date ?? '',
-
         ];
 
-        $amount = max(100, round($request->amount * 100)); // Ensure minimum ₹1.00 (100 paise)
-        // dd($amount);
+        $amountPaise = max(100, (int) round($serverAmount * 100));
         $order = $api->order->create([
             'receipt' => time() . mt_rand(0, 999999),
-            'amount' => $amount,
-            'currency' => $request->currency ?? 'INR',
+            'amount' => $amountPaise,
+            'currency' => $currencyCode,
             'notes' => $customMetaData,
             'payment_capture' => 1
         ]);
 
+        $paymentTransactionData->update([
+            'order_id' => $order->id,
+        ]);
+
         $data = [
             'order' => $order->toArray(),
-            'paymentTransaction' => $paymentTransactionData
+            'paymentTransaction' => $paymentTransactionData->fresh(),
         ];
 
-        $response = [
+        return response()->json([
             'error' => false,
             'message' => 'data fetch successfully',
-            'data' => $data
-        ];
-
-        return response()->json($response);
+            'data' => $data,
+        ]);
     }
 
     public function razorpay(Request $request)
     {
-        try {
+        $request->validate([
+            'razorpay_order_id' => ['required', 'string'],
+            'razorpay_payment_id' => ['required', 'string'],
+            'razorpay_signature' => ['required', 'string'],
+            'paymentTransactionId' => ['required', 'integer'],
+        ]);
 
+        try {
             $schoolId = Auth::user()->school_id;
-            $systemSettings = $this->cache->getSystemSettings();
-            $currency_code = $systemSettings['currency_code'] ?? 'INR';
-            // $api = app(Api::class);
             DB::setDefaultConnection('mysql');
-            $paymentConfiguration = PaymentConfiguration::whereNull('school_id')->where('payment_method', 'Razorpay')->where('status', 1)->first();
+            $paymentConfiguration = PaymentConfiguration::whereNull('school_id')->where('payment_method', 'Razorpay')->where('status', 1)->firstOrFail();
             $api = new Api($paymentConfiguration->api_key, $paymentConfiguration->secret_key);
 
-            PaymentTransaction::find($request->paymentTransactionId)->update([
-                'order_id' => $request->razorpay_order_id,
-                'payment_id' => $request->razorpay_payment_id
+            $api->utility->verifyPaymentSignature([
+                'razorpay_order_id' => $request->razorpay_order_id,
+                'razorpay_payment_id' => $request->razorpay_payment_id,
+                'razorpay_signature' => $request->razorpay_signature,
             ]);
 
-            $customMetaData = [
-                'type' => $request->type, // Package, Addon
-                'package_type' => $request->package_type ?? '',
-                'package_id' => $request->package_id ?? 0,
-                'amount' => $request->amount,
+            $transaction = PaymentTransaction::where('id', $request->paymentTransactionId)
+                ->where('school_id', $schoolId)
+                ->where('order_id', $request->razorpay_order_id)
+                ->firstOrFail();
+
+            $transaction->update([
+                'order_id' => $request->razorpay_order_id,
                 'payment_id' => $request->razorpay_payment_id,
-                'currency' => $currency_code,
-                'payment_transaction_id' => 0,
-                'upcoming_plan_type' => $request->upcoming_plan_type ?? 0,
-                'subscription_id' => $request->subscription_id ?? 0,
-                'school_id' => $schoolId,
-                'feature_id' => $request->feature_id ?? '',
-                'end_date' => $request->end_date ?? '',
-            ];
-            $amount = max(100, round($request->amount * 100)); // Ensure minimum ₹1.00 (100 paise)
-            $api->order->create([
-                'receipt' => $request->razorpay_order_id,
-                'amount' => $amount, // amount in the smallest currency unit
-                'currency' => $currency_code,
-                'notes' => $customMetaData,
-                'payment_capture' => 1,
-            ])->toArray();
+            ]);
 
             return redirect()->back()->with('success', trans('the_payment_has_been_completed_successfully'));
-
-
         } catch (\Throwable $th) {
-            return $th;
+            \Log::warning('Razorpay signature verification failed', [
+                'school_id' => Auth::user()?->school_id,
+                'error' => $th->getMessage(),
+            ]);
+            return redirect()->back()->with('error', trans('Payment verification failed'));
         }
     }
 

@@ -87,7 +87,7 @@ class StaffAttendanceController extends Controller
                 }
             }
             // dd($attendanceData);
-            $this->staffAttendance->upsert($attendanceData, ["id"], ["staff_id", "session_year_id", "type", "date"]);
+            $this->staffAttendance->upsert($attendanceData, ["staff_id", "date"], ["session_year_id", "type"]);
 
             DB::commit();
 
@@ -264,7 +264,16 @@ class StaffAttendanceController extends Controller
     public function monthWiseShow(Request $request, $user_id = null)
     {
         ResponseService::noFeatureThenRedirect('Staff Attendance Management');
-        // ResponseService::noAnyPermissionThenRedirect(['staff-attendance-list']);
+
+        $authUser = Auth::user();
+        if (!$authUser) {
+            return response()->json(['total' => 0, 'rows' => []], 401);
+        }
+        // Staff without list permission may only inspect their own attendance record
+        if (!$authUser->can('staff-attendance-list')) {
+            $user_id = $authUser->id;
+        }
+
         $limit = request('limit');
         $offset = request('offset', 0);
 
@@ -278,10 +287,11 @@ class StaffAttendanceController extends Controller
         }
 
         if ($request->search) {
-            $sql = $sql->whereHas('user', function ($q) use ($request) {
-                $q->where('first_name', 'like', '%' . $request->search . '%')
-                    ->orWhere('last_name', 'like', '%' . $request->search . '%')
-                    ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE '%" . $request->search . "%'");
+            $like = '%' . addcslashes((string) $request->search, '%_\\') . '%';
+            $sql = $sql->whereHas('user', function ($q) use ($like) {
+                $q->where('first_name', 'like', $like)
+                    ->orWhere('last_name', 'like', $like)
+                    ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", [$like]);
             });
         }
 
@@ -298,9 +308,17 @@ class StaffAttendanceController extends Controller
         $bulkData['total'] = $total;
         $rows = array();
 
-
-        $month = $request->month;
-        $date = Carbon::create(null, $month, 1);
+        $month = max(1, min(12, (int) $request->month));
+        $year = (int) now()->year;
+        if ($request->session_year_id) {
+            $sessionYear = SessionYear::find($request->session_year_id);
+            if ($sessionYear && $sessionYear->start_date && $sessionYear->end_date) {
+                $startDate = Carbon::parse($sessionYear->start_date);
+                $endDate = Carbon::parse($sessionYear->end_date);
+                $year = $month >= (int) $startDate->month ? (int) $startDate->year : (int) $endDate->year;
+            }
+        }
+        $date = Carbon::create($year, $month, 1);
 
         foreach ($res as $row) {
             $staffAttendance = ['full_name' => $row->user->full_name, 'user_id' => $row->user_id];

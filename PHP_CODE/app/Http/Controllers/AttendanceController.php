@@ -134,7 +134,10 @@ class AttendanceController extends Controller
         if ($sort === 'roll_no') {
             $sort = 'roll_number';
         }
-        $order = $request->input('order', 'ASC');
+        if (!in_array($sort, ['id', 'roll_number', 'user_id', 'admission_no', 'created_at'], true)) {
+            $sort = 'roll_number';
+        }
+        $order = strtoupper((string) $request->input('order', 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
         $search = $request->input('search');
 
         $class_section_id = $request->class_section_id;
@@ -235,7 +238,10 @@ class AttendanceController extends Controller
         $offset = request('offset', 0);
         $limit = request('limit');
         $sort = request('sort', 'student_id');
-        $order = request('order', 'ASC');
+        if (!in_array($sort, ['id', 'student_id', 'type', 'date', 'created_at'], true)) {
+            $sort = 'student_id';
+        }
+        $order = strtoupper((string) request('order', 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
         $search = request('search');
         $attendanceType = request('attendance_type');
 

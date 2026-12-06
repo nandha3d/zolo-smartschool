@@ -44,8 +44,8 @@ Route::get('fees-due-notification', [ApiController::class, 'sendFeeNotification'
 Route::group(['prefix' => 'student'], static function () {
 
     //Non Authenticated APIs
-    Route::post('login', [StudentApiController::class, 'login']);
-    Route::post('forgot-password', [StudentApiController::class, 'forgotPassword']);
+    Route::post('login', [StudentApiController::class, 'login'])->middleware('throttle:auth-login');
+    Route::post('forgot-password', [StudentApiController::class, 'forgotPassword'])->middleware('throttle:auth-login');
 
     //Authenticated APIs
     Route::group(['middleware' => ['APISwitchDatabase', 'auth:sanctum', 'checkSchoolStatus']], static function () {
@@ -99,7 +99,7 @@ Route::group(['prefix' => 'student'], static function () {
 Route::group(['prefix' => 'parent'], static function () {
     //Non Authenticated APIs
     // Route::group(['middleware' => ['APISwitchDatabase', 'auth:sanctum']], static function () {
-        Route::post('login', [ParentApiController::class, 'login']);
+        Route::post('login', [ParentApiController::class, 'login'])->middleware('throttle:auth-login');
         //Authenticated APIs
         // Route::group(['middleware' => ['']], static function () {
         //     Route::get('test', [ParentApiController::class, 'test']);
@@ -166,7 +166,7 @@ Route::group(['prefix' => 'parent'], static function () {
  **/
 Route::group(['prefix' => 'teacher'], static function () {
     //Non Authenticated APIs
-    Route::post('login', [TeacherApiController::class, 'login']);
+    Route::post('login', [TeacherApiController::class, 'login'])->middleware('throttle:auth-login');
     //Authenticated APIs
     Route::group(['middleware' => ['APISwitchDatabase', 'auth:sanctum', 'checkSchoolStatus']], static function () {
 
@@ -206,6 +206,12 @@ Route::group(['prefix' => 'teacher'], static function () {
 
         Route::get('get-attendance', [TeacherApiController::class, 'getAttendance']);
         Route::post('submit-attendance', [TeacherApiController::class, 'submitAttendance']);
+
+        // Period-wise Attendance & Proxy Cover
+        Route::get('period-attendance/slots', [\App\Http\Controllers\Api\TeacherPeriodAttendanceApiController::class, 'slots']);
+        Route::get('period-attendance/students', [\App\Http\Controllers\Api\TeacherPeriodAttendanceApiController::class, 'students']);
+        Route::post('period-attendance/submit', [\App\Http\Controllers\Api\TeacherPeriodAttendanceApiController::class, 'submit']);
+        Route::get('proxies', [\App\Http\Controllers\Api\TeacherPeriodAttendanceApiController::class, 'proxies']);
 
 
         //Exam
@@ -247,7 +253,7 @@ Route::group(['prefix' => 'teacher'], static function () {
 
 // Staff & Teacher APIs
 Route::group(['prefix' => 'staff'], static function () {
-    Route::post('login', [TeacherApiController::class, 'login']);
+    Route::post('login', [TeacherApiController::class, 'login'])->middleware('throttle:auth-login');
 
     Route::group(['middleware' => ['APISwitchDatabase', 'auth:sanctum', 'checkSchoolStatus']], static function () {
         // Payroll
@@ -267,6 +273,10 @@ Route::group(['prefix' => 'staff'], static function () {
 
         // Attendance
         Route::get('attendance', [StaffApiController::class, 'getAttendance']);
+        Route::get('attendance/config', [\App\Http\Controllers\Api\StaffGeofenceAttendanceController::class, 'config']);
+        Route::post('attendance/punch', [\App\Http\Controllers\Api\StaffGeofenceAttendanceController::class, 'punch']);
+        Route::post('attendance/sync', [\App\Http\Controllers\Api\StaffGeofenceAttendanceController::class, 'sync']);
+        Route::post('attendance/regularizations', [\App\Http\Controllers\Api\StaffGeofenceAttendanceController::class, 'submitRegularization']);
 
         Route::get('leave-request', [StaffApiController::class, 'leaveRequest']);
         Route::post('leave-approve', [StaffApiController::class, 'leaveApprove']);
@@ -306,7 +316,7 @@ Route::group(['prefix' => 'staff'], static function () {
  * GENERAL APIs
  **/
 Route::get('settings', [ApiController::class, 'getSettings']);
-Route::post('forgot-password', [ApiController::class, 'forgotPassword']);
+Route::post('forgot-password', [ApiController::class, 'forgotPassword'])->middleware('throttle:auth-login');
 
 Route::get('school-details',[ApiController::class, 'schoolDetails']);
 
@@ -397,4 +407,18 @@ Route::group(['middleware' => ['APISwitchDatabase', 'auth:sanctum',]], static fu
 
     Route::get('diaries', [ApiController::class, 'getStudentDiaries']);
 
+    // Online Admission Portal (Tenant Admin Authenticated)
+    Route::group(['prefix' => 'v1/admin/admissions'], static function () {
+        Route::post('/applications/{application}/enroll', [\App\Http\Controllers\Admission\AdmissionPortalController::class, 'adminEnrollApplication']);
+    });
+
+});
+
+// Online Admission Portal (Public Tenant-Scoped Endpoints)
+Route::group(['prefix' => 'v1/public/admissions', 'middleware' => ['APISwitchDatabase', 'throttle:30,1']], static function () {
+    Route::get('/cycles', [\App\Http\Controllers\Admission\AdmissionPortalController::class, 'publicCycles']);
+    Route::post('/inquiries', [\App\Http\Controllers\Admission\AdmissionPortalController::class, 'submitInquiry']);
+    Route::post('/applications', [\App\Http\Controllers\Admission\AdmissionPortalController::class, 'submitApplication']);
+    Route::post('/applications/{application}/documents', [\App\Http\Controllers\Admission\AdmissionPortalController::class, 'uploadDocument']);
+    Route::get('/track', [\App\Http\Controllers\Admission\AdmissionPortalController::class, 'trackApplication']);
 });

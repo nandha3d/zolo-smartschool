@@ -184,6 +184,26 @@ class Api {
   static String getTransportAttendanceList =
       "${databaseUrl}transport/user/attendance-list";
   static String getTransportRequests = "${databaseUrl}transport/requests";
+  static String getGpsBoardingHistory = "${databaseUrl}parent/gps/history";
+
+  /// Canteen Addon
+  static String canteenWallet = "${databaseUrl}canteen/wallet";
+  static String canteenWalletControls = "${databaseUrl}canteen/wallet/controls";
+  static String canteenMenu = "${databaseUrl}canteen/menu";
+  static String canteenPreOrder = "${databaseUrl}canteen/pre-order";
+
+  /// Library Addon
+  static String libraryLoans = "${databaseUrl}library/loans";
+  static String libraryCatalog = "${databaseUrl}library/catalog";
+  static String libraryReserve = "${databaseUrl}library/reserve";
+
+  /// Hostel Addon
+  static String hostelOverview = "${databaseUrl}hostel/overview";
+  static String hostelGatePass = "${databaseUrl}hostel/gate-pass";
+
+  /// Online Admission Tracker
+  static String publicAdmissionCycles = "${databaseUrl}v1/public/admissions/cycles";
+  static String publicAdmissionTrack = "${databaseUrl}v1/public/admissions/track";
 
   //
 

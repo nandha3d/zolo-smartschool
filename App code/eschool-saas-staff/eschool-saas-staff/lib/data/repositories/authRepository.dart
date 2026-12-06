@@ -4,11 +4,13 @@ import 'package:zolo_smart_school_staff/utils/api.dart';
 import 'package:zolo_smart_school_staff/utils/hiveBoxKeys.dart';
 import 'package:zolo_smart_school_staff/utils/labelKeys.dart';
 import 'package:zolo_smart_school_staff/utils/pushMessaging.dart';
+import 'package:zolo_smart_school_staff/utils/gps/gpsTrackingService.dart';
 import 'package:flutter/foundation.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 class AuthRepository {
   Future<void> signOutUser() async {
+    await GpsTrackingService.instance.stop();
     logout();
     setIsLogIn(false);
     setUserDetails(UserDetails());

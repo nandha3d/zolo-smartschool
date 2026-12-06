@@ -226,13 +226,19 @@
         });
     });
 
-    $('#tm-search').on('input', render);
+    var tmSearchTimer = null;
+    $('#tm-search').on('input', function () {
+        clearTimeout(tmSearchTimer);
+        tmSearchTimer = setTimeout(render, 150);
+    });
     $('#tm-day-filter, #tm-clash-only').on('change', render);
     $('#tm-reload').on('click', load);
 
     $('#tm-sub-find').on('click', function () {
         var out = $('#tm-sub-result').html('<span class="text-muted">Searching…</span>');
-        $.getJSON(cfg.substitutesUrl, { teacher_id: $('#tm-sub-teacher').val(), date: $('#tm-sub-date').val() })
+        var absentTeacherId = $('#tm-sub-teacher').val();
+        var subDate = $('#tm-sub-date').val();
+        $.getJSON(cfg.substitutesUrl, { teacher_id: absentTeacherId, date: subDate })
             .done(function (res) {
                 if (!res.lessons || !res.lessons.length) {
                     out.html('<span class="text-muted">No lessons for this teacher on ' + esc(res.day) + '.</span>');
@@ -248,7 +254,10 @@
                     } else {
                         html += '<ol class="mb-0 pl-3">';
                         lesson.candidates.forEach(function (c) {
-                            html += '<li><strong>' + esc(c.name) + '</strong> <span class="text-muted">— ' + esc(c.reasons.join(', ')) + '</span></li>';
+                            var assignBtn = cfg.assignProxyUrl
+                                ? ' <button type="button" class="btn btn-xs btn-outline-primary ml-2 tm-assign-proxy-btn" data-timetable-id="' + esc(lesson.timetable_id) + '" data-proxy-id="' + esc(c.id) + '" data-absent-id="' + esc(absentTeacherId) + '" data-date="' + esc(subDate) + '">Assign Proxy</button>'
+                                : '';
+                            html += '<li class="mb-1"><strong>' + esc(c.name) + '</strong> <span class="text-muted">— ' + esc(c.reasons.join(', ')) + '</span>' + assignBtn + '</li>';
                         });
                         html += '</ol>';
                     }
@@ -259,6 +268,25 @@
             .fail(function (xhr) {
                 out.html('<span class="text-danger">' + esc((xhr.responseJSON && xhr.responseJSON.message) || 'Search failed.') + '</span>');
             });
+    });
+
+    $(document).on('click', '.tm-assign-proxy-btn', function () {
+        var btn = $(this);
+        if (!cfg.assignProxyUrl) return;
+        btn.prop('disabled', true).text('Assigning...');
+        $.post(cfg.assignProxyUrl, {
+            _token: cfg.csrfToken,
+            date: btn.data('date'),
+            timetable_id: btn.data('timetable-id'),
+            absent_teacher_id: btn.data('absent-id'),
+            proxy_teacher_id: btn.data('proxy-id')
+        }).done(function (res) {
+            if (typeof showSuccessToast === 'function') showSuccessToast(res.message || 'Proxy assigned');
+            btn.text('Assigned').removeClass('btn-outline-primary').addClass('btn-success');
+        }).fail(function (xhr) {
+            btn.prop('disabled', false).text('Assign Proxy');
+            if (typeof showErrorToast === 'function') showErrorToast((xhr.responseJSON && xhr.responseJSON.message) || 'Assign failed');
+        });
     });
 
     load();

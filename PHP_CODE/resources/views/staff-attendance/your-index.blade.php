@@ -101,7 +101,7 @@
         var month = $('#month').val();
         var session_year_id = $('#session_year_id').val();
         var table = $('#table_list');
-        const response = await fetch(`/staff-attendance/month-wise/list?session_year_id=${session_year_id}&month=${month}`);
+        const response = await fetch(`/staff-attendance/month-wise/list/{{ Auth::id() }}?session_year_id=${session_year_id}&month=${month}`);
         const data = await response.json();
         table.bootstrapTable('load', data);
         try {

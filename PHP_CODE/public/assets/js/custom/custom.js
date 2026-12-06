@@ -2370,7 +2370,9 @@ if (calendarEl !== null) {
     })
     createTimetable.render();
 
-    var teacherTimetable = new FullCalendar.Calendar(calendarEl, {
+    var teacherCalendarEl = document.getElementById('teacher_calendar');
+    if (teacherCalendarEl) {
+    var teacherTimetable = new FullCalendar.Calendar(teacherCalendarEl, {
         initialView: 'timeGridWeek',
         contentHeight: 1500,
         headerToolbar: {
@@ -2403,6 +2405,7 @@ if (calendarEl !== null) {
         },
     })
     teacherTimetable.render();
+    }
     $(document).on('click', '.remove-timetable', function (e) {
         e.preventDefault();
         let timetable_id = $(this).data('id');
