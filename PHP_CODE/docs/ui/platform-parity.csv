@@ -1,2 +1,27 @@
 feature_id,screen,desktop,mobile,tablet,test_ids,status
-ui-foundation,Global Design System Tokens,yes,yes,yes,theme-check,active
+ui-foundation,Global Design System Tokens (#22577A / --zolo-*),yes,yes,yes,theme-check;lint:ui,active
+auth-login,Authentication & 2FA Login Portal,yes,yes,yes,Phase08SecurityPrivacyTest::test_zq_08_01_login_page_hides_demo_credentials_when_demo_mode_disabled,active
+dashboard-home,Role Dashboard & Analytics,yes,yes,yes,Phase05FunctionalModulesTest::test_zq_05_dashboard_and_academics_routes_and_data,active
+academics-structure,Academics (Medium/Class/Section/Subject/Stream/Shift),yes,yes,yes,Phase05FunctionalModulesTest::test_zq_05_dashboard_and_academics_routes_and_data;Phase03ApiContractTest,active
+students-guardians,Students & Guardians Management,yes,yes,yes,Phase03ApiContractTest::test_zq_03_02_03_student_teacher_parent_login_and_authenticated_contracts,active
+admissions-portal,Online Admissions Portal & Atomic Enrollment,yes,yes,yes,Phase3BAdmissionTest::test_atomic_admission_enrollment_creates_active_student_and_updates_quota;Phase03ApiContractTest,active
+teachers-staff,Teachers & Staff Management / Roles & Permissions,yes,yes,yes,Phase05FunctionalModulesTest::test_zq_05_rbac_roles_and_staff_management,active
+student-attendance,Student Daily & Period-wise Attendance,yes,yes,yes,Phase05FunctionalModulesTest::test_zq_05_attendance_and_geofence_module,active
+staff-geofence,Staff Geofence & Rotating QR Attendance,yes,yes,yes,Phase4AStaffGeofenceTest;Phase03ApiContractTest,active
+timetable-v2,Timetable V2 Generation & Locking,yes,yes,yes,TimetableV2GenerationTest,active
+timetable-smart-repair,Timetable 3-Tier Smart Repair & Teacher Suggestions,yes,yes,yes,Phase7TimetableSmartRepairTest,active
+exams-offline,Offline Exams / Marks / Grade / Report Cards,yes,yes,yes,Phase05FunctionalModulesTest::test_zq_05_exams_and_grading_module,active
+exams-online,Online Exams & Question Bank,yes,yes,yes,Phase05FunctionalModulesTest::test_zq_05_online_exam_module,active
+lessons-assignments,Lessons / Topics / Assignments & Submissions,yes,yes,yes,Phase05FunctionalModulesTest::test_zq_05_lessons_and_assignments_module,active
+student-diary,Student Diary & Categories,yes,yes,yes,Phase05FunctionalModulesTest::test_zq_05_student_diary_module,active
+fees-billing,Fees Management / Installments / Receipts,yes,yes,yes,Phase05FunctionalModulesTest::test_zq_05_fees_and_payment_module,active
+expenses-payroll,Expenses & Staff Payroll Slips,yes,yes,yes,Phase05FunctionalModulesTest::test_zq_05_expenses_and_payroll_module,active
+leaves-management,Staff Leave Requests & Approvals,yes,yes,yes,Phase05FunctionalModulesTest::test_zq_05_leaves_module,active
+announcements-chat,Announcements / Notifications / Chat,yes,yes,yes,Phase05FunctionalModulesTest::test_zq_05_announcements_and_notifications,active
+transport-gps,Transportation / Vehicles / Routes / Driver GPS,yes,yes,yes,Phase05FunctionalModulesTest::test_zq_05_transport_routes_and_module,active
+addons-library-hostel-canteen,Library / Hostel / Canteen Addons,yes,yes,yes,Phase01FrameworkRuntimeTest::test_zq_01_06_expected_artisan_commands_and_scheduler_registered;Phase05FunctionalModulesTest,active
+school-website-cms,School Website / Sliders / Gallery / Holidays / FAQs,yes,yes,yes,Phase05FunctionalModulesTest::test_zq_05_cms_and_settings_module,active
+superadmin-schools-packages,Super Admin Schools / Packages / Addon Subscriptions,yes,yes,yes,Phase07DatabaseTenancyTest;Phase08SecurityPrivacyTest,active
+developer-control-plane,Developer Control Plane (Plans/GST Invoices/Webhooks/Impersonation),yes,yes,yes,Phase2ControlPlaneTest;Phase04BackendTest,active
+license-portal,License Manager & Feature Entitlements,yes,yes,yes,Phase6LicensePortalTest;Phase04BackendTest,active
+installer-wizard,Web Installer Wizard & Migrations,yes,yes,yes,Phase01FrameworkRuntimeTest::test_zq_01_05_installer_routes_registered_and_guarded_when_installed,active
