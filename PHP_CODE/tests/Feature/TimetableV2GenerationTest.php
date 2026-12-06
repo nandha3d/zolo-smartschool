@@ -55,6 +55,7 @@ class TimetableV2GenerationTest extends TestCase
         DB::purge('school');
         DB::connection('school')->reconnect();
         DB::setDefaultConnection('school');
+        DB::connection('school')->beginTransaction();
 
         $this->planningService = app(TimetablePlanningService::class);
         $this->generationService = app(TimetableGenerationService::class);
@@ -70,6 +71,7 @@ class TimetableV2GenerationTest extends TestCase
 
     protected function tearDown(): void
     {
+        DB::connection('school')->rollBack(0);
         DB::setDefaultConnection('mysql');
         parent::tearDown();
     }
@@ -115,17 +117,20 @@ class TimetableV2GenerationTest extends TestCase
 
     public function test_validation_service_detects_teacher_conflict(): void
     {
-        // Find an existing lecture
-        $existing = Timetable::where('school_id', $this->schoolId)
-            ->where('type', 'Lecture')
-            ->whereNotNull('subject_teacher_id')
-            ->first();
-
-        if (!$existing || !$existing->subject_teacher) {
-            $this->markTestSkipped('No existing lecture with subject teacher found.');
-        }
-
-        $teacherId = $existing->subject_teacher->teacher_id;
+        $assignment = SubjectTeacher::where('school_id', $this->schoolId)->firstOrFail();
+        $period = $this->planningService->getDefaultTemplate($this->schoolId)
+            ->instructional_periods()->firstOrFail();
+        $existing = Timetable::create([
+            'school_id' => $this->schoolId,
+            'class_section_id' => $assignment->class_section_id,
+            'subject_id' => $assignment->subject_id,
+            'subject_teacher_id' => $assignment->id,
+            'day' => 'Monday',
+            'start_time' => $period->start_time,
+            'end_time' => $period->end_time,
+            'type' => 'Lecture',
+            'period_id' => $period->id,
+        ]);
 
         // Try to validate a slot at the exact same day and time for another class
         $otherClassSectionId = 999999;
@@ -135,7 +140,7 @@ class TimetableV2GenerationTest extends TestCase
             $existing->day,
             $existing->start_time,
             $existing->end_time,
-            $teacherId,
+            $assignment->teacher_id,
             null,
             null, // excludeTimetableId = null
             $existing->period_id

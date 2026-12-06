@@ -10,7 +10,7 @@ import 'package:zolo_smart_school_staff/data/models/teacherSubject.dart';
 import 'package:zolo_smart_school_staff/ui/screens/teacherAcademics/widgets/addStudyMaterialBottomsheet.dart';
 import 'package:zolo_smart_school_staff/ui/screens/teacherAcademics/widgets/addedStudyMaterialFileContainer.dart';
 import 'package:zolo_smart_school_staff/ui/screens/teacherAcademics/widgets/studyMaterialContainer.dart';
-import 'package:zolo_smart_school_staff/ui/widgets/FilterMultiSelectionBottomsheet.dart';
+import 'package:zolo_smart_school_staff/ui/widgets/filterMultiSelectionBottomsheet.dart';
 import 'package:zolo_smart_school_staff/ui/widgets/customAppbar.dart';
 import 'package:zolo_smart_school_staff/ui/widgets/customCircularProgressIndicator.dart';
 import 'package:zolo_smart_school_staff/ui/widgets/customDropdownSelectionButton.dart';

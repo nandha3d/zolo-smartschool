@@ -1,4 +1,4 @@
-import 'package:zolo_smart_school_staff/ui/screens/aboutUsScreen.dart';
+import 'package:zolo_smart_school_staff/ui/screens/AboutUsScreen.dart';
 import 'package:zolo_smart_school_staff/ui/screens/addAnnouncementScreen.dart';
 import 'package:zolo_smart_school_staff/ui/screens/addNotification/addNotificationScreen.dart';
 import 'package:zolo_smart_school_staff/ui/screens/allowancesAndDeductionsScreen.dart';
@@ -38,7 +38,7 @@ import 'package:zolo_smart_school_staff/ui/screens/myPayrollScreen.dart';
 import 'package:zolo_smart_school_staff/ui/screens/notificationsScreen.dart';
 import 'package:zolo_smart_school_staff/ui/screens/offlineResult/offlineResultScreen.dart';
 import 'package:zolo_smart_school_staff/ui/screens/paidFeesScreen.dart';
-import 'package:zolo_smart_school_staff/ui/screens/privacyPolicyScreen.dart';
+import 'package:zolo_smart_school_staff/ui/screens/PrivacyPolicyScreen.dart';
 import 'package:zolo_smart_school_staff/ui/screens/searchTeachersScreen.dart';
 import 'package:zolo_smart_school_staff/ui/screens/searchUsersScreen.dart';
 import 'package:zolo_smart_school_staff/ui/screens/sessionYearsScreen.dart';
@@ -68,7 +68,7 @@ import 'package:zolo_smart_school_staff/ui/screens/teacherAcademics/teacherViewA
 import 'package:zolo_smart_school_staff/ui/screens/teacherProfileScreen.dart';
 import 'package:zolo_smart_school_staff/ui/screens/teacherTimeTableDetailsScreen.dart';
 import 'package:zolo_smart_school_staff/ui/screens/teachersScreen.dart';
-import 'package:zolo_smart_school_staff/ui/screens/termsAndConditionScreen.dart';
+import 'package:zolo_smart_school_staff/ui/screens/TermsAndConditionScreen.dart';
 import 'package:get/route_manager.dart';
 
 class Routes {
