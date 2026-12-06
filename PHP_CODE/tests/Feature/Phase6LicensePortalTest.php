@@ -20,8 +20,8 @@ class Phase6LicensePortalTest extends TestCase
     public function test_super_admin_can_login_to_license_portal_with_configured_credentials(): void
     {
         $response = $this->post('/license-portal/login', [
-            'email' => env('SUPER_ADMIN_EMAIL', 'superadmin@test.local'),
-            'password' => env('SUPER_ADMIN_PASSWORD', 'TestSuperAdmin!2026'),
+            'email' => config('quality.super_admin_email'),
+            'password' => config('quality.super_admin_password'),
         ]);
 
         $response->assertRedirect('/license-portal');
@@ -58,7 +58,7 @@ class Phase6LicensePortalTest extends TestCase
 
         $this->assertNotNull($rzp);
         $this->assertSame(1, (int) $rzp->status);
-        $this->assertSame(env('RAZORPAY_API_KEY', 'rzp_test_synthetic_000001'), $rzp->api_key);
+        $this->assertSame(config('quality.razorpay_api_key'), $rzp->api_key);
         $this->assertNotEmpty($rzp->secret_key);
         $this->assertNotEmpty($rzp->webhook_secret_key);
     }

@@ -89,6 +89,29 @@ PHP;
         }
     }
 
+    public function test_zq_03_02_flutter_endpoint_constants_have_registered_routes(): void
+    {
+        $routes = collect(Route::getRoutes()->getRoutes());
+        $mobileRoot = dirname(base_path()) . '/App code';
+
+        foreach ([
+            'e-school-saas-student-parent/e-school-saas',
+            'eschool-saas-staff/eschool-saas-staff',
+        ] as $app) {
+            $path = "$mobileRoot/$app/lib/utils/api.dart";
+            $this->assertFileIsReadable($path);
+            preg_match_all('/\$\{databaseUrl\}([a-zA-Z\d_\/-]+)/', file_get_contents($path), $endpoints);
+            $this->assertNotEmpty($endpoints[1], "Missing endpoint declarations in $app");
+
+            foreach (array_unique($endpoints[1]) as $endpoint) {
+                $uri = "api/$endpoint";
+                $this->assertTrue($routes->contains(
+                    fn ($route) => $route->uri() === $uri || str_starts_with($route->uri(), "$uri/{")
+                ), "Missing route for $app: $uri");
+            }
+        }
+    }
+
     public function test_zq_03_02_public_settings_and_school_details_contracts(): void
     {
         $missingType = $this->callApiInSubprocess('GET', '/api/settings');

@@ -39,8 +39,8 @@ class ProvisionTestFixtures extends Command
 
         DB::setDefaultConnection('mysql');
         $centralDb = (string) DB::connection('mysql')->getDatabaseName();
-        $tenantDbA = (string) env('TEST_TENANT_DATABASE', 'zolo_test_school_a');
-        $tenantDbB = (string) env('TEST_TENANT_DATABASE_B', 'zolo_test_school_b');
+        $tenantDbA = (string) config('quality.tenant_a');
+        $tenantDbB = (string) config('quality.tenant_b');
 
         foreach ([$centralDb, $tenantDbA, $tenantDbB] as $dbName) {
             if (!str_starts_with($dbName, 'zolo_test') || !preg_match('/^zolo_test[a-zA-Z0-9_]*$/', $dbName)) {
@@ -54,6 +54,11 @@ class ProvisionTestFixtures extends Command
             return self::FAILURE;
         }
 
+        if (count(array_unique(array_map('strtolower', [$centralDb, $tenantDbA, $tenantDbB]))) !== 3) {
+            $this->error('Central and tenant test database names must be distinct.');
+            return self::FAILURE;
+        }
+
         $this->info("Provisioning central DB [{$centralDb}] and tenant DBs [{$tenantDbA}, {$tenantDbB}]...");
 
         DB::statement("DROP DATABASE IF EXISTS `{$tenantDbA}`");
@@ -63,8 +68,8 @@ class ProvisionTestFixtures extends Command
         Artisan::call('db:seed', ['--class' => 'InstallationSeeder', '--force' => true], $this->output);
         Artisan::call('db:seed', ['--class' => 'AddSuperAdminSeeder', '--force' => true], $this->output);
 
-        $superEmail = (string) env('SUPER_ADMIN_EMAIL', 'superadmin@test.local');
-        $superPassword = (string) env('SUPER_ADMIN_PASSWORD', 'TestSuperAdmin!2026');
+        $superEmail = (string) config('quality.super_admin_email');
+        $superPassword = (string) config('quality.super_admin_password');
         $superAdmin = User::on('mysql')->find(1);
         if ($superAdmin) {
             $superAdmin->update([
@@ -86,9 +91,9 @@ class ProvisionTestFixtures extends Command
         PaymentConfiguration::on('mysql')->updateOrCreate(
             ['school_id' => null, 'payment_method' => 'Razorpay'],
             [
-                'api_key' => env('RAZORPAY_API_KEY', 'rzp_test_synthetic_000001'),
-                'secret_key' => env('RAZORPAY_SECRET_KEY', 'rzp_secret_synthetic_000001'),
-                'webhook_secret_key' => env('RAZORPAY_WEBHOOK_SECRET', 'rzp_webhook_synthetic_000001'),
+                'api_key' => config('quality.razorpay_api_key'),
+                'secret_key' => config('quality.razorpay_secret'),
+                'webhook_secret_key' => config('quality.razorpay_webhook_secret'),
                 'status' => 1,
                 'currency_code' => 'INR',
             ]

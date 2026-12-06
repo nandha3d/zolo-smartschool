@@ -32,7 +32,6 @@ import 'package:zolo_smart_school/cubits/examDetailsCubit.dart';
 import 'package:zolo_smart_school/cubits/examsOnlineCubit.dart';
 import 'package:zolo_smart_school/cubits/noticeBoardCubit.dart';
 import 'package:zolo_smart_school/cubits/notificationSettingsCubit.dart';
-import 'package:zolo_smart_school/cubits/postFeesPaymentCubit.dart';
 import 'package:zolo_smart_school/cubits/reportTabSelectionCubit.dart';
 import 'package:zolo_smart_school/cubits/resultTabSelectionCubit.dart';
 import 'package:zolo_smart_school/cubits/studentSubjectAndSlidersCubit.dart';
@@ -168,9 +167,6 @@ class _MyAppState extends State<MyApp> {
         ),
         BlocProvider<ExamDetailsCubit>(
           create: (context) => ExamDetailsCubit(StudentRepository()),
-        ),
-        BlocProvider<PostFeesPaymentCubit>(
-          create: (context) => PostFeesPaymentCubit(StudentRepository()),
         ),
         BlocProvider<ResultTabSelectionCubit>(
           create: (_) => ResultTabSelectionCubit(),

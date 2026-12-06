@@ -1,0 +1,10 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 0
+    paths:
+        - app/Console/Commands/ProvisionTestFixtures.php
+        - app/Http/Controllers/SubscriptionWebhookController.php
+        - app/Services/ResponseService.php
+        - tests/Feature/Quality

@@ -19,7 +19,7 @@ class Phase7TimetableSmartRepairTest extends TestCase
 {
     private function connectDemoSchool(): School
     {
-        $tenantDb = env('TEST_TENANT_DATABASE', 'zolo_test_school_a');
+        $tenantDb = config('quality.tenant_a');
         $school = School::on('mysql')
             ->where('database_name', $tenantDb)
             ->where('installed', 1)

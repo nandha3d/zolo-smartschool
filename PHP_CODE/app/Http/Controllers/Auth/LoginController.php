@@ -102,7 +102,8 @@ class LoginController extends Controller
             $school = School::on('mysql')->where('code', $request->code)->where('installed', 1)->first();
           
             if (!$school) {
-                return back()->withErrors(['code' => 'Invalid school identifier.']);
+                return back()->withErrors(['code' => 'Invalid school identifier.'])
+                    ->withInput($request->only('email', 'code'));
             }
 
             // Set the dynamic database connection

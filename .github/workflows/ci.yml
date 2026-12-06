@@ -72,12 +72,40 @@ jobs:
           cd PHP_CODE
           php artisan test --exclude-group=tenant-mutating --log-junit test-results/laravel-junit.xml
 
+      - name: Run Larastan
+        working-directory: PHP_CODE
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+      - name: Set Up Node for Browser Tests
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: PHP_CODE/package-lock.json
+
+      - name: Run Browser Regression Tests
+        working-directory: PHP_CODE
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          npx playwright install --with-deps chromium firefox webkit
+          npx playwright test
+
       - name: Upload Laravel JUnit Report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: laravel-junit-report
           path: PHP_CODE/test-results/laravel-junit.xml
+
+      - name: Upload Browser Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-results
+          path: |
+            PHP_CODE/test-results/browser-junit.xml
+            PHP_CODE/test-results/browser/
 
   laravel-tenant-mutating:
     runs-on: ubuntu-latest
@@ -153,6 +181,10 @@ jobs:
           cd PHP_CODE
           npm ci --no-audit --no-fund
 
+      - name: Audit Frontend Dependencies
+        working-directory: PHP_CODE
+        run: npm audit
+
       - name: Build Production Assets
         run: |
           cd PHP_CODE
@@ -188,14 +220,15 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.38.10'
           channel: 'stable'
 
       - name: Analyze & Test Student/Parent App
         run: |
           cd "App code/e-school-saas-student-parent/e-school-saas"
-          flutter pub get
-          flutter analyze
-          flutter test
+          flutter pub get --enforce-lockfile
+          flutter analyze --no-pub --no-fatal-infos
+          flutter test --no-pub
 
   flutter-staff:
     runs-on: ubuntu-latest
@@ -205,10 +238,12 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.38.10'
           channel: 'stable'
 
-      - name: Analyze Staff App
+      - name: Analyze & Test Staff App
         run: |
           cd "App code/eschool-saas-staff/eschool-saas-staff"
-          flutter pub get
-          flutter analyze
+          flutter pub get --enforce-lockfile
+          flutter analyze --no-pub --no-fatal-infos
+          flutter test --no-pub

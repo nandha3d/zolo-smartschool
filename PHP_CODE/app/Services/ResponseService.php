@@ -7,7 +7,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
-use JetBrains\PhpStorm\NoReturn;
 
 class ResponseService {
     /**
@@ -136,9 +135,8 @@ class ResponseService {
      * @param $data
      * @param array $customData
      * @param $code
-     * @return void
      */
-    #[NoReturn] public static function successResponse(string $message = "Success", $data = null, array $customData = array(), $code = null) {
+    public static function successResponse(string $message = "Success", $data = null, array $customData = array(), $code = null): never {
         response()->json(array_merge([
             'error'   => false,
             'message' => trans($message),
@@ -165,9 +163,8 @@ class ResponseService {
      * @param null $data
      * @param null $code
      * @param null $e
-     * @return void
      */
-    #[NoReturn] public static function errorResponse(string $message = 'Error Occurred', $data = null, $code = null, $e = null) {
+    public static function errorResponse(string $message = 'Error Occurred', $data = null, $code = null, $e = null): never {
         response()->json([
             'error'   => true,
             'message' => trans($message),
@@ -193,9 +190,8 @@ class ResponseService {
      * @param string $message
      * @param null $data
      * @param null $code
-     * @return void
      */
-    #[NoReturn] public static function warningResponse(string $message = 'Error Occurred', $data = null, $code = null) {
+    public static function warningResponse(string $message = 'Error Occurred', $data = null, $code = null): never {
         response()->json([
             'error'   => false,
             'warning' => true,
@@ -210,9 +206,8 @@ class ResponseService {
     /**
      * @param string $message
      * @param null $data
-     * @return void
      */
-    #[NoReturn] public static function validationError(string $message = 'Error Occurred', $data = null) {
+    public static function validationError(string $message = 'Error Occurred', $data = null): never {
         self::errorResponse($message, $data, config('constants.RESPONSE_CODE.VALIDATION_ERROR'));
     }
 

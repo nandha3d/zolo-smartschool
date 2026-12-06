@@ -24,7 +24,7 @@ class Phase05FunctionalModulesTest extends TestCase
 {
     private function connectSchoolA(): School
     {
-        $dbA = (string) env('TEST_TENANT_DATABASE', 'zolo_test_school_a');
+        $dbA = (string) config('quality.tenant_a');
         $school = School::on('mysql')->where('database_name', $dbA)->firstOrFail();
         Config::set('database.connections.school.database', $school->database_name);
         DB::purge('school');

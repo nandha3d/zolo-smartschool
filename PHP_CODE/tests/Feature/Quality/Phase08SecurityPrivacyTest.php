@@ -68,7 +68,7 @@ class Phase08SecurityPrivacyTest extends TestCase
         $schoolsGuest->assertDontSee('Zolo Test School A', false);
 
         // Authenticate a non-Super-Admin tenant teacher and verify denial on central portals
-        $dbA = (string) env('TEST_TENANT_DATABASE', 'zolo_test_school_a');
+        $dbA = (string) config('quality.tenant_a');
         Config::set('database.connections.school.database', $dbA);
         DB::purge('school');
         DB::connection('school')->reconnect();

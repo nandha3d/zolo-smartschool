@@ -66,8 +66,8 @@ PHP;
         $this->assertTrue(Schema::connection('mysql')->hasTable('schools'));
         $this->assertTrue(Schema::connection('mysql')->hasTable('payment_configurations'));
 
-        $dbA = (string) env('TEST_TENANT_DATABASE', 'zolo_test_school_a');
-        $dbB = (string) env('TEST_TENANT_DATABASE_B', 'zolo_test_school_b');
+        $dbA = (string) config('quality.tenant_a');
+        $dbB = (string) config('quality.tenant_b');
 
         foreach ([$dbA, $dbB] as $db) {
             $this->switchToTenant($db);
@@ -88,8 +88,8 @@ PHP;
     #[Group('tenant-mutating')]
     public function test_zq_07_05_cross_tenant_record_and_bearer_token_isolation(): void
     {
-        $dbA = (string) env('TEST_TENANT_DATABASE', 'zolo_test_school_a');
-        $dbB = (string) env('TEST_TENANT_DATABASE_B', 'zolo_test_school_b');
+        $dbA = (string) config('quality.tenant_a');
+        $dbB = (string) config('quality.tenant_b');
         $schoolA = School::on('mysql')->where('database_name', $dbA)->firstOrFail();
 
         $uniqueSubjectName = 'TenantIsoSubj_' . uniqid();

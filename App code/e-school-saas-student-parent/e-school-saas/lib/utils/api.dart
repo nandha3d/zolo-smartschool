@@ -132,16 +132,6 @@ class Api {
   static String forgotPassword = "${databaseUrl}forgot-password";
 
   static String getStudentFeesDetailParent = "${databaseUrl}parent/fees";
-  static String addFeesTransaction =
-      "${databaseUrl}parent/add-fees-transaction";
-  static String failPaymentTransaction =
-      "${databaseUrl}parent/fail-payment-transaction";
-  static String storeFeesParent = "${databaseUrl}parent/store-fees";
-
-  static String getPaidFeesListParent = "${databaseUrl}parent/fees-paid-list";
-  static String downloadFeesPaidReceiptParent =
-      "${databaseUrl}parent/fees-paid-receipt-pdf";
-
   static String parentExamOnlineList =
       "${databaseUrl}parent/get-online-exam-list";
   static String parentOnlineExamResultList =
@@ -152,9 +142,6 @@ class Api {
       "${databaseUrl}parent/get-online-exam-report";
   static String parentAssignmentReport =
       "${databaseUrl}parent/get-assignments-report";
-
-  static String getFeesTransactions =
-      "${databaseUrl}parent/fees-transactions-list";
 
   static String getParentSliders = "${databaseUrl}parent/sliders";
 

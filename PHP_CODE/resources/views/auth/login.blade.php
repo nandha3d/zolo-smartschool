@@ -461,6 +461,8 @@
             cursor: pointer;
             color: #64748B;
             padding: 4px;
+            border: 0;
+            background: transparent;
         }
 
         .zolo-login-submit {
@@ -636,7 +638,7 @@
                 <form action="{{ route('login') }}" id="frmLogin" method="POST" class="zolo-login-form">
                     @csrf
                     <div class="zolo-login-field">
-                        <div class="zolo-login-field-label">{{ __('email') }}</div>
+                        <label class="zolo-login-field-label" for="email">{{ __('email') }}</label>
                         <div class="zolo-login-input-wrap">
                             <i class="mdi mdi-email-outline"></i>
                             <input id="email" type="text" name="email"
@@ -646,7 +648,7 @@
                     </div>
                     <div class="zolo-login-field">
                         <div class="zolo-login-label-row">
-                            <div class="zolo-login-field-label">{{ __('password') }}</div>
+                            <label class="zolo-login-field-label" for="password">{{ __('password') }}</label>
                             @if (Route::has('password.request'))
                                 <a href="{{ route('password.request') }}" class="zolo-login-link">{{ __('forgot_password') }}</a>
                             @endif
@@ -656,23 +658,25 @@
                             <input id="password" type="password" name="password" required
                                 value="{{ isset($school) && !empty($school) && $school->type == 'demo' ? $school->user->mobile : '' }}"
                                 autocomplete="current-password" placeholder="{{ __('password') }}">
-                            <span class="zolo-toggle-eye" id="togglePasswordShowHide"><i class="fa fa-eye-slash" id="togglePassword"></i></span>
+                            <button type="button" class="zolo-toggle-eye" id="togglePasswordShowHide" aria-label="{{ __('Show password') }}" aria-pressed="false" aria-controls="password">
+                                <i class="fa fa-eye-slash" id="togglePassword" aria-hidden="true"></i>
+                            </button>
                         </div>
                     </div>
 
                     @if ($school ?? '')
                         <div class="zolo-login-field d-none">
-                            <div class="zolo-login-field-label">{{ __('school_code') }}</div>
+                            <label class="zolo-login-field-label" for="school_code">{{ __('school_code') }}</label>
                             <div class="zolo-login-input-wrap">
-                                <input id="school_code" type="text" name="code" value="{{ $school->code }}" autocomplete="school_code" placeholder="{{ __('school_code') }}">
+                                <input id="school_code" type="text" name="code" value="{{ $school->code }}" autocomplete="off" placeholder="{{ __('school_code') }}">
                             </div>
                         </div>
                     @else
                         <div class="zolo-login-field">
-                            <div class="zolo-login-field-label">{{ __('school_code') }}</div>
+                            <label class="zolo-login-field-label" for="school_code">{{ __('school_code') }}</label>
                             <div class="zolo-login-input-wrap">
                                 <i class="mdi mdi-office-building"></i>
-                                <input id="school_code" type="text" name="code" value="{{ old('school_code') }}" autocomplete="school_code" placeholder="{{ __('school_code') }}">
+                                <input id="school_code" type="text" name="code" value="{{ old('code') }}" autocomplete="off" placeholder="{{ __('school_code') }}">
                             </div>
                         </div>
                     @endif
@@ -712,7 +716,7 @@
     <script type='text/javascript'>
         $("#frmLogin").validate({
             rules: {
-                username: "required",
+                email: "required",
                 password: "required",
             },
             success: function (label, element) {
@@ -741,7 +745,7 @@
         togglePassword.addEventListener("click", function () {
             const type = password.getAttribute("type") === "password" ? "text" : "password";
             password.setAttribute("type", type);
-            // this.classList.toggle("fa-eye");
+            togglePassword.setAttribute("aria-pressed", type === "text" ? "true" : "false");
             if (password.getAttribute("type") === 'password') {
                 $('#togglePassword').addClass('fa-eye-slash');
                 $('#togglePassword').removeClass('fa-eye');

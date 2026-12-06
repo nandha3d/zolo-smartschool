@@ -64,40 +64,4 @@ class TransportationPaymentRepository {
       throw ApiException(e.toString());
     }
   }
-
-  Future<void> storeTransportationPayment({
-    required String transactionId,
-    required int userId,
-    String? paymentId,
-    String? paymentSignature,
-  }) async {
-    try {
-      await Api.post(
-        url: Api.storeFeesParent, // Using the same endpoint for now
-        useAuthToken: true,
-        body: {
-          "transaction_id": transactionId,
-          "user_id": userId,
-          if (paymentId != null) "payment_id": paymentId,
-          if (paymentSignature != null) "payment_signature": paymentSignature,
-        },
-      );
-    } catch (e) {
-      throw ApiException(e.toString());
-    }
-  }
-
-  Future<void> failTransportationPaymentTransaction({
-    required String transactionId,
-  }) async {
-    try {
-      await Api.post(
-        url: Api.failPaymentTransaction,
-        body: {
-          "payment_transaction_id": transactionId,
-        },
-        useAuthToken: true,
-      );
-    } catch (_) {}
-  }
 }

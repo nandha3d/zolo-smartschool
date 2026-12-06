@@ -1,6 +1,3 @@
-import 'dart:convert';
-
-import 'package:dio/dio.dart';
 import 'package:zolo_smart_school/data/models/guardian.dart';
 import 'package:zolo_smart_school/data/models/sessionYear.dart';
 import 'package:zolo_smart_school/data/models/attendanceDay.dart';
@@ -10,12 +7,9 @@ import 'package:zolo_smart_school/data/models/exam.dart';
 import 'package:zolo_smart_school/data/models/result.dart';
 import 'package:zolo_smart_school/data/models/student.dart';
 import 'package:zolo_smart_school/data/models/timeTableSlot.dart';
-import 'package:zolo_smart_school/utils/stripeService.dart';
 import 'package:zolo_smart_school/utils/api.dart';
-import 'package:zolo_smart_school/utils/errorMessageKeysAndCodes.dart';
 import 'package:zolo_smart_school/utils/hiveBoxKeys.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 class StudentRepository {
@@ -278,171 +272,6 @@ class StudentRepository {
           .toList();
     } catch (e) {
       throw ApiException(e.toString());
-    }
-  }
-
-  /*
-  Future<List<PaidFees>> fetchFeesList({required int childId}) async {
-    try {
-      final result = await Api.get(
-        url: Api.getPaidFeesListParent,
-        useAuthToken: true,
-        queryParameters: {
-          "child_id": childId,
-        },
-      );
-      if (kDebugMode) {
-        print("response -- ${result['data'] as List}");
-      }
-      return (result['data'] as List)
-          .map((e) => PaidFees.fromJson(Map.from(e)))
-          .toList();
-    } catch (e) {
-      throw ApiException(e.toString());
-    }
-  }
-  */
-
-  Future<Uint8List> downloadFeesReceipt({
-    required int feesPaidId,
-  }) async {
-    try {
-      final result = await Api.get(
-        url: Api.downloadFeesPaidReceiptParent,
-        useAuthToken: true,
-        queryParameters: {
-          "fees_paid_id": feesPaidId,
-        },
-      );
-      return base64Decode(result['pdf']);
-    } catch (e) {
-      throw ApiException(e.toString());
-    }
-  }
-
-/*
-  Future<Map> addFeesTransaction({
-    required double transactionAmount,
-    required int childId,
-    required int typeOfFee,
-    required bool isFullyPaid,
-    required double? paidDueCharges,
-    double? compulsoryAmountPaid,
-    double? dueChargesPaid,
-    required int feesType, //0 = compulsory, 1 = installments, 2 = optional
-    required List<FeesData> selectedFees,
-  }) async {
-    try {
-      final body = {
-        "child_id": childId,
-        "amount": transactionAmount.toStringAsFixed(2),
-        "type_of_fee": typeOfFee,
-        "is_fully_paid": isFullyPaid ? "1" : "0",
-        if (feesType == 0 && paidDueCharges != null)
-          "due_charges": paidDueCharges.toStringAsFixed(2),
-        // if (feesType == 0)
-        //   "compulsory_amount_paid": compulsoryAmountPaid!.toStringAsFixed(2),
-        if (feesType == 1)
-          "installment_data": selectedFees
-              .map(
-                (e) => {
-                  "id": e.id,
-                  "name": e.name,
-                  "amount": e.amount!.toStringAsFixed(2),
-                  if (e.isDue && e.dueChargesAmount != null)
-                    "due_charges": e.dueChargesAmount!.toStringAsFixed(2)
-                },
-              )
-              .toList(),
-        if (feesType == 2)
-          "optional_fees_data": selectedFees
-              .map(
-                (e) => {
-                  "id": e.id,
-                  "amount": e.amount!.toStringAsFixed(2),
-                },
-              )
-              .toList()
-      };
-
-      final result = await Api.post(
-        body: body,
-        url: Api.addFeesTransaction,
-        useAuthToken: true,
-      );
-      return result["payment_gateway_details"];
-    } catch (e) {
-      throw ApiException(e.toString());
-    }
-  }
-*/
-
-  Future<void> storeFees({
-    required String transactionId,
-    required int childId,
-    String? paymentId,
-    String? paymentSignature,
-  }) async {
-    try {
-      await Api.post(
-        url: Api.storeFeesParent,
-        useAuthToken: true,
-        body: {
-          "transaction_id": transactionId,
-          "child_id": childId,
-          if (paymentId != null) "payment_id": paymentId,
-          if (paymentSignature != null) "payment_signature": paymentSignature,
-        },
-      );
-    } catch (e) {
-      throw ApiException(e.toString());
-    }
-  }
-
-  Future<void> failPaymentTransaction({
-    required String transactionId,
-  }) async {
-    try {
-      await Api.post(
-        url: Api.failPaymentTransaction,
-        body: {
-          "payment_transaction_id": transactionId,
-        },
-        useAuthToken: true,
-      );
-    } catch (_) {}
-  }
-
-  Future<String> confirmStripePayment({
-    required String paymentIntentId,
-    required String paymentSecretKey,
-  }) async {
-    try {
-      final response = await Dio().post(
-        '${StripeService.paymentApiUrl}/$paymentIntentId',
-        options: Options(
-          headers: {
-            'Authorization': 'Bearer $paymentSecretKey',
-            'Content-Type': 'application/x-www-form-urlencoded'
-          },
-        ),
-      );
-      final getdata = Map.from(response.data);
-      final statusOfTransaction = (getdata['status'] ?? "").toString();
-      return statusOfTransaction;
-    } on PlatformException catch (err) {
-      if (kDebugMode) {
-        print(err);
-      }
-      throw ApiException(
-        StripeService.getPlatformExceptionErrorResult(err).message ??
-            ErrorMessageKeysAndCode.defaultErrorMessageCode,
-      );
-    } catch (error) {
-      if (kDebugMode) {
-        print(error);
-      }
-      throw ApiException(ErrorMessageKeysAndCode.defaultErrorMessageCode);
     }
   }
 

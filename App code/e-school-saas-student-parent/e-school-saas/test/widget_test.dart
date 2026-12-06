@@ -1,30 +1,35 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:zolo_smart_school/main.dart';
+import 'package:zolo_smart_school/ui/widgets/passwordHideShowButton.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('Password visibility control toggles the sign-in field',
+      (tester) async {
+    var hidden = true;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: StatefulBuilder(builder: (context, setState) {
+          return TextField(
+            obscureText: hidden,
+            decoration: InputDecoration(
+              suffixIcon: PasswordHideShowButton(
+                hidePassword: hidden,
+                onTap: () => setState(() => hidden = !hidden),
+              ),
+            ),
+          );
+        }),
+      ),
+    ));
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+    bool obscuresText() =>
+        tester.widget<TextField>(find.byType(TextField)).obscureText;
+    expect(obscuresText(), isTrue);
+    await tester.tap(find.byType(PasswordHideShowButton));
     await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(obscuresText(), isFalse);
+    await tester.tap(find.byType(PasswordHideShowButton));
+    await tester.pump();
+    expect(obscuresText(), isTrue);
   });
 }

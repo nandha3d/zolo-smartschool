@@ -155,8 +155,6 @@ class Api {
   static String getVehicleAssignmentStatus =
       "${databaseUrl}get-vehicle-assignment-status";
   static String getTrips = "${databaseUrl}driver-helpr/get-trips";
-  static String getUserImage =
-      "${databaseUrl}get-image"; // Common endpoint for user images
   static String startEndTrip = "${databaseUrl}driver-helpr/trip/start-end";
   static String createAttendance = "${databaseUrl}transport/attendance/create";
   static String getTransportUserAttendanceList =

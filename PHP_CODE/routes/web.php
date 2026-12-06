@@ -1211,15 +1211,25 @@ Route::get('school-settings/{id}/refund-cancellation', [SchoolSettingsController
 // now only reachable from the CLI.
 
 Route::get('/js/lang', static function () {
-    //    https://medium.com/@serhii.matrunchyk/using-laravel-localization-with-javascript-and-vuejs-23064d0c210e
-    header('Content-Type: text/javascript');
-    $labels = \Illuminate\Support\Facades\Cache::remember('lang.js', 3600, static function () {
-        $lang = app()->getLocale();
-        $files = resource_path('lang/' . $lang . '.json');
-        return File::get($files);
-    });
-    echo('window.trans = ' . $labels);
-    exit();
+    $labels = [];
+    $locales = array_unique([config('app.fallback_locale'), app()->getLocale()]);
+    foreach ($locales as $locale) {
+        if (!is_string($locale) || !preg_match('/^[A-Za-z]{2,3}(?:[_-][A-Za-z0-9]{2,8})?$/D', $locale)) {
+            continue;
+        }
+
+        foreach ([lang_path("$locale.json"), resource_path("lang/$locale.json")] as $path) {
+            if (File::isFile($path)) {
+                $translations = json_decode(File::get($path), true);
+                if (is_array($translations)) {
+                    $labels = array_replace($labels, $translations);
+                }
+            }
+        }
+    }
+
+    return response('window.trans = ' . json_encode((object) $labels, JSON_THROW_ON_ERROR) . ';')
+        ->header('Content-Type', 'text/javascript; charset=UTF-8');
 })->name('assets.lang');
 
 

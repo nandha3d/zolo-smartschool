@@ -1,0 +1,6 @@
+# Exact historical matches for verified synthetic payment fixture values.
+f0678a9e930fa72b421964bc5f0e9e93d663ba70:PHP_CODE/tests/Feature/Phase6LicensePortalTest.php:generic-api-key:61
+f0678a9e930fa72b421964bc5f0e9e93d663ba70:PHP_CODE/app/Console/Commands/ProvisionTestFixtures.php:generic-api-key:89
+f0678a9e930fa72b421964bc5f0e9e93d663ba70:PHP_CODE/app/Console/Commands/ProvisionTestFixtures.php:generic-api-key:90
+b7370ea545a41e2ea08a91dc94b5f30525183cd3:PHP_CODE/.env.testing.example:generic-api-key:32
+b7370ea545a41e2ea08a91dc94b5f30525183cd3:PHP_CODE/.env.testing.example:generic-api-key:33
