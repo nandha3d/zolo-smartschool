@@ -41,8 +41,17 @@ class TimetableV2GenerationTest extends TestCase
     {
         parent::setUp();
 
-        // Switch to tenant demo database
-        Config::set('database.connections.school.database', 'zolo_schools_3_demo');
+        $tenantDb = env('TEST_TENANT_DATABASE', 'zolo_test_school_a');
+        $school = School::on('mysql')
+            ->where('database_name', $tenantDb)
+            ->where('installed', 1)
+            ->first()
+            ?? School::on('mysql')->where('installed', 1)->firstOrFail();
+
+        $this->schoolId = (int) $school->id;
+
+        // Switch to isolated test tenant database
+        Config::set('database.connections.school.database', $school->database_name);
         DB::purge('school');
         DB::connection('school')->reconnect();
         DB::setDefaultConnection('school');
@@ -57,6 +66,12 @@ class TimetableV2GenerationTest extends TestCase
         if ($user) {
             $this->actingAs($user);
         }
+    }
+
+    protected function tearDown(): void
+    {
+        DB::setDefaultConnection('mysql');
+        parent::tearDown();
     }
 
     public function test_tenant_db_connection_and_template_bootstrapping(): void
@@ -343,9 +358,27 @@ class TimetableV2GenerationTest extends TestCase
         $user = User::first();
         $userId = $user ? $user->id : null;
         $slot = Timetable::where('school_id', $this->schoolId)->first();
-        if (!$slot || !$user) {
-            $this->markTestSkipped('No timetable slot or user found.');
+        $createdTempSlot = false;
+
+        if (!$slot) {
+            $classSection = ClassSection::where('school_id', $this->schoolId)->first();
+            $subject = Subject::where('school_id', $this->schoolId)->first();
+            if ($classSection && $subject) {
+                $slot = Timetable::create([
+                    'school_id' => $this->schoolId,
+                    'class_section_id' => $classSection->id,
+                    'subject_id' => $subject->id,
+                    'day' => 'Wednesday',
+                    'start_time' => '11:00:00',
+                    'end_time' => '11:45:00',
+                    'type' => 'Lecture',
+                ]);
+                $createdTempSlot = true;
+            }
         }
+
+        $this->assertNotNull($slot, 'Timetable slot must exist for test.');
+        $this->assertNotNull($user, 'Tenant user must exist for test.');
 
         \Illuminate\Support\Facades\Auth::login($user);
 
@@ -371,6 +404,9 @@ class TimetableV2GenerationTest extends TestCase
         } finally {
             // Unlock for cleanup
             $this->planningService->unlockSlot($slot->id);
+            if ($createdTempSlot) {
+                $slot->delete();
+            }
             \Illuminate\Support\Facades\Auth::logout();
         }
     }

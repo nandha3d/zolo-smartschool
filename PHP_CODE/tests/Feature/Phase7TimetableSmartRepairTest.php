@@ -19,7 +19,12 @@ class Phase7TimetableSmartRepairTest extends TestCase
 {
     private function connectDemoSchool(): School
     {
-        $school = School::on('mysql')->where('installed', 1)->firstOrFail();
+        $tenantDb = env('TEST_TENANT_DATABASE', 'zolo_test_school_a');
+        $school = School::on('mysql')
+            ->where('database_name', $tenantDb)
+            ->where('installed', 1)
+            ->first()
+            ?? School::on('mysql')->where('installed', 1)->firstOrFail();
         Config::set('database.connections.school.database', $school->database_name);
         DB::purge('school');
         DB::connection('school')->reconnect();
@@ -53,11 +58,28 @@ class Phase7TimetableSmartRepairTest extends TestCase
                 ->where('start_time', '07:00:00')
                 ->delete();
 
+            $cs0Subject = ClassSubject::firstOrCreate([
+                'class_id' => $classSections[0]->class_id,
+                'subject_id' => $subject->id,
+            ], [
+                'type' => 'Compulsory',
+                'school_id' => $school->id,
+            ]);
+
+            $cs1Subject = ClassSubject::firstOrCreate([
+                'class_id' => $classSections[1]->class_id,
+                'subject_id' => $subject->id,
+            ], [
+                'type' => 'Compulsory',
+                'school_id' => $school->id,
+            ]);
+
             $stBusy = SubjectTeacher::firstOrCreate([
                 'class_section_id' => $classSections[0]->id,
                 'subject_id' => $subject->id,
                 'teacher_id' => $busyTeacher->id,
             ], [
+                'class_subject_id' => $cs0Subject->id,
                 'school_id' => $school->id,
             ]);
 
@@ -66,6 +88,7 @@ class Phase7TimetableSmartRepairTest extends TestCase
                 'subject_id' => $subject->id,
                 'teacher_id' => $freeSameSubjectTeacher->id,
             ], [
+                'class_subject_id' => $cs1Subject->id,
                 'school_id' => $school->id,
             ]);
 

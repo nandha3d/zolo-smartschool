@@ -1,5 +1,6 @@
 {
   "name": "sagar/laravel-wizard-installer",
+  "version": "1.0.0",
   "description": "Laravel wizard installer package",
   "type": "library",
   "require": {

@@ -36,7 +36,7 @@
         "mahesh-kerai/update-generator": "^3.1",
         "psr/simple-cache": "^3.0",
         "razorpay/razorpay": "2.*",
-        "sagar/laravel-wizard-installer": "*",
+        "sagar/laravel-wizard-installer": "^1.0",
         "spatie/laravel-permission": "^6.0|^8.0",
         "stripe/stripe-php": "^17.0"
     },

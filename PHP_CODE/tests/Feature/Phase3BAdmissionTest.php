@@ -19,7 +19,12 @@ class Phase3BAdmissionTest extends TestCase
 {
     private function connectDemoSchool(): School
     {
-        $school = School::on('mysql')->where('installed', 1)->firstOrFail();
+        $tenantDb = env('TEST_TENANT_DATABASE', 'zolo_test_school_a');
+        $school = School::on('mysql')
+            ->where('database_name', $tenantDb)
+            ->where('installed', 1)
+            ->first()
+            ?? School::on('mysql')->where('installed', 1)->firstOrFail();
         Config::set('database.connections.school.database', $school->database_name);
         DB::purge('school');
         DB::connection('school')->reconnect();

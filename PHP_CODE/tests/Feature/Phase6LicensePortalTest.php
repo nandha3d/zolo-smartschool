@@ -17,11 +17,11 @@ class Phase6LicensePortalTest extends TestCase
         $response->assertRedirect('/license-portal/login');
     }
 
-    public function test_super_admin_can_login_to_license_portal_with_pass_txt_credentials(): void
+    public function test_super_admin_can_login_to_license_portal_with_configured_credentials(): void
     {
         $response = $this->post('/license-portal/login', [
-            'email' => 'superadmin@gmail.com',
-            'password' => 'Zolo!Schools2026x',
+            'email' => env('SUPER_ADMIN_EMAIL', 'superadmin@test.local'),
+            'password' => env('SUPER_ADMIN_PASSWORD', 'TestSuperAdmin!2026'),
         ]);
 
         $response->assertRedirect('/license-portal');
@@ -48,7 +48,7 @@ class Phase6LicensePortalTest extends TestCase
         $this->assertTrue(FeaturesService::hasFeature('Library Management'));
     }
 
-    public function test_razorpay_gateway_is_configured_from_loanapp(): void
+    public function test_razorpay_gateway_is_configured_with_synthetic_or_env_key(): void
     {
         DB::setDefaultConnection('mysql');
         $rzp = PaymentConfiguration::on('mysql')
@@ -58,7 +58,7 @@ class Phase6LicensePortalTest extends TestCase
 
         $this->assertNotNull($rzp);
         $this->assertSame(1, (int) $rzp->status);
-        $this->assertSame('rzp_live_Sx2OEqipPL0r2X', $rzp->api_key);
+        $this->assertSame(env('RAZORPAY_API_KEY', 'rzp_test_synthetic_000001'), $rzp->api_key);
         $this->assertNotEmpty($rzp->secret_key);
         $this->assertNotEmpty($rzp->webhook_secret_key);
     }
