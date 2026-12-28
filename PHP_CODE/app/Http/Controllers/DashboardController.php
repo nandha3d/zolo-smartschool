@@ -180,7 +180,10 @@ class DashboardController extends Controller
             $class_section_names = $this->classSection->builder()->with('class', 'medium', 'section')->get()->pluck('full_name', 'id');
 
             // Exam result
-            $exams = $this->exam->builder()->groupBy('name')->get();
+            $exams = Auth::user()->hasRole('Teacher')
+                ? $this->exam->builder()->groupBy('name')->get()
+                : $this->exam->builder()->where('publish', 1)->select('name', 'session_year_id')
+                    ->distinct()->orderBy('name')->get();
 
             // Fees Details
             $student_ids = $this->feesPaid->builder()->whereHas('fees', function ($q) use ($defaultSessionYear) {
@@ -283,6 +286,14 @@ class DashboardController extends Controller
         }
 
         if ((Auth::user()->hasRole('School Admin') || Auth::user()->school_id) && (!Auth::user()->hasRole('Teacher') && !Auth::user()->hasRole('Super Admin'))) {
+            $counts = $this->student->builder()->withTrashed()->whereHas('user', fn ($q) => $q->withTrashed())
+                ->selectRaw('class_section_id, COUNT(*) AS headcount')->groupBy('class_section_id')
+                ->pluck('headcount', 'class_section_id');
+            $sections = $this->classSection->builder()->get(['id', 'class_id'])->groupBy('class_id');
+            $classData = $class_names->map(fn ($name, $id) => [
+                'label' => $name,
+                'count' => $sections->get($id, collect())->sum(fn ($section) => $counts->get($section->id, 0)),
+            ])->values();
             return view('dashboard', compact('teacher', 'parent', 'student', 'announcement', 'teachers', 'boys', 'girls', 'total_students', 'license_expire', 'subscription', 'previous_subscriptions', 'holiday', 'classData', 'prepiad_upcoming_plan', 'prepiad_upcoming_plan_type', 'check_payment', 'sessionYear', 'classes_counter', 'streams', 'exams', 'fees_detail', 'settings', 'class_names', 'paymentConfiguration', 'system_settings', 'class_section_names'));
         }
         if (Auth::user()->hasRole('Teacher')) {

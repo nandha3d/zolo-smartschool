@@ -1,0 +1,136 @@
+#school-overview {
+    --ink:#211e37; --muted:#69677d; --line:#e6e5ef; --plum:#80157d; --gap:clamp(14px,1.2vw,22px);
+    display:grid; gap:var(--gap); color:var(--ink); font: 14px/1.5 Inter, sans-serif;
+    font-variant-numeric:tabular-nums; container:overview / inline-size;
+}
+.page-body-wrapper:has(#school-overview) { padding-top:70px!important }
+@media(max-width:1240px) {
+    body:has(#school-overview) .navbar .navbar-menu-wrapper>.d-md-flex { display:none!important }
+    body:has(#school-overview) .navbar .navbar-menu-wrapper { min-width:0; padding-inline:10px!important }
+}
+@media(max-width:991px) {
+    body:has(#school-overview) .navbar.default-layout-navbar .navbar-brand-wrapper { width:clamp(88px,32vw,164px)!important; padding-inline:6px!important }
+    body:has(#school-overview) .navbar .navbar-menu-wrapper { flex:1; justify-content:flex-end; width:auto!important }
+    body:has(#school-overview) .navbar .navbar-nav-right .nav-item { margin-inline:2px!important }
+    body:has(#school-overview) .navbar .navbar-nav-right .nav-link { padding-inline:6px!important }
+}
+@media(max-width:840px) {
+    body:has(#school-overview) .navbar .nav-item:has(.zolo-session-pill) { display:none!important }
+    body:has(#school-overview) #zoloHeaderInboxWrap .dropdown-menu { position:fixed!important; inset:70px 12px auto auto!important; transform:none!important }
+}
+@media(max-width:370px) {
+    body:has(#school-overview) .navbar.default-layout-navbar .navbar-brand-wrapper { width:82px!important }
+    body:has(#school-overview) .navbar .navbar-menu-wrapper { padding-inline:0!important }
+    body:has(#school-overview) .navbar .navbar-nav-right .nav-item { margin-inline:0!important }
+}
+.content-wrapper:has(#school-overview) { background:#f6f6fb!important; }
+#school-overview * { min-width:0; box-sizing:border-box }
+#school-overview [hidden] { display:none!important }
+#school-overview :is(button,a,select,input):focus-visible { outline:3px solid #378fec!important; outline-offset:2px }
+#school-overview .ms { font-size:20px; flex:none; line-height:1; font-weight:400 }
+#school-overview a { text-decoration:none }
+.so-hero {
+    position:relative; isolation:isolate; overflow:hidden; border-radius:20px;
+    background:linear-gradient(111deg,#43165f,#743689 38%,#9776d9 70%,#ffbaad);
+}
+.so-hero>div { padding:26px 32px; position:relative; color:white }
+.so-hero time,.so-hero nav,.so-hero a { display:flex; align-items:center; gap:9px; flex-wrap:wrap }
+.so-hero time { color:#f4e8fa; font-size:13px; font-weight:500 }
+#school-overview .so-hero h1 { font:700 clamp(28px,3cqw,40px)/1.15 Inter,sans-serif!important; letter-spacing:-.045em; margin:10px 0 22px; color:white!important }
+.so-hero a { color:white!important; font-size:13px; font-weight:600; padding:10px 15px; background:#43165f55; border:1px solid #ffffff60; border-radius:10px }
+.so-hero a:first-child { background:white; color:#5a216e!important }
+.so-hero a:hover { box-shadow:0 0 0 2px #ffdcad }
+.so-campus { position:absolute; right:0; bottom:0; width:min(59%,690px); height:auto; z-index:-1 }
+[dir=rtl] .so-campus { right:auto; left:0; transform:scaleX(-1) }
+.so-grid,.so-metrics { display:grid; gap:var(--gap); grid-template-columns:repeat(3,minmax(0,1fr)); grid-auto-flow:dense }
+.so-wide { grid-column:span 2 }
+.so-metrics { grid-template-columns:repeat(5,minmax(0,1fr)) }
+.so-metrics a,.so-grid section { background:white; border:1px solid var(--line); border-radius:16px; box-shadow:0 2px 4px #312e5805 }
+.so-metrics a { position:relative; display:flex; gap:14px; padding:20px; align-items:center; font-weight:500; font-size:13px; color:var(--muted)!important }
+.so-metrics a:hover { border-color:var(--tone); box-shadow:0 4px 12px #3624490e }
+.so-metrics b { display:block; font-size:28px; letter-spacing:-.04em; line-height:1.15; margin-top:4px; color:var(--ink) }
+.so-metrics .violet { --tone:#7644c6;--wash:#f1eafe }
+.so-metrics .blue { --tone:#3565c5;--wash:#e8f0ff }
+.so-metrics .teal { --tone:#08796e;--wash:#dcf7ef }
+.so-metrics .orange { --tone:#ad570d;--wash:#fff0da }
+.so-metrics .pink { --tone:#b73068;--wash:#fce5f0 }
+#school-overview .so-tile { display:grid; place-items:center; width:48px; height:48px; border-radius:14px; color:var(--tone); background:var(--wash); font-size:25px }
+#school-overview .so-arrow { position:absolute; inset-inline-end:15px; top:16px; font-size:17px; color:#938fa6 }
+.so-grid section { padding:clamp(16px,1.6cqw,26px); overflow-wrap:anywhere }
+.so-grid header,.so-legend,.so-line,.so-row { display:flex; align-items:center; gap:10px; justify-content:space-between }
+.so-grid header { margin-bottom:16px; flex-wrap:wrap }
+#school-overview .so-grid h2 { display:flex; gap:9px; align-items:center; font:650 17px/1.3 Inter,sans-serif!important; letter-spacing:-.035em; margin:0; color:var(--ink)!important }
+.so-grid h2 .ms,.so-grid header a { color:var(--plum)!important }
+.so-grid header a { font-size:13px; font-weight:600 }
+.so-grid header a:hover { text-decoration:underline!important }
+.so-grid select { max-width:48%; height:36px; padding:0 8px; background:white; color:var(--ink); border:1px solid #dbd9e7; border-radius:9px; font:500 12px Inter,sans-serif; text-overflow:ellipsis }
+.so-grid small,.so-grid p,.so-legend { color:var(--muted); font-size:13px }
+.so-switch { display:flex; border-radius:10px; background:#f1eff7; padding:4px; gap:2px }
+.so-switch button,.so-empty button { background:none; border:none; border-radius:7px; padding:7px 12px; font:600 12px Inter,sans-serif; color:#615a73 }
+.so-switch button[aria-pressed=true],.so-empty button { background:white; color:var(--plum); box-shadow:0 1px 4px #21104120 }
+.so-legend { justify-content:flex-start; min-height:32px; flex-wrap:wrap }
+#so-total { font-weight:600; color:var(--ink) }
+#so-detail { margin-inline-start:auto; color:#6941be; font-weight:600 }
+#so-plot { display:flex; gap:6px; overflow:auto; padding:14px 3px 3px; min-height:200px }
+.so-column { flex:1 0 40px; display:flex; flex-direction:column; align-items:center; gap:7px; border:0; background:none; padding:0; color:var(--muted); font-size:12px }
+.so-column>span { height:155px; width:100%; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; background:repeating-linear-gradient(to top,#efedf5 0 1px,transparent 1px 33px) }
+.so-column i { background:#c3b1f2; border-radius:6px 6px 0 0; width:min(62%,46px); display:block }
+.so-column b { font-weight:600; margin-bottom:4px; color:#514665 }
+.so-column:is(:hover,[aria-pressed=true]) i { background:linear-gradient(#9a5de1,#6840bd) }
+.so-column[aria-pressed=true] { color:#6330ac; font-weight:700 }
+.so-grid .so-attendance header { margin-bottom:6px }
+#so-att { display:flex; gap:24px; align-items:center; justify-content:center; flex-wrap:wrap; min-height:185px }
+.so-donut { display:grid; place-items:center; width:142px; aspect-ratio:1; border-radius:50%; background:conic-gradient(#109985 var(--pct),#f08182 0 var(--end),#e5e4ed 0) }
+.so-donut span { display:grid; place-content:center; text-align:center; width:78%; aspect-ratio:1; border-radius:50%; background:white; font-size:12px; color:var(--muted) }
+.so-donut b { color:var(--ink); font-size:28px; letter-spacing:-.05em }
+#so-att>div:last-child { flex:1 0 125px }
+.so-line { justify-content:flex-start; font-size:13px; margin-block:10px }
+.so-line strong { margin-inline-start:auto }
+.so-line i { width:10px; height:10px; border-radius:4px; flex:none }
+.so-track { display:flex; overflow:hidden; border-radius:6px; height:10px; background:#efedf5; gap:2px; margin:20px 0 }
+.so-list { max-height:194px; overflow:auto }
+.so-row { padding:11px 0; font-size:13px; font-weight:550; color:var(--ink)!important; margin:0 }
+.so-row+.so-row { border-top:1px solid var(--line) }
+.so-row small,.so-row time { display:block; font-size:12px; font-weight:400; color:var(--muted) }
+.so-row input { width:18px; height:18px; accent-color:var(--plum) }
+.so-list progress { width:100%; display:block; height:7px; accent-color:#7346c8 }
+.so-empty { flex:1; min-height:108px; padding:12px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:9px; font-size:13px; color:var(--muted); background:#faf9fd; text-align:center; border-radius:12px }
+#school-overview .so-empty .ms { font-size:26px; color:#927bae }
+.so-danger { border:1px solid #f4bcbc; background:#fff3f3; color:#ae283c; font-weight:600; font-size:12px; border-radius:9px; margin-top:10px; padding:10px }
+.so-danger:disabled { opacity:.6 }
+@container overview (max-width:1100px) {
+    .so-metrics a { padding:16px 12px; gap:9px }
+    #school-overview .so-tile { width:36px; height:36px; font-size:21px }
+    #school-overview .so-arrow { display:none }
+    .so-campus { width:52% }
+    .so-hero>div { padding:24px }
+}
+@container overview (max-width:940px) {
+    .so-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+    .so-hero nav { max-width:52% }
+}
+@container overview (max-width:820px) {
+    .so-metrics { grid-template-columns:repeat(6,minmax(0,1fr)) }
+    .so-metrics a { grid-column:span 2 }
+    .so-metrics a:nth-child(-n+2) { grid-column:span 3 }
+    .so-hero nav { max-width:56% }
+    .so-campus { width:67%; right:-6% }
+}
+@container overview (max-width:620px) {
+    .so-grid,.so-metrics { grid-template-columns:minmax(0,1fr) }
+    .so-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px }
+    .so-metrics a:nth-child(n),.so-wide { grid-column:span 1 }
+    .so-metrics a:last-child { grid-column:span 2 }
+    .so-metrics a:last-child span:nth-child(2) { display:flex; flex:1; align-items:center; justify-content:space-between }
+    .so-metrics b { font-size:22px }
+    .so-metrics a { padding:12px 10px; font-size:12px }
+    .so-hero>div { padding:20px 18px 108px }
+    .so-hero nav { max-width:none; gap:6px }
+    .so-hero a { padding:9px; font-size:12px }
+    .so-campus { width:390px; max-width:none; right:-18px }
+    .so-grid select { max-width:100%; height:40px }
+    #so-plot { gap:2px }
+    .so-column { flex-basis:22px; font-size:11px }
+    .so-column i { width:75% }
+}
+@media(max-width:767px) { .content-wrapper:has(#school-overview) { padding:14px!important } }

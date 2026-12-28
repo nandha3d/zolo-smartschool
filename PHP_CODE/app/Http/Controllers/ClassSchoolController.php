@@ -633,6 +633,9 @@ class ClassSchoolController extends Controller {
             }
             
 
+            $attendance['records'] = $sql->sum('attendance_count');
+            $attendance['present'] = $sql->sum('present');
+            $attendance['absent'] = $sql->sum('absent');
             ResponseService::successResponse('Data Fetched Successfully',$attendance);
         } catch (Throwable $e) {
             ResponseService::logErrorResponse($e);
