@@ -118,7 +118,7 @@ class LoginController extends Controller
                 Auth::guard('web')->attempt([
                     $loginField => $request->email,
                     'password' => $request->password,
-                ])
+                ], $request->boolean('remember'))
             ) {
                 $this->clearLoginAttempts($request);
                 \Log::info('User authenticated successfully.', [
@@ -194,7 +194,7 @@ class LoginController extends Controller
                 Auth::guard('web')->attempt([
                     $loginField => $request->email,
                     'password' => $request->password,
-                ])
+                ], $request->boolean('remember'))
             ) {
                 $this->clearLoginAttempts($request);
 
